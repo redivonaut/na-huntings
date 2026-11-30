@@ -25,7 +25,7 @@ src/
   layouts/    BaseLayout.astro — shared head, header, nav, footer, theme toggle
   components/ ChatCard, NetworkDiagram, RelayFormat, StatsSection,
               GuidelinesContent, DirectoryPreview
-  pages/      index, about, guidelines, relayers, join (.astro)
+  pages/      index, relayers, join, 404 (.astro)
   scripts/    site.ts — theme, menu, chat, tag selection, reveals, live data, form
   styles/     global.css — all styling and both themes
 functions/api/
@@ -69,7 +69,7 @@ Cloudflare automatically picks up the `functions/` directory and deploys `/api/*
 
 ## Live data
 
-Both GET functions fetch the published Google Sheet CSV, parse it, and cache the result in the Cloudflare Cache API and with `Cache-Control` headers for five minutes. If the sheet is unavailable they return a JSON error; the client keeps the static fallback figures rendered by Astro and shows a small notice.
+Both GET functions fetch the published Google Sheet CSV, parse it, and cache the result in the Cloudflare Cache API and with `Cache-Control` headers for five minutes. If the sheet is unavailable they return a JSON error with a 502 status; the client keeps the static fallback figures rendered by Astro and shows a small notice.
 
 - `/api/stats` returns `{ totalRelayers, coveredWorlds, activeDataCenters, byDc, worlds, updatedAt }`
 - `/api/relayers` returns `{ total, relayers: [{ name, dc, world }], updatedAt }` with the real character names from the sheet.
@@ -116,7 +116,7 @@ Messages render as `[Time] [CWL#] <Role@World> PLACEHOLDER`, picked at random fr
 
 The Relay format section uses inline, colour-coded tags for `<type>` (S rank / Hunt train / Boss FATE), `<data center>` (AETH / CRYS / DYNA / PRIM, each matching its per-world card colour) and a full-width strip of all 32 worlds, each tagged with either its abbreviation or full name and colour-matched to its data center.
 
-The About section leads with a large directed SVG network "web" that mixes a layered left half with a radial fan on the right. Three hunt types (S rank, hunt train, Boss FATE) each connect to all thirty-two Worlds on the left, grouped into four data-center columns, which forward into the oversized central hub. Purple dotted arrows show the external platforms: Discord can announce hunt trains, Faloop can announce S ranks and Boss FATEs, and both also feed the hub directly. Olive dashed arrows radiate from the hub through the four named data centers (Aether, Crystal, Dynamis, Primal) to Worlds and their channels. All dashes animate in the same direction as their arrowheads. The hub has pulsing rings and a glow, and a dotted backdrop and three-part legend make the relationships explicit. Each output World branches to multiple local linkshells (LS) and at most one Novice Network (NN).
+The About section leads with a large directed SVG network "web" that mixes a layered left half with a radial fan on the right. Three hunt types (S rank, hunt train, Boss FATE) each connect to the eight Worlds in the left column, which converge on a single inbound data-center node before reaching the oversized central hub. Purple dotted arrows show the external platforms: Discord can announce hunt trains, Faloop can announce S ranks and Boss FATEs, and both also feed the hub directly. Olive dashed arrows radiate from the hub through the four named data centers (Aether, Crystal, Dynamis, Primal) to Worlds and their channels. All dashes animate in the same direction as their arrowheads. The hub has pulsing rings and a glow, and a dotted backdrop and three-part legend make the relationships explicit. Each output World branches to multiple local linkshells (LS) and at most one Novice Network (NN).
 
 The diagram is generated from `src/data/network.ts` — nodes and link paths live there, so the graph can be adjusted without touching SVG markup. On narrow screens the diagram keeps a readable minimum width and scrolls horizontally, with a soft fade at the edge. The progress bars reuse their data center's colour.
 

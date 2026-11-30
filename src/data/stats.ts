@@ -71,14 +71,6 @@ export const FALLBACK_STATS: Stats = {
   ],
 };
 
-// Colors used for each data center across charts and cards.
-export const DC_COLORS: Record<string, string> = {
-  aether: '#bc6c25',
-  crystal: '#606c38',
-  dynamis: '#dda15e',
-  primal: '#7a5c78',
-};
-
 export function dcKey(name: string): string {
   return name.toLowerCase().replace(/[^a-z]/g, '');
 }

@@ -6,13 +6,18 @@ const NS = 'http://www.w3.org/2000/svg';
 const W = 1100;
 const H = 410;
 const TOP = 28;
+const BOTTOM = 12;
 
+// Theme-aware palette: CSS custom properties resolve per light/dark theme.
 const dcColors: Record<string, string> = {
-  dynamis: '#dda15e',
-  aether: '#bc6c25',
-  crystal: '#606c38',
-  primal: '#7a5c78',
+  dynamis: 'var(--chart-1)',
+  aether: 'var(--chart-2)',
+  crystal: 'var(--chart-3)',
+  primal: 'var(--chart-4)',
 };
+const SOURCE_COLOR = 'var(--chart-2)';
+const PLATFORM_COLOR = 'var(--chart-4)';
+const OTHER_COLOR = 'var(--muted)';
 
 interface Band { name: string; v: number; color: string; dc?: string; y?: number; h?: number }
 
@@ -24,7 +29,7 @@ function el(name: string, attrs: Record<string, string | number>): SVGElement {
 
 function layout(nodes: Band[], gap: number): Band[] {
   const total = nodes.reduce((sum, n) => sum + n.v, 0) || 1;
-  const usable = H - gap * (nodes.length - 1);
+  const usable = H - TOP - BOTTOM - gap * Math.max(0, nodes.length - 1);
   let y = TOP;
   nodes.forEach((n) => {
     n.h = (usable * n.v) / total;
@@ -62,21 +67,23 @@ export function drawSankey(container: HTMLElement, stats: Stats): void {
   const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Sankey diagram of relayer coverage by data center and world' });
   svg.setAttribute('class', 'sankey-svg');
 
+  const hubHeight = H - TOP - BOTTOM;
+
   const sources = layout(
     [
-      { name: 'S rank', v: 1, color: '#bc6c25' },
-      { name: 'Hunt train', v: 1, color: '#bc6c25' },
-      { name: 'Boss FATE', v: 1, color: '#bc6c25' },
-      { name: 'Discord', v: 1, color: '#7a5c78' },
-      { name: 'Faloop', v: 1, color: '#7a5c78' },
+      { name: 'S rank', v: 1, color: SOURCE_COLOR },
+      { name: 'Hunt train', v: 1, color: SOURCE_COLOR },
+      { name: 'Boss FATE', v: 1, color: SOURCE_COLOR },
+      { name: 'Discord', v: 1, color: PLATFORM_COLOR },
+      { name: 'Faloop', v: 1, color: PLATFORM_COLOR },
     ],
     8,
   );
-  const hub = { name: 'Hub', v: 1, color: '#bc6c25', y: TOP, h: H };
+  const hub = { name: 'Hub', v: 1, color: SOURCE_COLOR, y: TOP, h: hubHeight };
   const dcs = layout(
     [...stats.byDc]
       .sort((a, b) => b.relayers - a.relayers)
-      .map((d) => ({ name: d.dc, v: d.relayers, color: dcColors[key(d.dc)] || '#606c38', dc: key(d.dc) })),
+      .map((d) => ({ name: d.dc, v: d.relayers, color: dcColors[key(d.dc)] || 'var(--chart-3)', dc: key(d.dc) })),
     14,
   );
   const topWorlds = [...stats.worlds].sort((a, b) => b.relayers - a.relayers).slice(0, 8);
@@ -87,11 +94,11 @@ export function drawSankey(container: HTMLElement, stats: Stats): void {
       ...topWorlds.map((w) => ({
         name: w.world,
         v: w.relayers,
-        color: dcColors[key(w.dc)] || '#606c38',
+        color: dcColors[key(w.dc)] || 'var(--chart-3)',
         dc: key(w.dc),
         count: w.relayers,
       })),
-      ...(otherTotal ? [{ name: 'Other worlds', v: otherTotal, color: '#69734f', dc: 'other', count: otherTotal }] : []),
+      ...(otherTotal ? [{ name: 'Other worlds', v: otherTotal, color: OTHER_COLOR, dc: 'other', count: otherTotal }] : []),
     ],
     8,
   ) as (Band & { count: number })[];
@@ -101,7 +108,7 @@ export function drawSankey(container: HTMLElement, stats: Stats): void {
   svg.appendChild(label(580, 18, 'DATA CENTER', 'sankey-head'));
   svg.appendChild(label(880, 18, 'WORLD', 'sankey-head'));
 
-  const sourceStep = H / sources.length;
+  const sourceStep = hubHeight / sources.length;
   sources.forEach((s, i) => {
     const targetY = TOP + i * sourceStep;
     svg.appendChild(ribbon(94, s.y! + 1, s.h! - 2, 290, targetY + 1, sourceStep - 2, s.color));
@@ -109,13 +116,14 @@ export function drawSankey(container: HTMLElement, stats: Stats): void {
     svg.appendChild(label(72, s.y! + s.h! / 2 + 3, s.name, 'sankey-label', 'end'));
   });
   svg.appendChild(bar(290, hub));
-  const hubText = label(297, TOP + H / 2, 'NA RELAY NETWORK', 'sankey-label');
-  hubText.setAttribute('transform', `rotate(-90 297 ${TOP + H / 2})`);
+  const hubCenter = TOP + hubHeight / 2;
+  const hubText = label(297, hubCenter, 'NA RELAY NETWORK', 'sankey-label');
+  hubText.setAttribute('transform', `rotate(-90 297 ${hubCenter})`);
   svg.appendChild(hubText);
 
   let hubOffset = TOP;
   dcs.forEach((dc) => {
-    const share = (H * dc.v) / (stats.totalRelayers || 1);
+    const share = (hubHeight * dc.v) / (stats.totalRelayers || 1);
     svg.appendChild(ribbon(303, hubOffset + 1, share - 2, 580, dc.y! + 1, dc.h! - 2, dc.color));
     hubOffset += share;
     svg.appendChild(bar(580, dc));

@@ -11,10 +11,6 @@ export const SHEET_GIDS = {
   statistics: '2028220328',
 } as const;
 
-export function sheetCsvUrl(gid: string): string {
-  return `https://docs.google.com/spreadsheets/d/e/${SHEET_ID}/pub?gid=${gid}&single=true&output=csv`;
-}
-
 export function sheetHtmlUrl(gid: string): string {
   return `https://docs.google.com/spreadsheets/d/e/${SHEET_ID}/pubhtml#gid=${gid}`;
 }
@@ -82,11 +78,4 @@ export const DC_NAMES: Record<DcKey, string> = {
   crystal: 'Crystal',
   dynamis: 'Dynamis',
   primal: 'Primal',
-};
-
-export const DC_ABBR: Record<DcKey, string> = {
-  aether: 'AETH',
-  crystal: 'CRYS',
-  dynamis: 'DYNA',
-  primal: 'PRIM',
 };

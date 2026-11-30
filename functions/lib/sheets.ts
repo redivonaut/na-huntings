@@ -47,9 +47,9 @@ export async function fetchSheetCsv(gid: string): Promise<string | null> {
   }
 }
 
-export function json(data: unknown, cached = true): Response {
-  return new Response(JSON.stringify(data), {
-    status: 200,
+function respond(body: unknown, status: number, cached: boolean): Response {
+  return new Response(JSON.stringify(body), {
+    status,
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
       'Cache-Control': cached
@@ -58,4 +58,14 @@ export function json(data: unknown, cached = true): Response {
       'Access-Control-Allow-Origin': '*',
     },
   });
+}
+
+export function json(data: unknown, cached = true): Response {
+  return respond(data, 200, cached);
+}
+
+// Upstream failures must not look like success: the browser clients branch on
+// `response.ok`, so an error body has to carry a non-2xx status.
+export function jsonError(error: string, status = 502): Response {
+  return respond({ error }, status, false);
 }
