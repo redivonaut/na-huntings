@@ -54,18 +54,17 @@
   <main id="main">
     <div class="container" id="top">
       <section class="hero">
-        <div class="hero-copy">
+        <div class="hero-copy reveal">
           <h1>NA Hunts<br>Relay Network</h1>
           <p class="lead">Cross-world relay coordination for hunts on North American data centers. The network shares information about S ranks, hunt trains and Boss FATEs so relayers can spread it beyond their own world or data center.</p>
-          <div class="actions">
-            <a class="btn" href="https://docs.google.com/spreadsheets/d/e/2PACX-1vSv5FGJ6eijIRDTAgx8pOTiQY0qFCrVx395rsYTYqzYxaHraJ-Ndc47XQel7afLnpH8G-mpqEO5Qg4w/pubhtml#gid=0" target="_blank" rel="noopener noreferrer">Relayer directory ↗</a>
-            <a class="btn btn-line" href="#format">Relay format ↓</a>
-          </div>
         </div>
 
         <!-- Log lines are generated from public/chat-logs.js -->
-        <div class="chat-card" aria-label="In-game relay log">
-          <div class="chat-head mono">Cross-world linkshell log</div>
+        <div class="chat-card reveal" aria-label="In-game relay log">
+          <div class="chat-head">
+            <span class="mono">Cross-world linkshell log</span>
+            <span class="mono chat-head-meta">CWL 1–8</span>
+          </div>
           <div class="chat-lines" data-log-list="entries"></div>
         </div>
       </section>
@@ -73,24 +72,59 @@
 
     <section class="section" id="about">
       <div class="container">
-        <div class="section-head">
+        <div class="section-head reveal">
           <span class="mono kicker">01 / About</span>
           <h2>About the network</h2>
         </div>
         <div class="cols">
-          <div class="panel">
+          <div class="panel reveal">
             <h3 class="mono">Purpose</h3>
             <p>The NA Hunts Relay Network is a centralized relay network for FFXIV hunts across the North American data centers. Its primary purpose is to share information about S ranks, hunt trains and Boss FATEs so relayers can quickly spread information beyond their immediate world or data center.</p>
             <p>Information may originate from a player, spawner, conductor or local hunt community. Once reported, relayers can distribute that information through the appropriate channels so that other communities can act on it.</p>
             <p>The network is not affiliated with any hunt communities such as Faloop and others. It is made up of volunteers focused on coordination and relays.</p>
           </div>
-          <div class="panel">
+          <div class="panel diagram-panel reveal">
             <h3 class="mono">How information moves</h3>
-            <ol class="steps">
-              <li><b>01</b><div><strong>Report</strong><small>A player, spawner, conductor or local community reports the mark.</small></div></li>
-              <li><b>02</b><div><strong>Relay</strong><small>Relayers send the report through the cross-world linkshells.</small></div></li>
-              <li><b>03</b><div><strong>Coordinate</strong><small>Other communities receive the information and act on it.</small></div></li>
-            </ol>
+            <svg class="network-diagram" viewBox="0 0 640 380" role="img" aria-label="Source feeds a relay, which branches through world networks and data center networks into the central NA Relay Network">
+              <g class="links">
+                <path class="link flow" d="M100 88 L142 124"/>
+                <path class="link flow" d="M200 146 L262 180"/>
+                <path class="link" d="M380 172 L462 106"/>
+                <path class="link" d="M536 82 L574 50"/>
+                <path class="link" d="M540 94 L582 94"/>
+                <path class="link" d="M536 108 L574 140"/>
+                <path class="link" d="M380 210 L462 272"/>
+                <path class="link" d="M536 270 L574 244"/>
+                <path class="link" d="M540 288 L582 288"/>
+                <path class="link" d="M536 304 L574 332"/>
+                <path class="link faint" d="M96 96 C180 220 250 230 262 200"/>
+                <path class="link faint" d="M400 190 C470 190 480 160 500 130"/>
+              </g>
+              <g class="node">
+                <circle cx="72" cy="80" r="30"/><text x="72" y="84">SOURCE</text>
+              </g>
+              <g class="node">
+                <circle cx="170" cy="136" r="30"/><text x="170" y="140">RELAY</text>
+              </g>
+              <g class="node">
+                <circle cx="500" cy="94" r="38"/>
+                <text x="500" y="90">WORLD</text><text x="500" y="104">NETWORK</text>
+              </g>
+              <g class="node leaf"><circle cx="590" cy="42" r="15"/><text x="590" y="46">W</text></g>
+              <g class="node leaf"><circle cx="600" cy="94" r="15"/><text x="600" y="98">W</text></g>
+              <g class="node leaf"><circle cx="590" cy="148" r="15"/><text x="590" y="152">W</text></g>
+              <g class="node">
+                <circle cx="500" cy="288" r="38"/>
+                <text x="500" y="284">DATA CENTER</text><text x="500" y="298">NETWORK</text>
+              </g>
+              <g class="node leaf"><circle cx="590" cy="238" r="15"/><text x="590" y="242">DC</text></g>
+              <g class="node leaf"><circle cx="600" cy="288" r="15"/><text x="600" y="292">DC</text></g>
+              <g class="node leaf"><circle cx="590" cy="338" r="15"/><text x="590" y="342">DC</text></g>
+              <g class="node center">
+                <circle cx="320" cy="190" r="62"/>
+                <text x="320" y="184">NA RELAY</text><text x="320" y="202">NETWORK</text>
+              </g>
+            </svg>
           </div>
         </div>
       </div>
@@ -98,44 +132,47 @@
 
     <section class="section" id="format">
       <div class="container">
-        <div class="section-head">
+        <div class="section-head reveal">
           <span class="mono kicker">02 / Relay format</span>
           <h2>Relay format</h2>
           <p>Relays use a fixed format so the type, location and instance are clear in a single line.</p>
+          <p class="subtitle">The data center is optional, but it helps players who have not memorized every NA world use the aetheryte.</p>
         </div>
-
-        <div class="chat-card format-chat">
-          <div class="chat-head mono">Example relays</div>
-          <div class="chat-lines" data-log-list="entries"></div>
+        <div class="cols">
+          <div class="form reveal">
+            <div class="field"><span>&lt;type&gt;</span><b>S rank, hunt train or Boss FATE</b></div>
+            <div class="field"><span>&lt;data center&gt;</span><b>Aether (AETH), Crystal (CRYS), Dynamis (DYNA), Primal (PRIM)</b></div>
+            <div class="field"><span>&lt;world&gt;</span><b>Full world name, or the Faloop convention abbreviation (e.g. Midgardsormr or MIDG)</b></div>
+            <div class="field"><span>&lt;flag&gt;</span><b>In-game coordinate format: Zone ( X, Y )</b></div>
+            <div class="field"><span>&lt;instance&gt;</span><b>Instance n — or Zone_n ( X, Y ) when relaying from the same instance</b></div>
+          </div>
+          <div class="chat-card format-chat reveal" aria-label="Example in-game relays">
+            <div class="chat-head">
+              <span class="mono">Example relays</span>
+              <span class="mono chat-head-meta">CWL 1–8</span>
+            </div>
+            <div class="chat-lines" data-log-list="entries"></div>
+          </div>
         </div>
-
-        <div class="field-grid form">
-          <div class="field"><span>&lt;type&gt;</span><b>S rank, hunt train or Boss FATE</b></div>
-          <div class="field"><span>&lt;data center&gt;</span><b>Aether (AETH), Crystal (CRYS), Dynamis (DYNA), Primal (PRIM)</b></div>
-          <div class="field"><span>&lt;world&gt;</span><b>Full world name, or the Faloop convention abbreviation (e.g. Midgardsormr or MIDG)</b></div>
-          <div class="field"><span>&lt;flag&gt;</span><b>In-game coordinate format: Zone ( X, Y )</b></div>
-          <div class="field"><span>&lt;instance&gt;</span><b>Instance n — or Zone_n ( X, Y ) when relaying from the same instance</b></div>
-        </div>
-        <p class="form-note">The data center is optional, but it helps players who have not memorized every NA world use the aetheryte.</p>
       </div>
     </section>
 
     <section class="section" id="statistics">
       <div class="container">
-        <div class="section-head">
+        <div class="section-head reveal">
           <span class="mono kicker">03 / Statistics</span>
           <h2>Statistics</h2>
           <p>Figures from the relayer directory. Percentages are rounded as recorded in the source sheet.</p>
         </div>
 
-        <div class="summary-stats">
+        <div class="summary-stats reveal">
           <div class="summary"><strong>202</strong><span class="mono">Total relayers</span></div>
           <div class="summary"><strong>31</strong><span class="mono">Covered worlds</span></div>
           <div class="summary"><strong>4</strong><span class="mono">Active data centers</span></div>
         </div>
 
         <div class="charts">
-          <div class="chart-block">
+          <div class="chart-block reveal">
             <h3>Relayer distribution by data center</h3>
             <div class="donut" role="img" aria-label="Dynamis 63.9 percent, Aether 19.8 percent, Primal 9.4 percent, Crystal 6.9 percent">
               <div class="donut-center"><strong>202</strong><span>relayers</span></div>
@@ -147,7 +184,7 @@
               <li><span class="swatch s4"></span>Crystal <b>14</b><em>6.9%</em></li>
             </ul>
           </div>
-          <div class="chart-block">
+          <div class="chart-block reveal">
             <h3>Share of relayers</h3>
             <div class="chart-row"><span>Dynamis</span><i><b style="--w:63.9%"></b></i><em>63.9%</em></div>
             <div class="chart-row"><span>Aether</span><i><b style="--w:19.8%"></b></i><em>19.8%</em></div>
@@ -167,47 +204,61 @@
           </div>
         </div>
 
-        <details class="full-table">
+        <details class="full-table reveal">
           <summary>View the full per-world breakdown</summary>
-          <div class="table-scroll">
-            <table class="world-table">
-              <thead><tr><th scope="col">Data center</th><th scope="col">World</th><th scope="col">Relayers</th><th scope="col">% of DC</th><th scope="col">% of total</th></tr></thead>
-              <tbody>
-                <tr><td>Aether</td><td>Adamantoise</td><td>6</td><td>15.0%</td><td>3.0%</td></tr>
-                <tr><td>Aether</td><td>Cactuar</td><td>1</td><td>2.5%</td><td>0.5%</td></tr>
-                <tr><td>Aether</td><td>Faerie</td><td>9</td><td>22.5%</td><td>4.5%</td></tr>
-                <tr><td>Aether</td><td>Gilgamesh</td><td>4</td><td>10.0%</td><td>2.0%</td></tr>
-                <tr><td>Aether</td><td>Jenova</td><td>3</td><td>7.5%</td><td>1.5%</td></tr>
-                <tr><td>Aether</td><td>Midgardsormr</td><td>9</td><td>22.5%</td><td>4.5%</td></tr>
-                <tr><td>Aether</td><td>Sargatanas</td><td>1</td><td>2.5%</td><td>0.5%</td></tr>
-                <tr><td>Aether</td><td>Siren</td><td>7</td><td>17.5%</td><td>3.5%</td></tr>
-                <tr><td>Crystal</td><td>Balmung</td><td>2</td><td>14.3%</td><td>1.0%</td></tr>
-                <tr><td>Crystal</td><td>Brynhildr</td><td>1</td><td>7.1%</td><td>0.5%</td></tr>
-                <tr><td>Crystal</td><td>Couerl</td><td>6</td><td>42.9%</td><td>3.0%</td></tr>
-                <tr><td>Crystal</td><td>Diabolos</td><td>1</td><td>7.1%</td><td>0.5%</td></tr>
-                <tr><td>Crystal</td><td>Goblin</td><td>1</td><td>7.1%</td><td>0.5%</td></tr>
-                <tr><td>Crystal</td><td>Malboro</td><td>0</td><td>0.0%</td><td>0.0%</td></tr>
-                <tr><td>Crystal</td><td>Mateus</td><td>1</td><td>7.1%</td><td>0.5%</td></tr>
-                <tr><td>Crystal</td><td>Zalera</td><td>2</td><td>14.3%</td><td>1.0%</td></tr>
-                <tr><td>Dynamis</td><td>Cuchuulainn</td><td>15</td><td>11.6%</td><td>7.4%</td></tr>
-                <tr><td>Dynamis</td><td>Golem</td><td>12</td><td>9.3%</td><td>5.9%</td></tr>
-                <tr><td>Dynamis</td><td>Halicarnassus</td><td>18</td><td>14.0%</td><td>8.9%</td></tr>
-                <tr><td>Dynamis</td><td>Kraken</td><td>17</td><td>13.2%</td><td>8.4%</td></tr>
-                <tr><td>Dynamis</td><td>Maduin</td><td>18</td><td>14.0%</td><td>8.9%</td></tr>
-                <tr><td>Dynamis</td><td>Marilith</td><td>11</td><td>8.5%</td><td>5.4%</td></tr>
-                <tr><td>Dynamis</td><td>Rafflesia</td><td>11</td><td>8.5%</td><td>5.4%</td></tr>
-                <tr><td>Dynamis</td><td>Seraph</td><td>27</td><td>20.9%</td><td>13.4%</td></tr>
-                <tr><td>Primal</td><td>Behemoth</td><td>1</td><td>5.3%</td><td>0.5%</td></tr>
-                <tr><td>Primal</td><td>Excalibur</td><td>1</td><td>5.3%</td><td>0.5%</td></tr>
-                <tr><td>Primal</td><td>Exodus</td><td>1</td><td>5.3%</td><td>0.5%</td></tr>
-                <tr><td>Primal</td><td>Famfrit</td><td>2</td><td>10.5%</td><td>1.0%</td></tr>
-                <tr><td>Primal</td><td>Hyperion</td><td>4</td><td>21.1%</td><td>2.0%</td></tr>
-                <tr><td>Primal</td><td>Lamia</td><td>5</td><td>26.3%</td><td>2.5%</td></tr>
-                <tr><td>Primal</td><td>Leviathan</td><td>2</td><td>10.5%</td><td>1.0%</td></tr>
-                <tr><td>Primal</td><td>Ultros</td><td>3</td><td>15.8%</td><td>1.5%</td></tr>
-                <tr class="total-row"><td>Total</td><td>—</td><td>202</td><td>—</td><td>100.0%</td></tr>
-              </tbody>
-            </table>
+          <div class="dc-cards">
+            <div class="dc-card">
+              <h4>Aether <span>40 relayers</span></h4>
+              <table><thead><tr><th>World</th><th>#</th><th>% DC</th><th>% total</th></tr></thead><tbody>
+                <tr><td>Adamantoise</td><td>6</td><td>15.0%</td><td>3.0%</td></tr>
+                <tr><td>Cactuar</td><td>1</td><td>2.5%</td><td>0.5%</td></tr>
+                <tr><td>Faerie</td><td>9</td><td>22.5%</td><td>4.5%</td></tr>
+                <tr><td>Gilgamesh</td><td>4</td><td>10.0%</td><td>2.0%</td></tr>
+                <tr><td>Jenova</td><td>3</td><td>7.5%</td><td>1.5%</td></tr>
+                <tr><td>Midgardsormr</td><td>9</td><td>22.5%</td><td>4.5%</td></tr>
+                <tr><td>Sargatanas</td><td>1</td><td>2.5%</td><td>0.5%</td></tr>
+                <tr><td>Siren</td><td>7</td><td>17.5%</td><td>3.5%</td></tr>
+              </tbody></table>
+            </div>
+            <div class="dc-card">
+              <h4>Crystal <span>14 relayers</span></h4>
+              <table><thead><tr><th>World</th><th>#</th><th>% DC</th><th>% total</th></tr></thead><tbody>
+                <tr><td>Balmung</td><td>2</td><td>14.3%</td><td>1.0%</td></tr>
+                <tr><td>Brynhildr</td><td>1</td><td>7.1%</td><td>0.5%</td></tr>
+                <tr><td>Couerl</td><td>6</td><td>42.9%</td><td>3.0%</td></tr>
+                <tr><td>Diabolos</td><td>1</td><td>7.1%</td><td>0.5%</td></tr>
+                <tr><td>Goblin</td><td>1</td><td>7.1%</td><td>0.5%</td></tr>
+                <tr><td>Malboro</td><td>0</td><td>0.0%</td><td>0.0%</td></tr>
+                <tr><td>Mateus</td><td>1</td><td>7.1%</td><td>0.5%</td></tr>
+                <tr><td>Zalera</td><td>2</td><td>14.3%</td><td>1.0%</td></tr>
+              </tbody></table>
+            </div>
+            <div class="dc-card">
+              <h4>Dynamis <span>129 relayers</span></h4>
+              <table><thead><tr><th>World</th><th>#</th><th>% DC</th><th>% total</th></tr></thead><tbody>
+                <tr><td>Cuchuulainn</td><td>15</td><td>11.6%</td><td>7.4%</td></tr>
+                <tr><td>Golem</td><td>12</td><td>9.3%</td><td>5.9%</td></tr>
+                <tr><td>Halicarnassus</td><td>18</td><td>14.0%</td><td>8.9%</td></tr>
+                <tr><td>Kraken</td><td>17</td><td>13.2%</td><td>8.4%</td></tr>
+                <tr><td>Maduin</td><td>18</td><td>14.0%</td><td>8.9%</td></tr>
+                <tr><td>Marilith</td><td>11</td><td>8.5%</td><td>5.4%</td></tr>
+                <tr><td>Rafflesia</td><td>11</td><td>8.5%</td><td>5.4%</td></tr>
+                <tr><td>Seraph</td><td>27</td><td>20.9%</td><td>13.4%</td></tr>
+              </tbody></table>
+            </div>
+            <div class="dc-card">
+              <h4>Primal <span>19 relayers</span></h4>
+              <table><thead><tr><th>World</th><th>#</th><th>% DC</th><th>% total</th></tr></thead><tbody>
+                <tr><td>Behemoth</td><td>1</td><td>5.3%</td><td>0.5%</td></tr>
+                <tr><td>Excalibur</td><td>1</td><td>5.3%</td><td>0.5%</td></tr>
+                <tr><td>Exodus</td><td>1</td><td>5.3%</td><td>0.5%</td></tr>
+                <tr><td>Famfrit</td><td>2</td><td>10.5%</td><td>1.0%</td></tr>
+                <tr><td>Hyperion</td><td>4</td><td>21.1%</td><td>2.0%</td></tr>
+                <tr><td>Lamia</td><td>5</td><td>26.3%</td><td>2.5%</td></tr>
+                <tr><td>Leviathan</td><td>2</td><td>10.5%</td><td>1.0%</td></tr>
+                <tr><td>Ultros</td><td>3</td><td>15.8%</td><td>1.5%</td></tr>
+              </tbody></table>
+            </div>
           </div>
         </details>
       </div>
@@ -215,13 +266,13 @@
 
     <section class="section" id="guidelines">
       <div class="container">
-        <div class="section-head">
+        <div class="section-head reveal">
           <span class="mono kicker">04 / Guidelines</span>
           <h2>Guidelines</h2>
           <p>Rules for participating in the relay network. Items marked “Not allowed” should be relayed locally instead.</p>
         </div>
         <div class="cols">
-          <div class="panel">
+          <div class="panel reveal">
             <h3 class="mono">General</h3>
             <ul class="steps">
               <li><b>01</b><div><strong>Limited spots</strong><small>If spots run out, inactive relayers who have not been playing for a month or more may be kicked. They are welcome back by contacting a CWLS leader.</small></div></li>
@@ -231,7 +282,7 @@
               <li><b>05</b><div><strong>Evercold release</strong><small>Be mindful of MSQ spoilers. Relays to new zones are allowed; filter the CWLS if you do not want zone spoilers.</small></div></li>
             </ul>
           </div>
-          <div class="panel">
+          <div class="panel reveal">
             <h3 class="mono">Relay rules</h3>
             <ul class="steps">
               <li><b>01</b><div><strong>Boss FATEs</strong><small>Optional relay. Make sure the type is Boss FATE; feel free to request help.</small></div></li>
@@ -248,7 +299,7 @@
     </section>
 
     <section class="section" id="directory">
-      <div class="container directory-inner">
+      <div class="container directory-inner reveal">
         <div>
           <span class="mono kicker">05 / Directory</span>
           <h2>Relayer directory</h2>

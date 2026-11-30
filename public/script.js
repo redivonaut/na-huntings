@@ -1,4 +1,4 @@
-/* NA Hunts Relay Network — theme and mobile menu */
+/* NA Hunts Relay Network — theme, mobile menu, live log and reveals */
 (function () {
   'use strict';
 
@@ -6,7 +6,9 @@
   var KEY = 'nahunts-theme';
   var toggle = document.getElementById('theme-toggle');
   var meta = document.querySelector('meta[name="theme-color"]');
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  /* ---------- Theme ---------- */
   function applyTheme(theme, persist) {
     root.setAttribute('data-theme', theme);
     if (persist) {
@@ -30,7 +32,6 @@
     });
   }
 
-  /* Follow system changes unless the visitor chose a theme explicitly */
   if (window.matchMedia) {
     var mq = window.matchMedia('(prefers-color-scheme: dark)');
     var onSystemChange = function (e) {
@@ -42,13 +43,28 @@
     else if (mq.addListener) mq.addListener(onSystemChange);
   }
 
-  /* Chat logs — entries live in chat-logs.js, timestamps use the viewer's clock */
+  /* ---------- Mobile navigation ---------- */
+  var menuToggle = document.getElementById('menu-toggle');
+  var nav = document.getElementById('nav');
+  if (menuToggle && nav) {
+    menuToggle.addEventListener('click', function () {
+      var open = nav.classList.toggle('is-open');
+      menuToggle.setAttribute('aria-expanded', String(open));
+    });
+    nav.addEventListener('click', function (e) {
+      if (e.target.closest('a')) {
+        nav.classList.remove('is-open');
+        menuToggle.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+
+  /* ---------- Live chat log ---------- */
   function renderLogs() {
     var config = window.NA_HUNT_LOGS || {};
     var entries = Array.isArray(config.entries) ? config.entries : [];
     if (!entries.length) return;
-    var interval = Math.max(1, Number(config.interval) || 5) * 1000;
-    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var interval = Math.max(1, Number(config.interval) || 3) * 1000;
     var maxLines = 6;
 
     function stamp(agoMs) {
@@ -69,10 +85,10 @@
       }
       add('log-time', '[' + time + ']');
       line.appendChild(document.createTextNode(' '));
-      add('log-cwl', '[' + (entry.cwl || 'CWL1') + ']');
+      add('log-cwl', '[CWL' + (entry.cwl || 1) + ']');
       line.appendChild(document.createTextNode(' '));
-      add('log-name', '<' + (entry.name || 'Name@World') + '>');
-      line.appendChild(document.createTextNode(' ' + (entry.text || '')));
+      add('log-name', '<' + (entry.name || 'Role@World') + '>');
+      line.appendChild(document.createTextNode(' ' + (entry.text || 'PLACEHOLDER')));
       return line;
     }
 
@@ -97,25 +113,30 @@
         container.appendChild(makeLine(entries[index % entries.length], stamp(0)));
         index++;
         while (container.children.length > maxLines) container.removeChild(container.firstChild);
-        container.scrollTop = container.scrollHeight;
+        container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' });
       }, interval);
     });
   }
   renderLogs();
 
-  /* Mobile navigation */
-  var menuToggle = document.getElementById('menu-toggle');
-  var nav = document.getElementById('nav');
-  if (menuToggle && nav) {
-    menuToggle.addEventListener('click', function () {
-      var open = nav.classList.toggle('is-open');
-      menuToggle.setAttribute('aria-expanded', String(open));
-    });
-    nav.addEventListener('click', function (e) {
-      if (e.target.closest('a')) {
-        nav.classList.remove('is-open');
-        menuToggle.setAttribute('aria-expanded', 'false');
-      }
-    });
+  /* ---------- Scroll reveals ---------- */
+  var reveals = document.querySelectorAll('.reveal');
+  function revealAll() {
+    reveals.forEach(function (el) { el.classList.add('is-visible'); });
+  }
+  if (reduceMotion || !('IntersectionObserver' in window)) {
+    revealAll();
+  } else {
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+    reveals.forEach(function (el) { observer.observe(el); });
+    /* Failsafe so content is never left hidden */
+    window.setTimeout(revealAll, 2200);
   }
 })();

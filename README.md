@@ -1,6 +1,6 @@
 # NA Hunts Relay Network — landing page
 
-A static landing page for [na-hunt.ing](https://na-hunt.ing/), replacing the bare published Google Sheet link. Editorial cream/serif layout on a single surface with hairline section separators, a light/dark theme toggle, and a scrolling in-game chat log.
+A static landing page for [na-hunt.ing](https://na-hunt.ing/), replacing the bare published Google Sheet link. Editorial cream/serif layout on a single surface with subtle separators, a light/dark theme toggle, a scrolling in-game chat log, a network diagram, and chart-based statistics.
 
 ## Files
 
@@ -20,9 +20,9 @@ No dependencies, no build step. Everything is plain HTML/CSS/JS.
 Edit `public/chat-logs.js`:
 
 - `interval` — seconds between new lines (timestamps use the viewer's local clock)
-- `entries` — each has `cwl`, `name`, `text`; optional `placeholder: true` renders it muted
+- `entries` — each has `cwl` (1–8), `name` (`Role@World`) and `text` (currently `PLACEHOLDER`)
 
-The same log is mirrored at the top of the Relay format section. Lines are added on an interval, the card scrolls to the newest line, and older lines drop off after six. With reduced motion enabled, all entries render at once.
+Messages render as `[Time] [CWL#] <Role@World> PLACEHOLDER`. The same log is mirrored in the Relay format section. Lines are added on an interval, the card scrolls smoothly to the newest line with no visible scrollbar, and older lines drop off after six. With reduced motion enabled, all entries render at once.
 
 ## Theme
 
@@ -30,7 +30,9 @@ Defaults to the visitor's OS preference. The header button toggles light/dark an
 
 ## Statistics
 
-The section shows summary figures, a donut chart, data-center bars and a most-covered-worlds chart. The full 32-world table with percentages is in a collapsible panel below. Values are static HTML — update them in `public/index.html` when the sheet changes.
+The section shows summary figures, a donut chart, data-center bars and a most-covered-worlds chart. The collapsible panel below holds four cards — one per data center — with every world and its percentages. Values are static HTML — update them in `public/index.html` when the sheet changes.
+
+The About section includes an SVG network diagram (Source → Relay → World Network / Data Center Network → central NA Relay Network), and the page uses subtle scroll reveals, hover shadows and animated chart bars. Reduced-motion preferences are respected.
 
 ## Deploy to Cloudflare Pages
 
