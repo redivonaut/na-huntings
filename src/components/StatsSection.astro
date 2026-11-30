@@ -1,21 +1,15 @@
 ---
-import { FALLBACK_STATS, dcKey } from '../data/stats';
+import { FALLBACK_STATS, dcKey, dcChartColor } from '../data/stats';
 import CoverageSankey from './CoverageSankey.astro';
 
 const stats = FALLBACK_STATS;
-const dcColors: Record<string, string> = {
-  Dynamis: 'var(--chart-1)',
-  Aether: 'var(--chart-2)',
-  Crystal: 'var(--chart-3)',
-  Primal: 'var(--chart-4)',
-};
 
 // Donut stops from data centers sorted by relayer count.
 let cumulative = 0;
 const stops = stats.byDc.map((d) => {
   const start = cumulative;
   cumulative += d.percent;
-  return `${dcColors[d.dc] || 'var(--accent)'} ${start}% ${cumulative}%`;
+  return `${dcChartColor(d.dc)} ${start}% ${cumulative}%`;
 });
 const donutGradient = `conic-gradient(${stops.join(', ')})`;
 
@@ -27,7 +21,7 @@ const cards = [...stats.byDc]
   .sort((a, b) => b.relayers - a.relayers)
   .map((d) => ({
     ...d,
-    color: dcColors[d.dc] || 'var(--accent)',
+    color: dcChartColor(d.dc),
     rows: stats.worlds
       .filter((w) => w.dc === d.dc)
       .sort((a, b) => b.relayers - a.relayers),
@@ -51,7 +45,7 @@ const cards = [...stats.byDc]
     <ul class="legend" id="donut-legend">
       {stats.byDc.map((d) => (
         <li>
-          <span class="swatch" style={`background:${dcColors[d.dc] || 'var(--accent)'}`}></span>
+          <span class="swatch" style={`background:${dcChartColor(d.dc)}`}></span>
           {d.dc} <b>{d.relayers}</b><em>{d.percent.toFixed(1)}%</em>
         </li>
       ))}

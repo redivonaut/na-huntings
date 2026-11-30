@@ -1,6 +1,6 @@
 /* NA Hunts Relay Network — theme, navigation, chat, live data and forms. */
 import { chatLogs } from '../data/chat-logs';
-import { FALLBACK_STATS } from '../data/stats';
+import { FALLBACK_STATS, dcChartColor, type Stats } from '../data/stats';
 import { drawSankey } from './sankey';
 import { DIRECTORY_URL } from '../data/site';
 
@@ -188,21 +188,9 @@ import { DIRECTORY_URL } from '../data/site';
   }
 
   /* ---------- Live statistics ---------- */
-  interface DcStat { dc: string; relayers: number; percent: number }
-  interface WorldStat { dc: string; world: string; relayers: number; percentDc: number; percentTotal: number }
-  interface Stats {
-    totalRelayers: number; coveredWorlds: number; activeDataCenters: number;
-    byDc: DcStat[]; worlds: WorldStat[]; updatedAt?: string;
-  }
-
   const esc = (s: string) => s.replace(/[&<>"']/g, (c) =>
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] || c);
   const key = (s: string) => s.toLowerCase().replace(/[^a-z]/g, '');
-  const dcVar: Record<string, string> = {
-    dynamis: 'var(--chart-1)', aether: 'var(--chart-2)',
-    crystal: 'var(--chart-3)', primal: 'var(--chart-4)',
-  };
-  const colorFor = (dc: string) => dcVar[key(dc)] || 'var(--accent)';
 
   function applyStats(data: Stats) {
     const setText = (id: string, value: string | number) => {
@@ -219,7 +207,7 @@ import { DIRECTORY_URL } from '../data/site';
     const stops = byDc.map((d) => {
       const start = cumulative;
       cumulative += d.percent;
-      return `${colorFor(d.dc)} ${start}% ${cumulative}%`;
+      return `${dcChartColor(d.dc)} ${start}% ${cumulative}%`;
     });
     const donut = document.getElementById('donut');
     if (donut) donut.style.background = `conic-gradient(${stops.join(', ')})`;
@@ -227,7 +215,7 @@ import { DIRECTORY_URL } from '../data/site';
     const legend = document.getElementById('donut-legend');
     if (legend) {
       legend.innerHTML = byDc.map((d) =>
-        `<li><span class="swatch" style="background:${colorFor(d.dc)}"></span>${esc(d.dc)} <b>${d.relayers}</b><em>${d.percent.toFixed(1)}%</em></li>`
+        `<li><span class="swatch" style="background:${dcChartColor(d.dc)}"></span>${esc(d.dc)} <b>${d.relayers}</b><em>${d.percent.toFixed(1)}%</em></li>`
       ).join('');
     }
 
@@ -251,7 +239,7 @@ import { DIRECTORY_URL } from '../data/site';
     if (cards) {
       cards.innerHTML = byDc.map((d) => {
         const rows = data.worlds.filter((w) => w.dc === d.dc).sort((a, b) => b.relayers - a.relayers);
-        return `<div class="dc-card" style="--card-color:${colorFor(d.dc)}">
+        return `<div class="dc-card" style="--card-color:${dcChartColor(d.dc)}">
           <h4>${esc(d.dc)} <span>${d.relayers} relayers</span></h4>
           <table><thead><tr><th>World</th><th>#</th><th>% DC</th><th>% total</th></tr></thead><tbody>
           ${rows.map((w) => `<tr><td>${esc(w.world)}</td><td>${w.relayers}</td><td>${w.percentDc.toFixed(1)}%</td><td>${w.percentTotal.toFixed(1)}%</td></tr>`).join('')}
@@ -294,6 +282,11 @@ import { DIRECTORY_URL } from '../data/site';
 
   /* ---------- Live relayer directory ---------- */
   interface Relayer { name: string; dc: string; world: string }
+  function isRelayer(value: unknown): value is Relayer {
+    if (!value || typeof value !== 'object') return false;
+    const r = value as Partial<Relayer>;
+    return typeof r.name === 'string' && typeof r.dc === 'string' && typeof r.world === 'string';
+  }
   const maybeTbody = document.getElementById('relayer-tbody');
   if (maybeTbody) {
     const tbody = maybeTbody;
@@ -333,7 +326,9 @@ import { DIRECTORY_URL } from '../data/site';
         ? slice.map((r) => `<tr><td class="cell-name">${esc(r.name)}</td>${tagFor(r)}</tr>`).join('')
         : unavailable
           ? '<tr><td colspan="3" class="empty-state">The live directory is temporarily unavailable.</td></tr>'
-          : '<tr><td colspan="3" class="empty-state">No relayers match these filters.</td></tr>';
+          : relayers.length === 0
+            ? '<tr><td colspan="3" class="empty-state">No relayers are listed yet.</td></tr>'
+            : '<tr><td colspan="3" class="empty-state">No relayers match these filters.</td></tr>';
       if (count) count.textContent = unavailable ? 'Directory unavailable' : `${filtered.length} of ${relayers.length} relayers`;
       if (pageLabel) pageLabel.textContent = `Page ${page} of ${pages}`;
       if (prevBtn) (prevBtn as HTMLButtonElement).disabled = page <= 1;
@@ -348,12 +343,14 @@ import { DIRECTORY_URL } from '../data/site';
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error('bad response'))))
       .then((data) => {
         const list = (data as { relayers?: unknown }).relayers;
-        if (!Array.isArray(list)) throw new Error('bad payload');
-        relayers = list as Relayer[];
+        if (!Array.isArray(list) || !list.every(isRelayer)) throw new Error('bad payload');
+        relayers = list;
         const worlds = [...new Set(relayers.map((r) => r.world))].sort();
         worldFilter?.insertAdjacentHTML('beforeend', worlds.map((w) => `<option value="${esc(w)}">${esc(w)}</option>`).join(''));
         render();
-        if (status) status.innerHTML = '<span>Live directory from the network sheet · updated automatically.</span>';
+        if (status) status.innerHTML = relayers.length
+          ? '<span>Live directory from the network sheet · updated automatically.</span>'
+          : '<span>The sheet is reachable but currently lists no relayers.</span>';
       })
       .catch(() => {
         loadFailed = true;
