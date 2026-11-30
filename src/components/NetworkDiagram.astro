@@ -33,7 +33,7 @@ function textY(node: GraphNode, index: number) {
     <g class="links">
       {links.map((link) => (
         <path
-          class:list={['link', link.dir]}
+          class:list={['link', link.dir, link.sub && 'sub']}
           d={link.d}
           marker-end={markerFor(link.dir)}
           data-from={link.from}
@@ -44,14 +44,7 @@ function textY(node: GraphNode, index: number) {
 
     <g class="nodes">
       {NODES.map((node) => (
-        <g
-          class:list={['node', node.kind]}
-          data-node={node.id}
-          data-note={node.note}
-          tabindex="0"
-          role="img"
-          aria-label={node.note}
-        >
+        <g class:list={['node', node.kind]} aria-label={node.note}>
           {node.kind === 'hub' && (
             <>
               <circle class="hub-ring ring-1" cx={node.x} cy={node.y} r="105"/>
@@ -73,4 +66,3 @@ function textY(node: GraphNode, index: number) {
     </g>
   </svg>
 </div>
-<p class="graph-caption mono" id="graph-caption" aria-live="polite"></p>

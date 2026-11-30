@@ -20,6 +20,7 @@ export interface GraphLink {
   to: string;
   d: string;
   dir: 'in' | 'out' | 'external';
+  sub?: boolean; // thinner secondary link
 }
 
 const HUB = { x: 530, y: 310, r: 78 };
@@ -49,22 +50,27 @@ const DC_NAMES = ['AETHER', 'CRYSTAL', 'DYNAMIS', 'PRIMAL'];
 
 export const NODES: GraphNode[] = [
   // Sources (layered, left)
-  { id: 's-rank', kind: 'source', x: 70, y: 175, r: 40, lines: ['S RANK'], note: 'A hunt report starts here: an S rank, a hunt train or a Boss FATE.' },
-  { id: 'hunt-train', kind: 'source', x: 60, y: 317, r: 40, lines: ['HUNT', 'TRAIN'], note: 'A hunt report starts here: an S rank, a hunt train or a Boss FATE.' },
-  { id: 'boss-fate', kind: 'source', x: 74, y: 457, r: 40, lines: ['BOSS', 'FATE'], note: 'A hunt report starts here: an S rank, a hunt train or a Boss FATE.' },
+  { id: 's-rank', kind: 'source', x: 70, y: 150, r: 38, lines: ['S RANK'], note: 'A hunt report starts here: an S rank, a hunt train or a Boss FATE.' },
+  { id: 'hunt-train', kind: 'source', x: 70, y: 310, r: 38, lines: ['HUNT', 'TRAIN'], note: 'A hunt report starts here: an S rank, a hunt train or a Boss FATE.' },
+  { id: 'boss-fate', kind: 'source', x: 70, y: 470, r: 38, lines: ['BOSS', 'FATE'], note: 'A hunt report starts here: an S rank, a hunt train or a Boss FATE.' },
 
-  // Worlds reporting in
-  { id: 'world-a', kind: 'world', x: 220, y: 144, r: 30, lines: ['WORLD'], note: 'The report is tied to the world where the hunt appeared.' },
-  { id: 'world-b', kind: 'world', x: 205, y: 256, r: 30, lines: ['WORLD'], note: 'The report is tied to the world where the hunt appeared.' },
-  { id: 'world-c', kind: 'world', x: 245, y: 370, r: 30, lines: ['WORLD'], note: 'The report is tied to the world where the hunt appeared.' },
-  { id: 'world-d', kind: 'world', x: 215, y: 495, r: 30, lines: ['WORLD'], note: 'The report is tied to the world where the hunt appeared.' },
+  // Eight worlds reporting in
+  ...[70, 138, 206, 274, 342, 410, 478, 546].map((y, i) => ({
+    id: `world-${i + 1}`,
+    kind: 'world' as const,
+    x: 215,
+    y,
+    r: 24,
+    lines: ['WORLD'],
+    note: 'The report is tied to the world where the hunt appeared.',
+  })),
 
   // Inbound data center
   { id: 'dc-in', kind: 'dc', x: 385, y: 310, r: 43, lines: ['DATA', 'CENTER'], note: 'The world’s data center is identified before the report reaches the hub.' },
 
   // External sources above and below the hub
-  { id: 'discord', kind: 'platform', x: HUB.x, y: 105, r: 32, lines: ['DISCORD'], note: 'Discord is an external source: reports and requests can enter the network there.' },
-  { id: 'faloop', kind: 'platform', x: HUB.x, y: 515, r: 32, lines: ['FALOOP'], note: 'Faloop is an external source: hunt information can enter the network there too.' },
+  { id: 'discord', kind: 'platform', x: HUB.x, y: 105, r: 32, lines: ['DISCORD'], note: 'Discord can announce hunt trains, which then enter the relay network.' },
+  { id: 'faloop', kind: 'platform', x: HUB.x, y: 515, r: 32, lines: ['FALOOP'], note: 'Faloop can announce S ranks and Boss FATEs, which then enter the relay network.' },
 
   // Hub
   { id: 'hub', kind: 'hub', ...HUB, lines: ['NA RELAY', 'NETWORK'], note: 'The NA Relay Network receives the report and fans it out across North America.' },
@@ -110,23 +116,40 @@ export const NODES: GraphNode[] = [
 
 const byId = (id: string) => NODES.find((n) => n.id === id)!;
 
+const SOURCE_IDS = ['s-rank', 'hunt-train', 'boss-fate'];
+const WORLD_IDS = [1, 2, 3, 4, 5, 6, 7, 8].map((i) => `world-${i}`);
+
 export const LINKS: GraphLink[] = [
-  // Inbound reports (layered, left)
-  { from: 's-rank', to: 'world-a', d: 'M110 164 C140 152 158 142 190 144', dir: 'in' },
-  { from: 's-rank', to: 'world-b', d: 'M108 186 C140 210 158 232 178 250', dir: 'in' },
-  { from: 'hunt-train', to: 'world-b', d: 'M100 308 C130 300 152 280 176 263', dir: 'in' },
-  { from: 'hunt-train', to: 'world-c', d: 'M100 326 C140 346 178 360 216 366', dir: 'in' },
-  { from: 'boss-fate', to: 'world-c', d: 'M112 446 C150 430 185 405 216 382', dir: 'in' },
-  { from: 'boss-fate', to: 'world-d', d: 'M114 468 C145 480 160 490 186 490', dir: 'in' },
-  { from: 'world-a', to: 'dc-in', d: 'M250 148 C290 170 330 225 355 278', dir: 'in' },
-  { from: 'world-b', to: 'dc-in', d: 'M234 258 C280 268 318 286 343 298', dir: 'in' },
-  { from: 'world-c', to: 'dc-in', d: 'M273 372 C300 364 330 350 345 322', dir: 'in' },
-  { from: 'world-d', to: 'dc-in', d: 'M243 478 C295 460 330 390 356 340', dir: 'in' },
+  // Every hunt type can be reported from every world.
+  ...SOURCE_IDS.flatMap((from) => {
+    const source = byId(from);
+    return WORLD_IDS.map((to) => ({
+      from,
+      to,
+      d: `M${source.x + source.r} ${source.y} C${source.x + source.r + 34} ${source.y} ${191 - 34} ${byId(to).y} 191 ${byId(to).y}`,
+      dir: 'in' as const,
+      sub: true,
+    }));
+  }),
+
+  // Eight worlds converge on the inbound data center, then the hub.
+  ...WORLD_IDS.map((from) => {
+    const world = byId(from);
+    return {
+      from,
+      to: 'dc-in',
+      d: `M${world.x + world.r} ${world.y} C280 ${world.y} 315 310 342 310`,
+      dir: 'in' as const,
+    };
+  }),
   { from: 'dc-in', to: 'hub', d: 'M428 310 C436 310 444 310 452 310', dir: 'in' },
 
-  // External sources into the hub
+  // External platforms can announce specific hunt types, and feed the hub directly.
   { from: 'discord', to: 'hub', d: `M${HUB.x} 137 C${HUB.x} 162 ${HUB.x} 192 ${HUB.x} ${HUB.y - HUB.r}`, dir: 'external' },
   { from: 'faloop', to: 'hub', d: `M${HUB.x} 483 C${HUB.x} 458 ${HUB.x} 428 ${HUB.x} ${HUB.y + HUB.r}`, dir: 'external' },
+  { from: 'discord', to: 'hunt-train', d: 'M498 105 C350 65 200 130 108 292', dir: 'external', sub: true },
+  { from: 'faloop', to: 'boss-fate', d: 'M498 515 C350 560 200 525 112 480', dir: 'external', sub: true },
+  { from: 'faloop', to: 's-rank', d: 'M498 515 C300 605 40 520 45 185', dir: 'external', sub: true },
 
   // Radial fan out: hub -> DC -> world -> channels
   ...DC_ANGLES.flatMap((_, i) => {

@@ -166,50 +166,6 @@ import { drawSankey } from './sankey';
     });
   });
 
-  /* ---------- Network diagram: focus a node to trace its links ---------- */
-  const maybeDiagram = document.getElementById('network-diagram');
-  if (maybeDiagram) {
-    const diagram = maybeDiagram;
-    const caption = document.getElementById('graph-caption');
-    const defaultCaption = caption?.textContent || '';
-    const nodes = Array.from(diagram.querySelectorAll<SVGGElement>('.node[data-node]'));
-    const links = Array.from(diagram.querySelectorAll<SVGPathElement>('.link[data-from]'));
-
-    function clearFocus() {
-      diagram.classList.remove('has-focus');
-      nodes.forEach((n) => n.classList.remove('is-active'));
-      links.forEach((l) => l.classList.remove('is-active'));
-      if (caption) caption.textContent = defaultCaption;
-    }
-
-    function focusNode(node: SVGGElement) {
-      clearFocus();
-      const id = node.dataset.node;
-      diagram.classList.add('has-focus');
-      node.classList.add('is-active');
-      links.forEach((l) => {
-        if (l.dataset.from === id || l.dataset.to === id) l.classList.add('is-active');
-      });
-      if (caption) {
-        const label = node.querySelector('text')?.textContent || '';
-        const strong = document.createElement('strong');
-        strong.textContent = label + ' — ';
-        caption.textContent = '';
-        caption.appendChild(strong);
-        caption.appendChild(document.createTextNode(node.dataset.note || ''));
-      }
-    }
-
-    nodes.forEach((node) => {
-      node.addEventListener('mouseenter', () => focusNode(node));
-      node.addEventListener('focus', () => focusNode(node));
-      node.addEventListener('mouseleave', clearFocus);
-      node.addEventListener('blur', clearFocus);
-      node.addEventListener('click', (e) => { e.stopPropagation(); focusNode(node); });
-    });
-    diagram.addEventListener('click', clearFocus);
-  }
-
   /* ---------- Scroll reveals ---------- */
   const reveals = document.querySelectorAll<HTMLElement>('.reveal');
   function revealAll() {
