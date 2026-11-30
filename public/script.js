@@ -42,30 +42,63 @@
     else if (mq.addListener) mq.addListener(onSystemChange);
   }
 
-  /* Chat logs — entries live in chat-logs.js */
+  /* Chat logs — entries live in chat-logs.js, timestamps use the viewer's clock */
   function renderLogs() {
-    var data = window.NA_HUNT_LOGS || {};
+    var config = window.NA_HUNT_LOGS || {};
+    var entries = Array.isArray(config.entries) ? config.entries : [];
+    if (!entries.length) return;
+    var interval = Math.max(1, Number(config.interval) || 5) * 1000;
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var maxLines = 6;
+
+    function stamp(agoMs) {
+      var d = new Date(Date.now() - agoMs);
+      var h = d.getHours();
+      var minutes = String(d.getMinutes()).padStart(2, '0');
+      return (h % 12 || 12) + ':' + minutes + ' ' + (h >= 12 ? 'PM' : 'AM');
+    }
+
+    function makeLine(entry, time) {
+      var line = document.createElement('p');
+      if (entry.placeholder) line.className = 'log-placeholder';
+      function add(cls, value) {
+        var span = document.createElement('span');
+        span.className = cls;
+        span.textContent = value;
+        line.appendChild(span);
+      }
+      add('log-time', '[' + time + ']');
+      line.appendChild(document.createTextNode(' '));
+      add('log-cwl', '[' + (entry.cwl || 'CWL1') + ']');
+      line.appendChild(document.createTextNode(' '));
+      add('log-name', '<' + (entry.name || 'Name@World') + '>');
+      line.appendChild(document.createTextNode(' ' + (entry.text || '')));
+      return line;
+    }
+
     document.querySelectorAll('[data-log-list]').forEach(function (container) {
-      var entries = data[container.getAttribute('data-log-list')];
-      if (!Array.isArray(entries)) return;
       container.textContent = '';
-      entries.forEach(function (entry) {
-        var line = document.createElement('p');
-        if (entry.placeholder) line.className = 'log-placeholder';
-        function add(cls, value) {
-          var span = document.createElement('span');
-          span.className = cls;
-          span.textContent = value;
-          line.appendChild(span);
+      var seed = Math.min(3, entries.length);
+      var index = 0;
+      for (var i = 0; i < seed; i++) {
+        container.appendChild(makeLine(entries[i], stamp((seed - 1 - i) * interval)));
+        index++;
+      }
+      container.scrollTop = container.scrollHeight;
+
+      if (reduceMotion) {
+        for (; index < entries.length; index++) {
+          container.appendChild(makeLine(entries[index], stamp(0)));
         }
-        add('log-time', '[' + (entry.time || '--:--') + ']');
-        line.appendChild(document.createTextNode(' '));
-        add('log-cwl', '[' + (entry.cwl || 'CWL1') + ']');
-        line.appendChild(document.createTextNode(' '));
-        add('log-name', '<' + (entry.name || 'Name@World') + '>');
-        line.appendChild(document.createTextNode(' ' + (entry.text || '')));
-        container.appendChild(line);
-      });
+        return;
+      }
+
+      setInterval(function () {
+        container.appendChild(makeLine(entries[index % entries.length], stamp(0)));
+        index++;
+        while (container.children.length > maxLines) container.removeChild(container.firstChild);
+        container.scrollTop = container.scrollHeight;
+      }, interval);
     });
   }
   renderLogs();
