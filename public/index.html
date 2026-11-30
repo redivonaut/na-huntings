@@ -88,65 +88,108 @@
         </div>
         <div class="panel diagram-panel reveal">
             <h3 class="mono">How information moves</h3>
-            <svg class="network-diagram" viewBox="0 0 820 430" role="img" aria-label="Hunt type sources feed World nodes, then Data Center nodes, into the NA Relay Network. From there information flows back out through Data Centers to Worlds, each ending in local linkshells and one Novice Network">
-              <g class="links">
-                <path class="link flow" d="M74 72 C112 66 126 96 168 112"/>
-                <path class="link flow" d="M74 72 C128 44 160 56 210 66"/>
-                <path class="link flow" d="M70 206 C122 194 138 200 180 200"/>
-                <path class="link flow" d="M70 206 C118 236 150 244 196 258"/>
-                <path class="link flow" d="M78 352 C120 360 142 330 182 314"/>
-                <path class="link flow" d="M78 352 C132 382 168 372 212 362"/>
-                <path class="link flow" d="M198 112 C250 100 274 132 318 142"/>
-                <path class="link flow" d="M240 66 C282 84 292 116 320 132"/>
-                <path class="link flow" d="M208 200 C260 178 282 166 322 158"/>
-                <path class="link flow" d="M224 258 C268 250 290 204 326 176"/>
-                <path class="link flow" d="M210 314 C258 322 288 230 322 186"/>
-                <path class="link flow" d="M240 362 C290 352 300 222 326 192"/>
-                <path class="link flow" d="M348 156 C366 162 376 170 390 178"/>
-                <path class="link flow" d="M348 186 C366 180 376 174 390 170"/>
-                <path class="link flow" d="M474 174 C506 156 528 124 562 104"/>
-                <path class="link flow" d="M474 176 C512 186 528 206 566 218"/>
-                <path class="link flow" d="M474 180 C516 172 540 158 568 150"/>
-                <path class="link flow" d="M474 182 C506 220 534 262 560 292"/>
-                <path class="link flow" d="M588 104 C620 88 638 74 666 64"/>
-                <path class="link flow" d="M592 218 C622 230 642 244 674 254"/>
-                <path class="link flow" d="M594 150 C628 138 646 130 678 124"/>
-                <path class="link flow" d="M586 292 C618 308 642 322 672 336"/>
-                <path class="link flow" d="M690 64 C718 58 736 52 756 48"/>
-                <path class="link flow" d="M690 66 C720 70 740 76 764 82"/>
-                <path class="link flow" d="M698 254 C720 250 734 246 752 242"/>
-                <path class="link flow" d="M700 256 C720 266 732 276 746 288"/>
-                <path class="link flow" d="M702 124 C730 114 748 108 774 112"/>
-                <path class="link flow" d="M698 336 C722 342 736 350 750 358"/>
+            <svg class="network-diagram" viewBox="0 0 1000 530" role="img" aria-label="Directed network: S rank, Hunt train and Boss FATE reports move through Worlds and a Data Center into the central NA Relay Network, then flow back out through Data Centers to Worlds and finally to local linkshells and Novice Network">
+              <defs>
+                <pattern id="net-dots" width="26" height="26" patternUnits="userSpaceOnUse">
+                  <circle class="net-dot" cx="2" cy="2" r="1"/>
+                </pattern>
+                <marker id="arrow-in" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path class="arrow-in-head" d="M0 0 L10 5 L0 10 Z"/>
+                </marker>
+                <marker id="arrow-out" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path class="arrow-out-head" d="M0 0 L10 5 L0 10 Z"/>
+                </marker>
+              </defs>
+
+              <rect class="net-background" x="0" y="0" width="1000" height="530" fill="url(#net-dots)"/>
+
+              <g class="stage-labels mono">
+                <text x="70" y="28"><tspan class="stage-num">01</tspan> SOURCE</text>
+                <text x="225" y="28"><tspan class="stage-num">02</tspan> WORLD</text>
+                <text x="385" y="28"><tspan class="stage-num">03</tspan> DATA CENTER</text>
+                <text x="520" y="28"><tspan class="stage-num">04</tspan> RELAY HUB</text>
+                <text x="660" y="28"><tspan class="stage-num">05</tspan> DATA CENTER</text>
+                <text x="790" y="28"><tspan class="stage-num">06</tspan> WORLD</text>
+                <text x="920" y="28"><tspan class="stage-num">07</tspan> CHANNELS</text>
               </g>
-              <g class="node source"><circle cx="54" cy="72" r="36"/><text x="54" y="66">S RANK</text></g>
-              <g class="node source"><circle cx="50" cy="206" r="36"/><text x="44" y="200">HUNT</text><text x="44" y="214">TRAIN</text></g>
-              <g class="node source"><circle cx="58" cy="352" r="36"/><text x="44" y="346">BOSS</text><text x="44" y="360">FATE</text></g>
-              <g class="node"><circle cx="182" cy="112" r="28"/><text x="182" y="112">WORLD</text></g>
-              <g class="node"><circle cx="228" cy="66" r="26"/><text x="228" y="66">WORLD</text></g>
-              <g class="node"><circle cx="188" cy="200" r="30"/><text x="188" y="200">WORLD</text></g>
-              <g class="node"><circle cx="212" cy="258" r="26"/><text x="212" y="258">WORLD</text></g>
-              <g class="node"><circle cx="196" cy="314" r="26"/><text x="196" y="314">WORLD</text></g>
-              <g class="node"><circle cx="226" cy="362" r="28"/><text x="226" y="362">WORLD</text></g>
-              <g class="node"><circle cx="333" cy="150" r="32"/><text x="329" y="144">DATA</text><text x="329" y="160">CENTER</text></g>
+
+              <g class="links inbound">
+                <path class="link flow" marker-end="url(#arrow-in)" d="M110 104 C140 92 158 82 190 84"/>
+                <path class="link flow" marker-end="url(#arrow-in)" d="M108 126 C140 150 158 172 178 190"/>
+                <path class="link flow" marker-end="url(#arrow-in)" d="M100 248 C130 240 152 220 176 203"/>
+                <path class="link flow" marker-end="url(#arrow-in)" d="M100 266 C140 286 178 300 216 306"/>
+                <path class="link flow" marker-end="url(#arrow-in)" d="M112 386 C150 370 185 345 216 322"/>
+                <path class="link flow" marker-end="url(#arrow-in)" d="M114 408 C145 420 160 430 186 430"/>
+                <path class="link flow" marker-end="url(#arrow-in)" d="M250 88 C290 110 330 165 355 218"/>
+                <path class="link flow" marker-end="url(#arrow-in)" d="M234 198 C280 208 318 226 343 238"/>
+                <path class="link flow" marker-end="url(#arrow-in)" d="M273 306 C300 298 330 284 345 266"/>
+                <path class="link flow" marker-end="url(#arrow-in)" d="M243 418 C295 400 330 330 356 284"/>
+                <path class="link flow hub-in" marker-end="url(#arrow-in)" d="M428 244 C438 246 444 248 450 249"/>
+                <path class="link flow hub-in" marker-end="url(#arrow-in)" d="M428 256 C438 254 444 252 450 251"/>
+              </g>
+
+              <g class="links outbound">
+                <path class="link back" marker-end="url(#arrow-out)" d="M588 230 C606 200 612 140 628 105"/>
+                <path class="link back" marker-end="url(#arrow-out)" d="M590 244 C610 230 620 216 636 207"/>
+                <path class="link back" marker-end="url(#arrow-out)" d="M590 256 C610 268 618 292 622 306"/>
+                <path class="link back" marker-end="url(#arrow-out)" d="M586 270 C606 310 622 380 632 410"/>
+                <path class="link back" marker-end="url(#arrow-out)" d="M682 100 C710 92 736 86 762 88"/>
+                <path class="link back" marker-end="url(#arrow-out)" d="M693 206 C718 202 732 200 754 199"/>
+                <path class="link back" marker-end="url(#arrow-out)" d="M677 312 C710 316 740 318 768 320"/>
+                <path class="link back" marker-end="url(#arrow-out)" d="M687 418 C712 428 734 436 758 440"/>
+                <path class="link back" marker-end="url(#arrow-out)" d="M817 86 C850 72 878 60 904 54"/>
+                <path class="link back" marker-end="url(#arrow-out)" d="M817 94 C850 98 878 102 904 105"/>
+                <path class="link back" marker-end="url(#arrow-out)" d="M807 196 C846 180 880 172 904 173"/>
+                <path class="link back" marker-end="url(#arrow-out)" d="M807 204 C848 212 880 216 904 217"/>
+                <path class="link back" marker-end="url(#arrow-out)" d="M812 212 C850 234 882 244 904 249"/>
+                <path class="link back" marker-end="url(#arrow-out)" d="M822 316 C852 308 880 302 904 303"/>
+                <path class="link back" marker-end="url(#arrow-out)" d="M822 324 C852 338 880 344 904 345"/>
+                <path class="link back" marker-end="url(#arrow-out)" d="M812 436 C848 428 880 424 904 423"/>
+                <path class="link back" marker-end="url(#arrow-out)" d="M812 444 C848 458 880 464 904 465"/>
+              </g>
+
+              <g class="node source"><circle cx="70" cy="115" r="40"/><text x="70" y="109">S RANK</text></g>
+              <g class="node source"><circle cx="60" cy="257" r="40"/><text x="56" y="251">HUNT</text><text x="56" y="265">TRAIN</text></g>
+              <g class="node source"><circle cx="74" cy="397" r="40"/><text x="70" y="391">BOSS</text><text x="70" y="405">FATE</text></g>
+
+              <g class="node"><circle cx="220" cy="84" r="30"/><text x="220" y="84">WORLD</text></g>
+              <g class="node"><circle cx="205" cy="196" r="30"/><text x="205" y="196">WORLD</text></g>
+              <g class="node"><circle cx="245" cy="310" r="30"/><text x="245" y="310">WORLD</text></g>
+              <g class="node"><circle cx="215" cy="435" r="30"/><text x="215" y="435">WORLD</text></g>
+
+              <g class="node dc-node"><circle cx="385" cy="250" r="43"/><text x="381" y="244">DATA</text><text x="381" y="260">CENTER</text></g>
+
               <g class="node center">
-                <circle cx="432" cy="176" r="54"/>
-                <text x="432" y="168">NA RELAY</text><text x="432" y="186">NETWORK</text>
+                <circle class="hub-ring ring-1" cx="520" cy="250" r="88"/>
+                <circle class="hub-ring ring-2" cx="520" cy="250" r="76"/>
+                <circle class="hub-core" cx="520" cy="250" r="66"/>
+                <text x="520" y="242">NA RELAY</text><text x="520" y="260">NETWORK</text>
               </g>
-              <g class="node"><circle cx="574" cy="104" r="28"/><text x="574" y="104">DC</text></g>
-              <g class="node"><circle cx="578" cy="218" r="26"/><text x="578" y="218">DC</text></g>
-              <g class="node"><circle cx="584" cy="154" r="21"/><text x="584" y="154">DC</text></g>
-              <g class="node"><circle cx="572" cy="292" r="26"/><text x="572" y="292">DC</text></g>
-              <g class="node"><circle cx="678" cy="64" r="26"/><text x="678" y="64">WORLD</text></g>
-              <g class="node"><circle cx="686" cy="254" r="24"/><text x="686" y="254">WORLD</text></g>
-              <g class="node"><circle cx="690" cy="124" r="24"/><text x="690" y="124">WORLD</text></g>
-              <g class="node"><circle cx="684" cy="336" r="26"/><text x="684" y="336">WORLD</text></g>
-              <g class="node leaf"><circle cx="768" cy="48" r="12"/><text x="768" y="48">LS</text></g>
-              <g class="node leaf"><circle cx="776" cy="82" r="12"/><text x="776" y="82">NN</text></g>
-              <g class="node leaf"><circle cx="764" cy="242" r="12"/><text x="764" y="242">LS</text></g>
-              <g class="node leaf"><circle cx="758" cy="288" r="12"/><text x="758" y="288">NN</text></g>
-              <g class="node leaf"><circle cx="786" cy="112" r="12"/><text x="786" y="112">LS</text></g>
-              <g class="node leaf"><circle cx="762" cy="358" r="12"/><text x="762" y="358">LS</text></g>
+
+              <g class="node"><circle cx="656" cy="103" r="28"/><text x="656" y="103">DC</text></g>
+              <g class="node"><circle cx="665" cy="209" r="28"/><text x="665" y="209">DC</text></g>
+              <g class="node"><circle cx="650" cy="314" r="28"/><text x="650" y="314">DC</text></g>
+              <g class="node"><circle cx="660" cy="417" r="28"/><text x="660" y="417">DC</text></g>
+
+              <g class="node"><circle cx="790" cy="90" r="27"/><text x="790" y="90">WORLD</text></g>
+              <g class="node"><circle cx="781" cy="200" r="27"/><text x="781" y="200">WORLD</text></g>
+              <g class="node"><circle cx="796" cy="322" r="27"/><text x="796" y="322">WORLD</text></g>
+              <g class="node"><circle cx="786" cy="440" r="27"/><text x="786" y="440">WORLD</text></g>
+
+              <g class="node leaf"><circle cx="918" cy="54" r="14"/><text x="918" y="54">LS</text></g>
+              <g class="node leaf"><circle cx="918" cy="107" r="14"/><text x="918" y="107">NN</text></g>
+              <g class="node leaf"><circle cx="918" cy="172" r="14"/><text x="918" y="172">LS</text></g>
+              <g class="node leaf"><circle cx="918" cy="218" r="14"/><text x="918" y="218">LS</text></g>
+              <g class="node leaf"><circle cx="918" cy="251" r="14"/><text x="918" y="251">NN</text></g>
+              <g class="node leaf"><circle cx="918" cy="302" r="14"/><text x="918" y="302">LS</text></g>
+              <g class="node leaf"><circle cx="918" cy="347" r="14"/><text x="918" y="347">NN</text></g>
+              <g class="node leaf"><circle cx="918" cy="423" r="14"/><text x="918" y="423">LS</text></g>
+              <g class="node leaf"><circle cx="918" cy="466" r="14"/><text x="918" y="466">LS</text></g>
+
+              <g class="net-legend mono">
+                <path class="link flow" d="M40 508 L74 508"/><text x="84" y="512">INBOUND REPORT</text>
+                <path class="link back" d="M270 508 L304 508"/><text x="314" y="512">OUTBOUND RELAY</text>
+              </g>
             </svg>
         </div>
       </div>
