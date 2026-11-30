@@ -55,13 +55,25 @@ function textY(node: GraphNode, index: number) {
 
     <g class="links">
       {links.map((link) => (
-        <path
-          class:list={['link', link.dir, link.sub && 'sub']}
-          d={link.d}
-          marker-end={markerFor(link.dir)}
-          data-from={link.from}
-          data-to={link.to}
-        />
+        <g>
+          <path
+            class:list={['link', link.dir, link.sub && 'sub']}
+            d={link.d}
+            marker-end={markerFor(link.dir)}
+            data-from={link.from}
+            data-to={link.to}
+          />
+          <path
+            class:list={['link', link.dir, link.sub && 'sub']}
+            class="link-glow"
+            d={link.d}
+            marker-end={markerFor(link.dir)}
+            data-from={link.from}
+            data-to={link.to}
+            opacity="0.45"
+            filter="url(#hub-glow)"
+          />
+        </g>
       ))}
     </g>
 
