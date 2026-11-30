@@ -1,6 +1,6 @@
 /* NA Hunts Relay Network — theme, navigation, chat, live data and forms. */
 import { chatLogs } from '../data/chat-logs';
-import { FALLBACK_STATS, dcChartColor, type Stats } from '../data/stats';
+import { FALLBACK_STATS, dcChartColor, type DcStat, type Stats, type WorldStat } from '../data/stats';
 import { drawSankey } from './sankey';
 import { DIRECTORY_URL } from '../data/site';
 
@@ -255,13 +255,27 @@ import { DIRECTORY_URL } from '../data/site';
     }
   }
 
+  const isNum = (n: unknown) => typeof n === 'number' && Number.isFinite(n);
+
+  function isDcStat(value: unknown): value is DcStat {
+    if (!value || typeof value !== 'object') return false;
+    const d = value as Partial<DcStat>;
+    return typeof d.dc === 'string' && isNum(d.relayers) && isNum(d.percent);
+  }
+
+  function isWorldStat(value: unknown): value is WorldStat {
+    if (!value || typeof value !== 'object') return false;
+    const w = value as Partial<WorldStat>;
+    return typeof w.dc === 'string' && typeof w.world === 'string'
+      && isNum(w.relayers) && isNum(w.percentDc) && isNum(w.percentTotal);
+  }
+
   function isStats(value: unknown): value is Stats {
     if (!value || typeof value !== 'object') return false;
     const v = value as Partial<Stats>;
-    return typeof v.totalRelayers === 'number'
-      && typeof v.coveredWorlds === 'number'
-      && typeof v.activeDataCenters === 'number'
-      && Array.isArray(v.byDc) && Array.isArray(v.worlds);
+    return isNum(v.totalRelayers) && isNum(v.coveredWorlds) && isNum(v.activeDataCenters)
+      && Array.isArray(v.byDc) && v.byDc.every(isDcStat)
+      && Array.isArray(v.worlds) && v.worlds.every(isWorldStat);
   }
 
   if (document.getElementById('stat-total')) {
