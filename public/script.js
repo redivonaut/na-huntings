@@ -64,7 +64,8 @@
     var config = window.NA_HUNT_LOGS || {};
     var entries = Array.isArray(config.entries) ? config.entries : [];
     if (!entries.length) return;
-    var interval = Math.max(1, Number(config.interval) || 3) * 1000;
+    var min = Math.max(1, Number(config.minInterval) || 2) * 1000;
+    var max = Math.max(min, Number(config.maxInterval) || 6) * 1000;
     var maxLines = 6;
 
     function stamp(agoMs) {
@@ -97,44 +98,88 @@
     document.querySelectorAll('[data-log-list]').forEach(function (container) {
       container.textContent = '';
       var seed = Math.min(3, entries.length);
-      var index = 0;
+      var ago = 0;
       for (var i = 0; i < seed; i++) {
-        container.appendChild(makeLine(entries[i], stamp((seed - 1 - i) * interval)));
-        index++;
+        container.appendChild(makeLine(entries[i], stamp(ago)));
+        ago += min + Math.random() * (max - min);
       }
       container.scrollTop = container.scrollHeight;
 
-      if (reduceMotion) {
-        for (; index < entries.length; index++) {
-          container.appendChild(makeLine(entries[index], stamp(0)));
-        }
-      } else {
-        setInterval(function () {
-          container.appendChild(makeLine(entries[index % entries.length], stamp(0)));
-          index++;
-          while (container.children.length > maxLines) container.removeChild(container.firstChild);
-          container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' });
-        }, interval);
+      function push(line) {
+        container.appendChild(line);
+        while (container.children.length > maxLines) container.removeChild(container.firstChild);
+        container.scrollTo({ top: container.scrollHeight, behavior: reduceMotion ? 'auto' : 'smooth' });
       }
 
-      /* Composer: local-only, nothing is stored or sent */
+      if (!reduceMotion) {
+        (function tick() {
+          window.setTimeout(function () {
+            push(makeLine(entries[Math.floor(Math.random() * entries.length)], stamp(0)));
+            tick();
+          }, min + Math.random() * (max - min));
+        })();
+      }
+
+      /* Composer: local-only, nothing is stored or sent. /cwl1–/cwl8 sets the colour. */
       var form = container.closest('.chat-card').querySelector('.chat-compose');
       if (!form) return;
       var input = form.querySelector('.chat-input');
+      var button = form.querySelector('button');
+
+      function setCwl(n) {
+        var cwl = Math.max(1, Math.min(8, n));
+        input.dataset.cwl = cwl;
+        form.classList.remove('cwl-1', 'cwl-2', 'cwl-3', 'cwl-4', 'cwl-5', 'cwl-6', 'cwl-7', 'cwl-8');
+        form.classList.add('cwl-' + cwl);
+      }
+      setCwl(4);
+
       form.addEventListener('submit', function (e) {
         e.preventDefault();
         var value = (input.value || '').trim();
         if (!value) return;
-        var cwl = Math.max(1, Math.min(8, Number(input.dataset.cwl) || 1));
+        var match = value.match(/^\/cwl([1-8])$/i);
+        if (match) {
+          setCwl(Number(match[1]));
+          input.value = '';
+          return;
+        }
+        var cwl = Number(input.dataset.cwl) || 4;
         var name = (input.dataset.name || 'You@World').trim();
-        container.appendChild(makeLine({ cwl: cwl, name: name, text: value }, stamp(0)));
-        while (container.children.length > maxLines) container.removeChild(container.firstChild);
-        container.scrollTo({ top: container.scrollHeight, behavior: reduceMotion ? 'auto' : 'smooth' });
+        push(makeLine({ cwl: cwl, name: name, text: value }, stamp(0)));
         input.value = '';
       });
     });
   }
   renderLogs();
+
+  /* ---------- Format tabs ---------- */
+  document.querySelectorAll('.tab-group').forEach(function (group) {
+    var buttons = group.querySelectorAll('.tab');
+    var panels = group.querySelectorAll('.tab-content');
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        buttons.forEach(function (b) { b.classList.toggle('active', b === btn); });
+        panels.forEach(function (panel) {
+          panel.classList.toggle('active', panel.dataset.panel === btn.dataset.tab);
+        });
+      });
+    });
+  });
+
+  /* ---------- Sheet preview tabs ---------- */
+  document.querySelectorAll('.sheet-preview').forEach(function (preview) {
+    var tabs = preview.querySelectorAll('.sheet-tabs button');
+    var views = preview.querySelectorAll('.sheet-view');
+    tabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        tabs.forEach(function (t) { t.classList.toggle('active', t === tab); });
+        views.forEach(function (view) {
+          view.classList.toggle('active', view.dataset.view === tab.dataset.view);
+        });
+      });
+    });
+  });
 
   /* ---------- Scroll reveals ---------- */
   var reveals = document.querySelectorAll('.reveal');

@@ -87,37 +87,65 @@
           </div>
           <div class="panel diagram-panel reveal">
             <h3 class="mono">How information moves</h3>
-            <svg class="network-diagram" viewBox="0 0 720 400" role="img" aria-label="Information flows from Source to World to Data Center to the central NA Relay Network, then back out to World channels such as local linkshells and Novice Network">
+            <svg class="network-diagram" viewBox="0 0 760 400" role="img" aria-label="A web of networks: Source feeds World and Data Center nodes into the central NA Relay Network, which connects back out through Data Centers to Worlds, each with local linkshells and one Novice Network">
               <g class="links">
-                <path class="link flow" d="M92 200 L156 200"/>
-                <path class="link flow" d="M206 200 L262 200"/>
-                <path class="link flow" d="M312 200 L346 200"/>
-                <path class="link" d="M454 188 L520 112"/>
-                <path class="link" d="M454 212 L520 288"/>
-                <path class="link back" d="M554 112 L606 66"/>
-                <path class="link back" d="M566 100 L628 100"/>
-                <path class="link back" d="M554 288 L606 334"/>
-                <path class="link back" d="M566 300 L628 300"/>
-                <path class="link back" d="M458 170 L510 142"/>
-                <path class="link back" d="M458 230 L510 258"/>
-                <path class="link faint" d="M120 176 C180 110 260 110 320 160"/>
-                <path class="link faint" d="M120 224 C180 290 260 290 320 240"/>
+                <path class="link flow" d="M70 90 C130 90 140 150 196 160"/>
+                <path class="link flow" d="M70 90 C130 60 190 60 240 96"/>
+                <path class="link flow" d="M70 300 C130 300 140 250 196 240"/>
+                <path class="link flow" d="M70 300 C130 330 190 330 240 294"/>
+                <path class="link flow" d="M224 168 L288 182"/>
+                <path class="link flow" d="M224 232 L288 218"/>
+                <path class="link flow" d="M262 108 L312 150"/>
+                <path class="link flow" d="M262 282 L312 250"/>
+                <path class="link flow" d="M320 188 L356 196"/>
+                <path class="link flow" d="M320 212 L356 204"/>
+                <path class="link back" d="M444 196 L500 160"/>
+                <path class="link back" d="M444 204 L500 244"/>
+                <path class="link back" d="M444 190 L500 100"/>
+                <path class="link back" d="M444 210 L500 300"/>
+                <path class="link back" d="M522 158 L584 122"/>
+                <path class="link back" d="M522 162 L584 178"/>
+                <path class="link back" d="M522 246 L584 222"/>
+                <path class="link back" d="M522 250 L584 282"/>
+                <path class="link back" d="M522 102 L584 74"/>
+                <path class="link back" d="M522 302 L584 330"/>
+                <path class="link back leaf-link" d="M600 120 L660 88"/>
+                <path class="link back leaf-link" d="M600 126 L664 128"/>
+                <path class="link back leaf-link" d="M600 180 L660 164"/>
+                <path class="link back leaf-link" d="M600 220 L660 236"/>
+                <path class="link back leaf-link" d="M600 278 L660 260"/>
+                <path class="link back leaf-link" d="M600 284 L664 304"/>
+                <path class="link faint" d="M100 110 C210 220 250 230 320 210"/>
+                <path class="link faint" d="M100 280 C210 170 250 160 320 190"/>
               </g>
-              <g class="node"><circle cx="50" cy="200" r="34"/><text x="50" y="200">SOURCE</text></g>
-              <g class="node"><circle cx="181" cy="200" r="36"/><text x="181" y="200">WORLD</text></g>
-              <g class="node"><circle cx="287" cy="200" r="38"/><text x="287" y="193">DATA</text><text x="287" y="209">CENTER</text></g>
+              <g class="node"><circle cx="50" cy="90" r="30"/><text x="50" y="90">SOURCE</text></g>
+              <g class="node"><circle cx="50" cy="300" r="30"/><text x="50" y="300">SOURCE</text></g>
+              <g class="node"><circle cx="210" cy="164" r="32"/><text x="210" y="164">WORLD</text></g>
+              <g class="node"><circle cx="210" cy="236" r="32"/><text x="210" y="236">WORLD</text></g>
+              <g class="node"><circle cx="250" cy="96" r="28"/><text x="250" y="96">WORLD</text></g>
+              <g class="node"><circle cx="250" cy="294" r="28"/><text x="250" y="294">WORLD</text></g>
+              <g class="node"><circle cx="304" cy="200" r="30"/><text x="304" y="194">DATA</text><text x="304" y="210">CENTER</text></g>
               <g class="node center">
-                <circle cx="400" cy="200" r="56"/>
+                <circle cx="400" cy="200" r="52"/>
                 <text x="400" y="192">NA RELAY</text><text x="400" y="208">NETWORK</text>
               </g>
-              <g class="node"><circle cx="537" cy="106" r="34"/><text x="537" y="106">WORLD</text></g>
-              <g class="node"><circle cx="537" cy="294" r="34"/><text x="537" y="294">WORLD</text></g>
-              <g class="node leaf"><circle cx="636" cy="62" r="14"/><text x="636" y="62">LS</text></g>
-              <g class="node leaf"><circle cx="650" cy="100" r="14"/><text x="650" y="100">W</text></g>
-              <g class="node leaf"><circle cx="636" cy="338" r="14"/><text x="636" y="338">NN</text></g>
-              <g class="node leaf"><circle cx="650" cy="300" r="14"/><text x="650" y="300">W</text></g>
+              <g class="node"><circle cx="510" cy="158" r="26"/><text x="510" y="158">DC</text></g>
+              <g class="node"><circle cx="510" cy="246" r="26"/><text x="510" y="246">DC</text></g>
+              <g class="node"><circle cx="510" cy="100" r="24"/><text x="510" y="100">DC</text></g>
+              <g class="node"><circle cx="510" cy="300" r="24"/><text x="510" y="300">DC</text></g>
+              <g class="node"><circle cx="596" cy="122" r="24"/><text x="596" y="122">WORLD</text></g>
+              <g class="node"><circle cx="596" cy="180" r="24"/><text x="596" y="180">WORLD</text></g>
+              <g class="node"><circle cx="596" cy="224" r="24"/><text x="596" y="224">WORLD</text></g>
+              <g class="node"><circle cx="596" cy="280" r="24"/><text x="596" y="280">WORLD</text></g>
+              <g class="node"><circle cx="596" cy="74" r="22"/><text x="596" y="74">WORLD</text></g>
+              <g class="node"><circle cx="596" cy="330" r="22"/><text x="596" y="330">WORLD</text></g>
+              <g class="node leaf"><circle cx="682" cy="88" r="13"/><text x="682" y="88">LS</text></g>
+              <g class="node leaf"><circle cx="690" cy="128" r="13"/><text x="690" y="128">NN</text></g>
+              <g class="node leaf"><circle cx="682" cy="164" r="13"/><text x="682" y="164">LS</text></g>
+              <g class="node leaf"><circle cx="682" cy="236" r="13"/><text x="682" y="236">LS</text></g>
+              <g class="node leaf"><circle cx="682" cy="260" r="13"/><text x="682" y="260">NN</text></g>
+              <g class="node leaf"><circle cx="690" cy="304" r="13"/><text x="690" y="304">LS</text></g>
             </svg>
-            <p class="diagram-note">Reports travel inward to the relay network, then back out to local linkshells (LS) and Novice Network (NN) channels.</p>
           </div>
         </div>
       </div>
@@ -133,9 +161,46 @@
         </div>
         <div class="cols">
           <div class="form reveal">
-            <div class="field"><span>&lt;type&gt;</span><b>S rank, hunt train or Boss FATE</b></div>
-            <div class="field"><span>&lt;data center&gt;</span><b>Aether (AETH), Crystal (CRYS), Dynamis (DYNA), Primal (PRIM)</b></div>
-            <div class="field"><span>&lt;world&gt;</span><b>Full world name, or the Faloop convention abbreviation (e.g. Midgardsormr or MIDG)</b></div>
+            <div class="format-field">
+              <span class="field-label">&lt;type&gt;</span>
+              <div class="tab-group">
+                <div class="tab-row">
+                  <button class="tab active" data-tab="s">S rank</button>
+                  <button class="tab" data-tab="train">Hunt train</button>
+                  <button class="tab" data-tab="boss">Boss FATE</button>
+                </div>
+                <p class="tab-content active" data-panel="s">The mark is an S rank.</p>
+                <p class="tab-content" data-panel="train">A hunt train is moving through a zone.</p>
+                <p class="tab-content" data-panel="boss">A Boss FATE has spawned.</p>
+              </div>
+            </div>
+            <div class="format-field">
+              <span class="field-label">&lt;data center&gt;</span>
+              <div class="tab-group">
+                <div class="tab-row">
+                  <button class="tab active dc-aether" data-tab="aeth">AETH</button>
+                  <button class="tab dc-crystal" data-tab="crys">CRYS</button>
+                  <button class="tab dc-dynamis" data-tab="dyna">DYNA</button>
+                  <button class="tab dc-primal" data-tab="prim">PRIM</button>
+                </div>
+                <p class="tab-content active" data-panel="aeth">Aether</p>
+                <p class="tab-content" data-panel="crys">Crystal</p>
+                <p class="tab-content" data-panel="dyna">Dynamis</p>
+                <p class="tab-content" data-panel="prim">Primal</p>
+              </div>
+            </div>
+            <div class="format-field">
+              <span class="field-label">&lt;world&gt;</span>
+              <div class="world-tags">
+                <span class="world-tag">MIDG <small>Midgardsormr</small></span>
+                <span class="world-tag">FAER <small>Faerie</small></span>
+                <span class="world-tag">GILG <small>Gilgamesh</small></span>
+                <span class="world-tag">SERA <small>Seraph</small></span>
+                <span class="world-tag">KRAK <small>Kraken</small></span>
+                <span class="world-tag">LAMI <small>Lamia</small></span>
+              </div>
+              <p class="field-note">Full world name or the Faloop convention abbreviation.</p>
+            </div>
             <div class="field"><span>&lt;flag&gt;</span><b>In-game coordinate format: Zone ( X, Y )</b></div>
             <div class="field"><span>&lt;instance&gt;</span><b>Instance n — or Zone_n ( X, Y ) when relaying from the same instance</b></div>
           </div>
@@ -205,53 +270,53 @@
             <div class="dc-card">
               <h4>Aether <span>40 relayers</span></h4>
               <table><thead><tr><th>World</th><th>#</th><th>% DC</th><th>% total</th></tr></thead><tbody>
-                <tr><td>Adamantoise</td><td>6</td><td>15.0%</td><td>3.0%</td></tr>
-                <tr><td>Cactuar</td><td>1</td><td>2.5%</td><td>0.5%</td></tr>
                 <tr><td>Faerie</td><td>9</td><td>22.5%</td><td>4.5%</td></tr>
+                <tr><td>Midgardsormr</td><td>9</td><td>22.5%</td><td>4.5%</td></tr>
+                <tr><td>Siren</td><td>7</td><td>17.5%</td><td>3.5%</td></tr>
+                <tr><td>Adamantoise</td><td>6</td><td>15.0%</td><td>3.0%</td></tr>
                 <tr><td>Gilgamesh</td><td>4</td><td>10.0%</td><td>2.0%</td></tr>
                 <tr><td>Jenova</td><td>3</td><td>7.5%</td><td>1.5%</td></tr>
-                <tr><td>Midgardsormr</td><td>9</td><td>22.5%</td><td>4.5%</td></tr>
+                <tr><td>Cactuar</td><td>1</td><td>2.5%</td><td>0.5%</td></tr>
                 <tr><td>Sargatanas</td><td>1</td><td>2.5%</td><td>0.5%</td></tr>
-                <tr><td>Siren</td><td>7</td><td>17.5%</td><td>3.5%</td></tr>
               </tbody></table>
             </div>
             <div class="dc-card">
               <h4>Crystal <span>14 relayers</span></h4>
               <table><thead><tr><th>World</th><th>#</th><th>% DC</th><th>% total</th></tr></thead><tbody>
-                <tr><td>Balmung</td><td>2</td><td>14.3%</td><td>1.0%</td></tr>
-                <tr><td>Brynhildr</td><td>1</td><td>7.1%</td><td>0.5%</td></tr>
                 <tr><td>Couerl</td><td>6</td><td>42.9%</td><td>3.0%</td></tr>
+                <tr><td>Balmung</td><td>2</td><td>14.3%</td><td>1.0%</td></tr>
+                <tr><td>Zalera</td><td>2</td><td>14.3%</td><td>1.0%</td></tr>
+                <tr><td>Brynhildr</td><td>1</td><td>7.1%</td><td>0.5%</td></tr>
                 <tr><td>Diabolos</td><td>1</td><td>7.1%</td><td>0.5%</td></tr>
                 <tr><td>Goblin</td><td>1</td><td>7.1%</td><td>0.5%</td></tr>
-                <tr><td>Malboro</td><td>0</td><td>0.0%</td><td>0.0%</td></tr>
                 <tr><td>Mateus</td><td>1</td><td>7.1%</td><td>0.5%</td></tr>
-                <tr><td>Zalera</td><td>2</td><td>14.3%</td><td>1.0%</td></tr>
+                <tr><td>Malboro</td><td>0</td><td>0.0%</td><td>0.0%</td></tr>
               </tbody></table>
             </div>
             <div class="dc-card">
               <h4>Dynamis <span>129 relayers</span></h4>
               <table><thead><tr><th>World</th><th>#</th><th>% DC</th><th>% total</th></tr></thead><tbody>
+                <tr><td>Seraph</td><td>27</td><td>20.9%</td><td>13.4%</td></tr>
+                <tr><td>Halicarnassus</td><td>18</td><td>14.0%</td><td>8.9%</td></tr>
+                <tr><td>Maduin</td><td>18</td><td>14.0%</td><td>8.9%</td></tr>
+                <tr><td>Kraken</td><td>17</td><td>13.2%</td><td>8.4%</td></tr>
                 <tr><td>Cuchuulainn</td><td>15</td><td>11.6%</td><td>7.4%</td></tr>
                 <tr><td>Golem</td><td>12</td><td>9.3%</td><td>5.9%</td></tr>
-                <tr><td>Halicarnassus</td><td>18</td><td>14.0%</td><td>8.9%</td></tr>
-                <tr><td>Kraken</td><td>17</td><td>13.2%</td><td>8.4%</td></tr>
-                <tr><td>Maduin</td><td>18</td><td>14.0%</td><td>8.9%</td></tr>
                 <tr><td>Marilith</td><td>11</td><td>8.5%</td><td>5.4%</td></tr>
                 <tr><td>Rafflesia</td><td>11</td><td>8.5%</td><td>5.4%</td></tr>
-                <tr><td>Seraph</td><td>27</td><td>20.9%</td><td>13.4%</td></tr>
               </tbody></table>
             </div>
             <div class="dc-card">
               <h4>Primal <span>19 relayers</span></h4>
               <table><thead><tr><th>World</th><th>#</th><th>% DC</th><th>% total</th></tr></thead><tbody>
+                <tr><td>Lamia</td><td>5</td><td>26.3%</td><td>2.5%</td></tr>
+                <tr><td>Hyperion</td><td>4</td><td>21.1%</td><td>2.0%</td></tr>
+                <tr><td>Ultros</td><td>3</td><td>15.8%</td><td>1.5%</td></tr>
+                <tr><td>Famfrit</td><td>2</td><td>10.5%</td><td>1.0%</td></tr>
+                <tr><td>Leviathan</td><td>2</td><td>10.5%</td><td>1.0%</td></tr>
                 <tr><td>Behemoth</td><td>1</td><td>5.3%</td><td>0.5%</td></tr>
                 <tr><td>Excalibur</td><td>1</td><td>5.3%</td><td>0.5%</td></tr>
                 <tr><td>Exodus</td><td>1</td><td>5.3%</td><td>0.5%</td></tr>
-                <tr><td>Famfrit</td><td>2</td><td>10.5%</td><td>1.0%</td></tr>
-                <tr><td>Hyperion</td><td>4</td><td>21.1%</td><td>2.0%</td></tr>
-                <tr><td>Lamia</td><td>5</td><td>26.3%</td><td>2.5%</td></tr>
-                <tr><td>Leviathan</td><td>2</td><td>10.5%</td><td>1.0%</td></tr>
-                <tr><td>Ultros</td><td>3</td><td>15.8%</td><td>1.5%</td></tr>
               </tbody></table>
             </div>
           </div>
@@ -307,22 +372,24 @@
           </div>
           <div class="sheet-preview reveal" aria-label="Preview of the relayer directory">
             <div class="sheet-preview-bar"><span class="sheet-dot"></span> Relayers <small>Google Sheets</small></div>
-            <div class="sheet-tabs"><span class="active">Relayers</span><span>About</span><span>Guidelines</span><span>Statistics</span></div>
-            <div class="sheet-scroll">
-              <table class="sheet-table">
-                <thead><tr><th></th><th>Name</th><th>DC/World</th><th>World</th></tr></thead>
-                <tbody>
-                  <tr><td>1</td><td>Relayer A</td><td>Aether</td><td>Adamantoise</td></tr>
-                  <tr><td>2</td><td>Relayer B</td><td>Aether</td><td>Faerie</td></tr>
-                  <tr><td>3</td><td>Relayer C</td><td>Aether</td><td>Midgardsormr</td></tr>
-                  <tr><td>4</td><td>Relayer D</td><td>Crystal</td><td>Couerl</td></tr>
-                  <tr><td>5</td><td>Relayer E</td><td>Dynamis</td><td>Seraph</td></tr>
-                  <tr><td>6</td><td>Relayer F</td><td>Dynamis</td><td>Kraken</td></tr>
-                  <tr><td>7</td><td>Relayer G</td><td>Primal</td><td>Lamia</td></tr>
-                  <tr><td>8</td><td>Relayer H</td><td>Primal</td><td>Excalibur</td></tr>
-                </tbody>
-              </table>
+            <div class="sheet-tabs">
+              <button class="active" data-view="aether">Aether</button>
+              <button data-view="crystal">Crystal</button>
+              <button data-view="dynamis">Dynamis</button>
+              <button data-view="primal">Primal</button>
             </div>
+            <div class="sheet-view active" data-view="aether"><table class="sheet-table"><thead><tr><th>Name</th><th>DC</th><th>World</th></tr></thead><tbody>
+              <tr><td>Relayer A</td><td>Aether</td><td>Adamantoise</td></tr><tr><td>Relayer B</td><td>Aether</td><td>Faerie</td></tr><tr><td>Relayer C</td><td>Aether</td><td>Midgardsormr</td></tr><tr><td>Relayer D</td><td>Aether</td><td>Gilgamesh</td></tr>
+            </tbody></table></div>
+            <div class="sheet-view" data-view="crystal"><table class="sheet-table"><thead><tr><th>Name</th><th>DC</th><th>World</th></tr></thead><tbody>
+              <tr><td>Relayer E</td><td>Crystal</td><td>Couerl</td></tr><tr><td>Relayer F</td><td>Crystal</td><td>Balmung</td></tr><tr><td>Relayer G</td><td>Crystal</td><td>Zalera</td></tr><tr><td>Relayer H</td><td>Crystal</td><td>Mateus</td></tr>
+            </tbody></table></div>
+            <div class="sheet-view" data-view="dynamis"><table class="sheet-table"><thead><tr><th>Name</th><th>DC</th><th>World</th></tr></thead><tbody>
+              <tr><td>Relayer I</td><td>Dynamis</td><td>Seraph</td></tr><tr><td>Relayer J</td><td>Dynamis</td><td>Halicarnassus</td></tr><tr><td>Relayer K</td><td>Dynamis</td><td>Maduin</td></tr><tr><td>Relayer L</td><td>Dynamis</td><td>Kraken</td></tr>
+            </tbody></table></div>
+            <div class="sheet-view" data-view="primal"><table class="sheet-table"><thead><tr><th>Name</th><th>DC</th><th>World</th></tr></thead><tbody>
+              <tr><td>Relayer M</td><td>Primal</td><td>Lamia</td></tr><tr><td>Relayer N</td><td>Primal</td><td>Hyperion</td></tr><tr><td>Relayer O</td><td>Primal</td><td>Ultros</td></tr><tr><td>Relayer P</td><td>Primal</td><td>Famfrit</td></tr>
+            </tbody></table></div>
           </div>
         </div>
       </div>
