@@ -78,14 +78,15 @@
           <span class="mono kicker">01 / About</span>
           <h2>About the network</h2>
         </div>
-        <div class="cols">
+        <div>
           <div class="panel reveal">
             <h3 class="mono">Purpose</h3>
             <p>The NA Hunts Relay Network is a centralized relay network for FFXIV hunts across the North American data centers. Its primary purpose is to share information about S ranks, hunt trains and Boss FATEs so relayers can quickly spread information beyond their immediate world or data center.</p>
             <p>Information may originate from a player, spawner, conductor or local hunt community. Once reported, relayers can distribute that information through the appropriate channels so that other communities can act on it.</p>
             <p>The network is not affiliated with any hunt communities such as Faloop and others. It is made up of volunteers focused on coordination and relays.</p>
           </div>
-          <div class="panel diagram-panel reveal">
+        </div>
+        <div class="panel diagram-panel reveal">
             <h3 class="mono">How information moves</h3>
             <svg class="network-diagram" viewBox="0 0 820 430" role="img" aria-label="Hunt type sources feed World nodes, then Data Center nodes, into the NA Relay Network. From there information flows back out through Data Centers to Worlds, each ending in local linkshells and one Novice Network">
               <g class="links">
@@ -147,7 +148,6 @@
               <g class="node leaf"><circle cx="786" cy="112" r="12"/><text x="786" y="112">LS</text></g>
               <g class="node leaf"><circle cx="762" cy="358" r="12"/><text x="762" y="358">LS</text></g>
             </svg>
-          </div>
         </div>
       </div>
     </section>
@@ -178,17 +178,6 @@
                 <button class="tag-option dc-primal" type="button">PRIM</button>
               </div>
             </div>
-            <div class="field tag-field">
-              <span>&lt;world&gt;</span>
-              <div class="tag-group" data-group="world">
-                <button class="tag-option world-aether" type="button">[MIDG] Midgardsormr</button>
-                <button class="tag-option world-aether" type="button">[FAER] Faerie</button>
-                <button class="tag-option world-crystal" type="button">[COUE] Couerl</button>
-                <button class="tag-option world-dynamis" type="button">[SERA] Seraph</button>
-                <button class="tag-option world-dynamis" type="button">[KRAK] Kraken</button>
-                <button class="tag-option world-primal" type="button">[LAMI] Lamia</button>
-              </div>
-            </div>
             <div class="field"><span>&lt;flag&gt;</span><b>In-game coordinate format: Zone ( X, Y )</b></div>
             <div class="field"><span>&lt;instance&gt;</span><b>Instance n — or Zone_n ( X, Y ) when relaying from the same instance</b></div>
           </div>
@@ -200,6 +189,43 @@
               <input id="format-chat-input" class="chat-input" type="text" maxlength="160" autocomplete="off" placeholder="Type a message..." data-cwl="4" data-name="You@World">
               <button type="submit" aria-label="Send message">↵</button>
             </form>
+          </div>
+        </div>
+        <div class="world-strip reveal">
+          <span class="mono world-strip-label">&lt;world&gt;</span>
+          <div class="tag-group world-tag-strip" data-group="world">
+            <button class="tag-option world-aether" type="button">ADAM</button>
+            <button class="tag-option world-aether" type="button">CACT</button>
+            <button class="tag-option world-aether" type="button">Faerie</button>
+            <button class="tag-option world-aether" type="button">GILG</button>
+            <button class="tag-option world-aether" type="button">JENO</button>
+            <button class="tag-option world-aether" type="button">MIDG</button>
+            <button class="tag-option world-aether" type="button">SARG</button>
+            <button class="tag-option world-aether" type="button">SIRN</button>
+            <button class="tag-option world-crystal" type="button">BALM</button>
+            <button class="tag-option world-crystal" type="button">BRYN</button>
+            <button class="tag-option world-crystal" type="button">Couerl</button>
+            <button class="tag-option world-crystal" type="button">DIAB</button>
+            <button class="tag-option world-crystal" type="button">GOBL</button>
+            <button class="tag-option world-crystal" type="button">MALB</button>
+            <button class="tag-option world-crystal" type="button">MATE</button>
+            <button class="tag-option world-crystal" type="button">ZALE</button>
+            <button class="tag-option world-dynamis" type="button">CUCH</button>
+            <button class="tag-option world-dynamis" type="button">GOLE</button>
+            <button class="tag-option world-dynamis" type="button">HALI</button>
+            <button class="tag-option world-dynamis" type="button">KRAK</button>
+            <button class="tag-option world-dynamis" type="button">MADU</button>
+            <button class="tag-option world-dynamis" type="button">MARI</button>
+            <button class="tag-option world-dynamis" type="button">RAFF</button>
+            <button class="tag-option world-dynamis" type="button">Seraph</button>
+            <button class="tag-option world-primal" type="button">BEHE</button>
+            <button class="tag-option world-primal" type="button">EXCA</button>
+            <button class="tag-option world-primal" type="button">EXOD</button>
+            <button class="tag-option world-primal" type="button">FAMF</button>
+            <button class="tag-option world-primal" type="button">HYPE</button>
+            <button class="tag-option world-primal" type="button">Lamia</button>
+            <button class="tag-option world-primal" type="button">LEVI</button>
+            <button class="tag-option world-primal" type="button">ULTR</button>
           </div>
         </div>
       </div>
@@ -234,20 +260,20 @@
           </div>
           <div class="chart-block reveal">
             <h3>Share of relayers</h3>
-            <div class="chart-row"><span>Dynamis</span><i><b style="--w:63.9%"></b></i><em>63.9%</em></div>
-            <div class="chart-row"><span>Aether</span><i><b style="--w:19.8%"></b></i><em>19.8%</em></div>
-            <div class="chart-row"><span>Primal</span><i><b style="--w:9.4%"></b></i><em>9.4%</em></div>
-            <div class="chart-row"><span>Crystal</span><i><b style="--w:6.9%"></b></i><em>6.9%</em></div>
+            <div class="chart-row dc-dynamis"><span>Dynamis</span><i><b style="--w:63.9%"></b></i><em>63.9%</em></div>
+            <div class="chart-row dc-aether"><span>Aether</span><i><b style="--w:19.8%"></b></i><em>19.8%</em></div>
+            <div class="chart-row dc-primal"><span>Primal</span><i><b style="--w:9.4%"></b></i><em>9.4%</em></div>
+            <div class="chart-row dc-crystal"><span>Crystal</span><i><b style="--w:6.9%"></b></i><em>6.9%</em></div>
             <h3 class="subhead">Most covered worlds</h3>
             <div class="world-bars">
-              <div><span>Seraph</span><i><b style="--w:100%"></b></i><em>27</em></div>
-              <div><span>Halicarnassus</span><i><b style="--w:66.7%"></b></i><em>18</em></div>
-              <div><span>Maduin</span><i><b style="--w:66.7%"></b></i><em>18</em></div>
-              <div><span>Kraken</span><i><b style="--w:63%"></b></i><em>17</em></div>
-              <div><span>Cuchuulainn</span><i><b style="--w:55.6%"></b></i><em>15</em></div>
-              <div><span>Faerie</span><i><b style="--w:33.3%"></b></i><em>9</em></div>
-              <div><span>Midgardsormr</span><i><b style="--w:33.3%"></b></i><em>9</em></div>
-              <div><span>Siren</span><i><b style="--w:25.9%"></b></i><em>7</em></div>
+              <div class="world-dynamis"><span>Seraph</span><i><b style="--w:100%"></b></i><em>27</em></div>
+              <div class="world-dynamis"><span>Halicarnassus</span><i><b style="--w:66.7%"></b></i><em>18</em></div>
+              <div class="world-dynamis"><span>Maduin</span><i><b style="--w:66.7%"></b></i><em>18</em></div>
+              <div class="world-dynamis"><span>Kraken</span><i><b style="--w:63%"></b></i><em>17</em></div>
+              <div class="world-dynamis"><span>Cuchuulainn</span><i><b style="--w:55.6%"></b></i><em>15</em></div>
+              <div class="world-aether"><span>Faerie</span><i><b style="--w:33.3%"></b></i><em>9</em></div>
+              <div class="world-aether"><span>Midgardsormr</span><i><b style="--w:33.3%"></b></i><em>9</em></div>
+              <div class="world-aether"><span>Siren</span><i><b style="--w:25.9%"></b></i><em>7</em></div>
             </div>
           </div>
         </div>
