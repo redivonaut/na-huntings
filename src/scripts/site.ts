@@ -1,5 +1,7 @@
 /* NA Hunts Relay Network — theme, navigation, chat, live data and forms. */
 import { chatLogs } from '../data/chat-logs';
+import { FALLBACK_STATS } from '../data/stats';
+import { drawSankey } from './sankey';
 
 (function () {
   'use strict';
@@ -309,9 +311,14 @@ import { chatLogs } from '../data/chat-logs';
   }
 
   if (document.getElementById('stat-total')) {
+    const sankeyEl = document.getElementById('coverage-sankey');
+    if (sankeyEl) drawSankey(sankeyEl, FALLBACK_STATS);
     fetch('/api/stats')
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error('bad response'))))
-      .then((data) => applyStats(data as Stats))
+      .then((data) => {
+        applyStats(data as Stats);
+        if (sankeyEl) drawSankey(sankeyEl, data as Stats);
+      })
       .catch(() => {
         const status = document.getElementById('stats-status');
         if (status) status.innerHTML = '<span>Showing the latest saved figures; live sheet data is temporarily unavailable.</span>';

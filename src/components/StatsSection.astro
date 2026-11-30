@@ -1,5 +1,6 @@
 ---
 import { FALLBACK_STATS, dcKey } from '../data/stats';
+import CoverageSankey from './CoverageSankey.astro';
 
 const stats = FALLBACK_STATS;
 const dcColors: Record<string, string> = {
@@ -99,3 +100,5 @@ const cards = [...stats.byDc]
     ))}
   </div>
 </details>
+
+<CoverageSankey />

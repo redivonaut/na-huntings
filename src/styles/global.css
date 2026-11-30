@@ -306,11 +306,11 @@ section[id] { scroll-margin-top: 88px; }
 .node.leaf text { font-size: 10px; fill: var(--olive); }
 [data-theme="dark"] .node.leaf text { fill: #9aa960; }
 
-.node.hub .hub-ring { fill: none; stroke: var(--accent); stroke-width: 1; opacity: .35; transform-origin: 520px 250px; }
+.node.hub .hub-ring { fill: none; stroke: var(--accent); stroke-width: 1; opacity: .35; transform-origin: 530px 310px; }
 .node.hub .ring-1 { animation: hubPulse 4s ease-out infinite; }
 .node.hub .ring-2 { opacity: .5; stroke-dasharray: 3 6; animation: spinRing 26s linear infinite; }
 .node.hub .hub-core { fill: color-mix(in srgb, var(--accent) 16%, var(--bg)); stroke: var(--accent); stroke-width: 2.4; filter: drop-shadow(0 10px 26px color-mix(in srgb, var(--accent) 30%, transparent)); }
-.node.hub text { fill: var(--text); font-size: 13px; font-weight: 800; }
+.node.hub text { fill: var(--text); font-size: 14px; font-weight: 800; }
 @keyframes hubPulse { 0% { transform: scale(.9); opacity: .55; } 70%, 100% { transform: scale(1.18); opacity: 0; } }
 @keyframes spinRing { to { transform: rotate(360deg); } }
 .diagram-note { margin: 1rem 0 0; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .72rem; color: var(--muted); line-height: 1.6; }
@@ -657,3 +657,14 @@ section[id] { scroll-margin-top: 88px; }
 .pagination { display: flex; align-items: center; gap: 1rem; margin-top: 1rem; }
 .pagination .btn { flex-shrink: 0; }
 .pagination .btn:disabled { opacity: .4; cursor: default; transform: none; box-shadow: none; }
+
+/* ---------- Coverage Sankey ---------- */
+.sankey-panel { margin-top: 2.5rem; }
+.sankey-panel h3 { font-family: ui-monospace, Menlo, Consolas, monospace; text-transform: uppercase; letter-spacing: .15em; font-size: .7rem; color: var(--accent); border-bottom: 1px solid var(--separator); padding-bottom: .8rem; margin-bottom: 1.2rem; }
+.sankey-wrap { width: 100%; overflow-x: auto; scrollbar-width: thin; }
+.sankey-svg { width: 100%; min-width: 720px; height: auto; display: block; }
+.sankey-head { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 10px; letter-spacing: .14em; fill: var(--accent); }
+.sankey-label { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 10px; fill: var(--muted); }
+.sankey-small { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 9px; fill: var(--muted); }
+.sankey-note { margin: 1rem 0 0; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .65rem; color: var(--muted); line-height: 1.6; }
+.sankey-label, .sankey-small { paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }

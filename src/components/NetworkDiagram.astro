@@ -1,14 +1,7 @@
 ---
-import { NODES, LINKS, leafPath, type GraphNode } from '../data/network';
+import { NODES, LINKS, type GraphNode } from '../data/network';
 
-// Explicit links plus generated world -> channel links.
-const links = [
-  ...LINKS,
-  ...NODES.filter((n) => n.parent).map((leaf) => {
-    const parent = NODES.find((n) => n.id === leaf.parent)!;
-    return { from: parent.id, to: leaf.id, d: leafPath(parent, leaf), dir: 'out' as const };
-  }),
-];
+const links = LINKS;
 
 const markerFor = (dir: string) =>
   dir === 'in' ? 'url(#arrow-in)' : dir === 'external' ? 'url(#arrow-ext)' : 'url(#arrow-out)';
@@ -19,7 +12,7 @@ function textY(node: GraphNode, index: number) {
 ---
 
 <div class="diagram-scroll">
-  <svg class="network-diagram" id="network-diagram" viewBox="0 0 1000 530" role="img" aria-label="Directed network: S ranks, hunt trains, Boss FATEs, Discord and Faloop feed the NA Relay Network, which sends relays out through four data centers to worlds and their local channels">
+  <svg class="network-diagram" id="network-diagram" viewBox="0 0 1100 620" role="img" aria-label="Directed network: S ranks, hunt trains, Boss FATEs, Discord and Faloop feed the central NA Relay Network, which fans relays out through four data centers to worlds and their local channels">
     <defs>
       <pattern id="net-dots" width="26" height="26" patternUnits="userSpaceOnUse">
         <circle class="net-dot" cx="2" cy="2" r="1"/>
@@ -35,7 +28,7 @@ function textY(node: GraphNode, index: number) {
       </marker>
     </defs>
 
-    <rect class="net-background" x="0" y="0" width="1000" height="530" fill="url(#net-dots)"/>
+    <rect class="net-background" x="0" y="0" width="1100" height="620" fill="url(#net-dots)"/>
 
     <g class="links">
       {links.map((link) => (
@@ -61,8 +54,8 @@ function textY(node: GraphNode, index: number) {
         >
           {node.kind === 'hub' && (
             <>
-              <circle class="hub-ring ring-1" cx={node.x} cy={node.y} r="88"/>
-              <circle class="hub-ring ring-2" cx={node.x} cy={node.y} r="76"/>
+              <circle class="hub-ring ring-1" cx={node.x} cy={node.y} r="105"/>
+              <circle class="hub-ring ring-2" cx={node.x} cy={node.y} r="92"/>
             </>
           )}
           <circle class={node.kind === 'hub' ? 'hub-core' : undefined} cx={node.x} cy={node.y} r={node.r}/>
@@ -74,9 +67,9 @@ function textY(node: GraphNode, index: number) {
     </g>
 
     <g class="net-legend mono">
-      <path class="link in" d="M40 508 L74 508"/><text x="84" y="512">INBOUND REPORT</text>
-      <path class="link external" d="M270 508 L304 508"/><text x="314" y="512">EXTERNAL SOURCE</text>
-      <path class="link out" d="M520 508 L554 508"/><text x="564" y="512">OUTBOUND RELAY</text>
+      <path class="link in" d="M40 600 L74 600"/><text x="84" y="604">INBOUND REPORT</text>
+      <path class="link external" d="M270 600 L304 600"/><text x="314" y="604">EXTERNAL SOURCE</text>
+      <path class="link out" d="M520 600 L554 600"/><text x="564" y="604">OUTBOUND RELAY</text>
     </g>
   </svg>
 </div>
