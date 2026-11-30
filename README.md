@@ -11,11 +11,11 @@ The site for [na-hunt.ing](https://na-hunt.ing/), built with **Astro** and deplo
 
 | Route | Content |
 | --- | --- |
-| `/` | Hero + in-game chat log, About + network diagram, relay format, statistics, guidelines summary, directory preview |
-| `/about` | Purpose, the directed network diagram, full relay format and world tags |
-| `/guidelines` | General rules, relay rules, conditional S ranks |
-| `/relayers` | Live anonymized relayer directory with search/filters, plus live statistics |
+| `/` | Hero + in-game chat log, About + network diagram, relay format, statistics, guidelines, anonymized sheet preview |
+| `/relayers` | Live relayer directory with real names, search/filters and pagination, plus live statistics |
 | `/join` | Sign-up / contact form |
+
+The About and Guidelines content lives in sections on the landing page rather than separate pages.
 
 ## Project structure
 
@@ -30,7 +30,7 @@ src/
   styles/     global.css — all styling and both themes
 functions/api/
   stats.ts    GET /api/stats    — live figures from the Statistics sheet
-  relayers.ts GET /api/relayers — live anonymized relayer list
+  relayers.ts GET /api/relayers — live relayer list with real names
   join.ts     POST /api/join    — validates and delivers form submissions
 ```
 
@@ -72,9 +72,9 @@ Cloudflare automatically picks up the `functions/` directory and deploys `/api/*
 Both GET functions fetch the published Google Sheet CSV, parse it, and cache the result in the Cloudflare Cache API and with `Cache-Control` headers for five minutes. If the sheet is unavailable they return a JSON error; the client keeps the static fallback figures rendered by Astro and shows a small notice.
 
 - `/api/stats` returns `{ totalRelayers, coveredWorlds, activeDataCenters, byDc, worlds, updatedAt }`
-- `/api/relayers` returns `{ total, relayers: [{ name, dc, world }], updatedAt }` with names anonymized as `Relayer 001`, etc.
+- `/api/relayers` returns `{ total, relayers: [{ name, dc, world }], updatedAt }` with the real character names from the sheet.
 
-The relayer sheet stores rows in five repeating `Name / DC / World` column groups; the function reads each group, de-duplicates by name + world, and anonymizes the names.
+The relayer sheet stores rows in five repeating `Name / DC / World` column groups; the function reads each group and de-duplicates by name + world. Only the small preview on the landing page is anonymized.
 
 ## Join form delivery
 

@@ -16,11 +16,6 @@ function titleCase(value: string): string {
   return v.charAt(0).toUpperCase() + v.slice(1).toLowerCase();
 }
 
-function alias(index: number): string {
-  // Stable, anonymized label: Relayer 001, Relayer 002, ...
-  return 'Relayer ' + String(index + 1).padStart(3, '0');
-}
-
 export async function onRequestGet(): Promise<Response> {
   const csv = await fetchSheetCsv(GIDS.relayers);
   if (!csv) return json({ error: 'sheet_unavailable' }, false);
@@ -43,7 +38,7 @@ export async function onRequestGet(): Promise<Response> {
       if (seen.has(key)) continue;
       seen.add(key);
 
-      relayers.push({ name: alias(relayers.length), dc, world });
+      relayers.push({ name, dc, world });
     }
   }
 

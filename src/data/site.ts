@@ -28,9 +28,7 @@ export interface NavLink {
 
 export const NAV: NavLink[] = [
   { href: '/', label: 'Home' },
-  { href: '/about', label: 'About' },
-  { href: '/guidelines', label: 'Guidelines' },
-  { href: '/relayers', label: 'Relayers' },
+  { href: '/relayers', label: 'Directory' },
   { href: '/join', label: 'Join' },
 ];
 

@@ -329,7 +329,7 @@ import { chatLogs } from '../data/chat-logs';
         const worlds = [...new Set(relayers.map((r) => r.world))].sort();
         worldFilter?.insertAdjacentHTML('beforeend', worlds.map((w) => `<option value="${esc(w)}">${esc(w)}</option>`).join(''));
         render();
-        if (status) status.innerHTML = '<span>Live directory from the network sheet · names anonymized.</span>';
+        if (status) status.innerHTML = '<span>Live directory from the network sheet · updated automatically.</span>';
       })
       .catch(() => {
         render();
