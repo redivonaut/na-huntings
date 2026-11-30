@@ -1,0 +1,6 @@
+# Generated preview screenshots (for local review only)
+preview/
+
+# OS / editor files
+.DS_Store
+*.swp

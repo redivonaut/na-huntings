@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>NA Hunts Relay Network — FFXIV Hunt Relays Across North America</title>
+  <meta name="description" content="A centralized, volunteer-run relay network for Final Fantasy XIV hunts across all North American data centers. S ranks, hunt trains and Boss FATEs — shared across every world.">
+  <meta name="theme-color" content="#fefae0">
+  <meta property="og:title" content="NA Hunts Relay Network">
+  <meta property="og:description" content="Every hunt. Every world. One network. FFXIV hunt relays across all NA data centers.">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('nahunts-theme');
+        var theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container head">
+      <a class="brand" href="#top" aria-label="NA Hunts Relay Network — home">
+        <i aria-hidden="true"></i>
+        <span>NA Hunts <span class="brand-sub">Relay Network</span></span>
+      </a>
+
+      <nav class="nav mono-nav" id="nav" aria-label="Main navigation">
+        <a href="#about">About</a>
+        <a href="#data">Data</a>
+        <a href="#format">Format</a>
+        <a href="#protocol">Protocol</a>
+      </nav>
+
+      <div class="head-actions">
+        <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg>
+        </button>
+        <a class="btn btn-sm" href="https://docs.google.com/spreadsheets/d/e/2PACX-1vSv5FGJ6eijIRDTAgx8pOTiQY0qFCrVx395rsYTYqzYxaHraJ-Ndc47XQel7afLnpH8G-mpqEO5Qg4w/pubhtml#gid=0" target="_blank" rel="noopener noreferrer">Directory ↗</a>
+        <button class="icon-btn menu-toggle" id="menu-toggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="container" id="top">
+      <section class="hero">
+        <div class="hero-copy">
+          <span class="tag mono">Final Fantasy XIV · NA data centers · volunteer run</span>
+          <h1>Every hunt.<br>Every world.<br><em>One network.</em></h1>
+          <p class="lead">A centralized relay hub for S ranks, hunt trains and Boss FATEs across all North American data centers. One report in — every data center out.</p>
+          <div class="actions">
+            <a class="btn" href="https://docs.google.com/spreadsheets/d/e/2PACX-1vSv5FGJ6eijIRDTAgx8pOTiQY0qFCrVx395rsYTYqzYxaHraJ-Ndc47XQel7afLnpH8G-mpqEO5Qg4w/pubhtml#gid=0" target="_blank" rel="noopener noreferrer">Open directory ↗</a>
+            <a class="btn btn-line" href="#format">Read the format ↓</a>
+          </div>
+        </div>
+
+        <div class="terminal" aria-label="Example relay log">
+          <div class="terminal-bar mono"><span>Relay log / CWLS</span><span class="live"><i></i> Live</span></div>
+          <pre><span class="t-type">[S RANK]</span> AETH, MIDG,
+Midgardsormr, Thavnair
+( 21, 14 ), Instance 2
+
+<span class="t-train">HUNT TRAIN</span> DYNA, SERAPH,
+Seraph, Aetheryte ( 9, 6 )
+
+<span class="t-boss">[BOSS FATE]</span> PRIM, LAMIA,
+Lamia, C_FIELD ( 18, 22 )</pre>
+          <div class="terminal-foot mono"><span>Source: spawner / conductor</span><span>Status: <b>relayed</b></span></div>
+        </div>
+      </section>
+
+      <section class="stats" id="data" aria-label="Network statistics">
+        <div class="stat"><strong data-count="202">0</strong><span class="mono">Total relayers</span></div>
+        <div class="stat"><strong data-count="31">0</strong><span class="mono">Covered worlds</span></div>
+        <div class="stat"><strong data-count="4">0</strong><span class="mono">Active data centers</span></div>
+        <div class="stat"><strong>32</strong><span class="mono">NA worlds total</span></div>
+      </section>
+    </div>
+
+    <div class="strip mono" aria-hidden="true">
+      <div class="container strip-inner"><span>Aether</span><span>Crystal</span><span>Dynamis</span><span>Primal</span><span>S ranks</span><span>Hunt trains</span><span>Boss FATEs</span></div>
+    </div>
+
+    <section class="section" id="about">
+      <div class="container">
+        <div class="section-head">
+          <span class="mono kicker">01 / About</span>
+          <h2>Information flow</h2>
+        </div>
+        <div class="cols">
+          <div class="panel">
+            <h3 class="mono">Mandate</h3>
+            <p>The NA Hunts Relay Network is a centralized hub for FFXIV hunts across the North American data centers. Its primary purpose is to share information about S ranks, hunt trains and Boss FATEs so relayers can quickly spread information beyond their immediate world or data center.</p>
+            <p>Information may originate from a player, spawner, conductor or local hunt community. Once reported, relayers distribute it through the appropriate channels so other communities can act on it.</p>
+            <p>We are all volunteers focused on coordination and relays — not affiliated with Faloop or any hunt community.</p>
+          </div>
+          <div class="panel">
+            <h3 class="mono">Signal path</h3>
+            <ol class="steps">
+              <li><b>01</b><div><strong>Source</strong><small>Player, spawner, conductor or local hunt community</small></div></li>
+              <li><b>02</b><div><strong>Report</strong><small>Mark reported in the source channel</small></div></li>
+              <li><b>03</b><div><strong>Relay</strong><small>Cross-world relayers broadcast the mark</small></div></li>
+              <li><b>04</b><div><strong>Act</strong><small>Other communities travel and spawn the hunt</small></div></li>
+            </ol>
+            <p class="mono note">One report in → every DC out</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section band" id="format">
+      <div class="container">
+        <div class="section-head">
+          <span class="mono kicker">02 / Format &amp; coverage</span>
+          <h2>Standardized relay,<br>every time.</h2>
+        </div>
+        <div class="cols">
+          <div class="form">
+            <div class="field"><span>&lt;type&gt;</span><b>S rank / hunt train / Boss FATE</b></div>
+            <div class="field"><span>&lt;data center&gt;</span><b>AETH / CRYS / DYNA / PRIM</b></div>
+            <div class="field"><span>&lt;world&gt;</span><b>Full name or Faloop abbreviation</b></div>
+            <div class="field"><span>&lt;flag&gt;</span><b>Zone ( X, Y )</b></div>
+            <div class="field"><span>&lt;instance&gt;</span><b>Instance n — or Zone_n ( X, Y )</b></div>
+            <p class="form-note">Data center is optional, but helps players use the aetheryte.</p>
+          </div>
+          <div class="bars">
+            <div class="bar-row"><span>Dynamis</span><i style="--w:63.9%"></i><em>129 / 63.9%</em></div>
+            <div class="bar-row"><span>Aether</span><i style="--w:19.8%"></i><em>40 / 19.8%</em></div>
+            <div class="bar-row"><span>Primal</span><i style="--w:9.4%"></i><em>19 / 9.4%</em></div>
+            <div class="bar-row"><span>Crystal</span><i style="--w:6.9%"></i><em>14 / 6.9%</em></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="protocol">
+      <div class="container">
+        <div class="section-head">
+          <span class="mono kicker">03 / Protocol</span>
+          <h2>Operating guidelines</h2>
+        </div>
+        <div class="cols">
+          <div class="panel">
+            <h3 class="mono">General</h3>
+            <ul class="steps">
+              <li><b>01</b><div><strong>Limited spots</strong><small>Inactive relayers may be kicked when spots run out — welcome back via a CWLS leader.</small></div></li>
+              <li><b>02</b><div><strong>One / two-sided</strong><small>One-sided relays handle incoming marks; two-sided relays send and receive concurrently.</small></div></li>
+              <li><b>03</b><div><strong>Referrals</strong><small>Community volunteers able to relay. Faloop permissions not required.</small></div></li>
+              <li><b>04</b><div><strong>Social &amp; ads</strong><small>Chatting is fine if it doesn't clog relays. Keep advertisements minimal.</small></div></li>
+              <li><b>05</b><div><strong>Evercold release</strong><small>Be mindful of MSQ spoilers; filter the CWLS if you don't want zone spoilers.</small></div></li>
+            </ul>
+          </div>
+          <div class="panel">
+            <h3 class="mono">Relay rules</h3>
+            <ul class="steps">
+              <li><b>01</b><div><strong>Boss FATEs</strong><small>Optional — label the type correctly and ask for help if needed.</small></div></li>
+              <li><b>02</b><div><strong>Achievement FATEs</strong><small>Not allowed — relay locally instead.</small></div></li>
+              <li><b>03</b><div><strong>Hunt trains</strong><small>No local trains without conductor consent, to limit congestion.</small></div></li>
+              <li><b>04</b><div><strong>NR checks</strong><small>Follow the format, state numbers needed, and have a fail macro.</small></div></li>
+              <li><b>05</b><div><strong>Third-party tools</strong><small>Allowed for snuffed S ranks — check the Faloop queue first.</small></div></li>
+              <li><b>06</b><div><strong>A marks</strong><small>Not allowed for achievements, especially ARR / HW.</small></div></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="patch" id="relayers">
+      <div class="container patch-inner">
+        <div>
+          <span class="mono kicker">04 / Relayers</span>
+          <h2>The relayer list<br>lives in the sheet.</h2>
+          <p>Full, always-current directory — name, data center and world.</p>
+        </div>
+        <a class="btn" href="https://docs.google.com/spreadsheets/d/e/2PACX-1vSv5FGJ6eijIRDTAgx8pOTiQY0qFCrVx395rsYTYqzYxaHraJ-Ndc47XQel7afLnpH8G-mpqEO5Qg4w/pubhtml#gid=0" target="_blank" rel="noopener noreferrer">Open live directory ↗</a>
+      </div>
+    </section>
+
+    <section class="section sheet-section">
+      <div class="container">
+        <div class="section-head"><span class="mono kicker">05 / Source sheets</span><h2>Open a specific tab</h2></div>
+        <div class="sheet-links">
+          <a href="https://docs.google.com/spreadsheets/d/e/2PACX-1vSv5FGJ6eijIRDTAgx8pOTiQY0qFCrVx395rsYTYqzYxaHraJ-Ndc47XQel7afLnpH8G-mpqEO5Qg4w/pubhtml#gid=488891806" target="_blank" rel="noopener noreferrer"><b class="mono">About ↗</b><small>What the network is</small></a>
+          <a href="https://docs.google.com/spreadsheets/d/e/2PACX-1vSv5FGJ6eijIRDTAgx8pOTiQY0qFCrVx395rsYTYqzYxaHraJ-Ndc47XQel7afLnpH8G-mpqEO5Qg4w/pubhtml#gid=897422991" target="_blank" rel="noopener noreferrer"><b class="mono">Guidelines ↗</b><small>Full rulebook</small></a>
+          <a href="https://docs.google.com/spreadsheets/d/e/2PACX-1vSv5FGJ6eijIRDTAgx8pOTiQY0qFCrVx395rsYTYqzYxaHraJ-Ndc47XQel7afLnpH8G-mpqEO5Qg4w/pubhtml#gid=0" target="_blank" rel="noopener noreferrer"><b class="mono">Relayers ↗</b><small>202 volunteers</small></a>
+          <a href="https://docs.google.com/spreadsheets/d/e/2PACX-1vSv5FGJ6eijIRDTAgx8pOTiQY0qFCrVx395rsYTYqzYxaHraJ-Ndc47XQel7afLnpH8G-mpqEO5Qg4w/pubhtml#gid=2028220328" target="_blank" rel="noopener noreferrer"><b class="mono">Statistics ↗</b><small>Coverage breakdown</small></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container foot">
+      <span>NA Hunts Relay Network · volunteer-run · not affiliated with Faloop</span>
+      <span>Contact: Takeru Yamato (Midgardsormr) · Discord ousunomikoto</span>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concept C — Bold Poster | NA Hunts Relay Network</title>
+<style>
+  :root{--ink:#283618;--olive:#606c38;--cream:#fefae0;--sand:#dda15e;--orange:#bc6c25}
+  *{box-sizing:border-box}html{scroll-behavior:smooth}
+  body{margin:0;background:var(--cream);color:var(--ink);font-family:Arial,Helvetica,sans-serif;line-height:1.55}
+  h1,h2,h3{margin:0;line-height:.9;letter-spacing:-.06em;text-transform:uppercase}h1{font-size:clamp(4rem,11vw,10rem);font-weight:900}h2{font-size:clamp(2.5rem,6vw,5rem);font-weight:900}h3{font-size:1.3rem;font-weight:900}
+  p{margin:0 0 1rem}a{color:inherit;text-decoration:none}
+  .wrap{width:min(100% - 3rem,1180px);margin:auto}
+  .mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;font-weight:700}
+  header{border-bottom:3px solid var(--ink);background:var(--cream);position:sticky;top:0;z-index:5}
+  .head{display:flex;align-items:center;justify-content:space-between;height:70px;gap:1rem}
+  .brand{font-weight:900;text-transform:uppercase;letter-spacing:-.03em;font-size:1rem;display:flex;align-items:center;gap:.6rem}
+  .brand i{width:22px;height:22px;background:var(--orange);border-radius:50%;display:block;box-shadow:0 0 0 4px var(--sand)}
+  nav{display:flex;gap:1.4rem}.mono-nav a:hover{color:var(--orange)}
+  .btn{display:inline-block;padding:.9rem 1.4rem;background:var(--ink);color:var(--cream);border:3px solid var(--ink);font-weight:900;text-transform:uppercase;font-family:ui-monospace,monospace;font-size:.75rem;letter-spacing:.1em;box-shadow:5px 5px 0 var(--sand)}
+  .btn:hover{background:var(--orange);border-color:var(--orange);box-shadow:5px 5px 0 var(--ink)}
+  .hero{padding:4rem 0 3rem;display:grid;grid-template-columns:1.25fr .75fr;gap:2rem;align-items:end}
+  .kicker{display:inline-block;background:var(--orange);color:var(--cream);padding:.4rem .7rem;margin-bottom:1.8rem}
+  .hero h1 span{display:block;position:relative;width:max-content;max-width:100%}
+  .hero h1 span mark{background:var(--sand);color:var(--ink);padding:0 .1em}
+  .hero .lead{font-size:1.15rem;max-width:34rem;margin:2rem 0;font-weight:500}
+  .actions{display:flex;flex-wrap:wrap;gap:.8rem}
+  .badge{aspect-ratio:1;border-radius:50%;background:var(--olive);color:var(--cream);display:grid;place-content:center;text-align:center;padding:2rem;border:6px solid var(--sand)}
+  .badge strong{font-size:clamp(3rem,7vw,6rem);font-weight:900;line-height:.8;letter-spacing:-.07em}
+  .badge span{font-family:ui-monospace,monospace;font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--sand);display:block;margin-top:.6rem}
+  .ticker{background:var(--orange);color:var(--cream);overflow:hidden;padding:.8rem 0;white-space:nowrap}
+  .ticker .wrap{display:flex;justify-content:space-between;font-weight:900;font-size:.85rem;letter-spacing:.06em}
+  .numbers{padding:3.5rem 0;border-bottom:3px solid var(--ink)}
+  .numbers .row{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem}
+  .numbers b{display:block;font-size:clamp(3rem,7vw,6rem);font-weight:900;line-height:.85;letter-spacing:-.07em}
+  .numbers b:first-child{color:var(--orange)}
+  .numbers small{font-family:ui-monospace,monospace;font-size:.7rem;letter-spacing:.15em;text-transform:uppercase}
+  .band{padding:5rem 0}.band.dark{background:var(--ink);color:var(--cream)}
+  .head2{display:flex;align-items:baseline;gap:1rem;margin-bottom:2.5rem;flex-wrap:wrap}
+  .head2 .mono{color:var(--orange)}
+  .band.dark .head2 .mono{color:var(--sand)}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:2rem}
+  .copy p{font-size:1.05rem;max-width:40rem;color:#3d4a2a}
+  .band.dark .copy p{color:rgba(254,250,224,.75)}
+  .steps{border:3px solid var(--ink);box-shadow:8px 8px 0 var(--sand)}
+  .band.dark .steps{border-color:var(--cream);box-shadow:8px 8px 0 var(--orange)}
+  .steps div{display:grid;grid-template-columns:56px 1fr;gap:1rem;padding:1rem 1.2rem;border-bottom:2px solid var(--ink)}
+  .band.dark .steps div{border-color:rgba(254,250,224,.35)}
+  .steps div:last-child{border-bottom:0}
+  .steps b{font-size:1.5rem;font-weight:900;color:var(--orange)}
+  .band.dark .steps b{color:var(--sand)}
+  .steps small{font-size:.9rem;color:#3d4a2a}.band.dark .steps small{color:rgba(254,250,224,.8)}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem}
+  .card{border:3px solid var(--ink);padding:1.4rem;background:var(--cream);box-shadow:6px 6px 0 var(--sand)}
+  .band.dark .card{background:var(--olive);border-color:var(--sand);color:var(--cream);box-shadow:6px 6px 0 var(--orange)}
+  .card .mono{color:var(--orange)}.band.dark .card .mono{color:var(--sand)}
+  .card h3{margin:.7rem 0}.card p{font-size:.88rem;color:#3d4a2a;margin:0}.band.dark .card p{color:rgba(254,250,224,.8)}
+  .code{background:var(--sand);border:3px solid var(--ink);padding:1.6rem;font-family:ui-monospace,monospace;font-size:clamp(.9rem,2vw,1.2rem);line-height:1.8;overflow-x:auto;margin-bottom:2rem}
+  .cta{background:var(--sand);padding:4rem 0;border-top:3px solid var(--ink);border-bottom:3px solid var(--ink)}
+  .cta .inner{display:flex;justify-content:space-between;align-items:center;gap:2rem;flex-wrap:wrap}
+  .cta h2{max-width:40rem}.cta .btn{background:var(--orange);border-color:var(--ink);color:var(--cream);box-shadow:5px 5px 0 var(--ink)}
+  footer{background:var(--ink);color:rgba(254,250,224,.75);padding:2.5rem 0;font-size:.78rem}
+  footer .wrap{display:flex;justify-content:space-between;gap:2rem;flex-wrap:wrap}
+  @media(max-width:860px){.hero,.cols{grid-template-columns:1fr}.badge{max-width:300px}.cards{grid-template-columns:1fr 1fr}nav{display:none}}
+  @media(max-width:520px){.cards,.numbers .row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="wrap head">
+  <a class="brand" href="#top"><i></i> NA Hunts Relay Network</a>
+  <nav class="mono-nav"><a href="#about">About</a><a href="#numbers">Numbers</a><a href="#how">Relays</a><a href="#rules">Rules</a></nav>
+  <a class="btn" href="https://docs.google.com/spreadsheets/d/e/2PACX-1vSv5FGJ6eijIRDTAgx8pOTiQY0qFCrVx395rsYTYqzYxaHraJ-Ndc47XQel7afLnpH8G-mpqEO5Qg4w/pubhtml#gid=0" target="_blank">Directory ↗</a>
+</div></header>
+
+<main id="top">
+<div class="wrap hero">
+  <div>
+    <span class="kicker mono">FFXIV · NORTH AMERICA</span>
+    <h1><span>Every</span><span>hunt.</span><span><mark>Every</mark></span><span>world.</span></h1>
+    <p class="lead">One volunteer-run relay network for S ranks, hunt trains and Boss FATEs across all four NA data centers.</p>
+    <div class="actions"><a class="btn" href="https://docs.google.com/spreadsheets/d/e/2PACX-1vSv5FGJ6eijIRDTAgx8pOTiQY0qFCrVx395rsYTYqzYxaHraJ-Ndc47XQel7afLnpH8G-mpqEO5Qg4w/pubhtml#gid=0" target="_blank">View relayers ↗</a><a class="btn" href="#how" style="background:transparent;color:var(--ink);box-shadow:5px 5px 0 var(--orange)">How it works ↓</a></div>
+  </div>
+  <div class="badge"><div><strong>202</strong><span>Relayers · 31 worlds · 4 DCs</span></div></div>
+</div>
+
+<div class="ticker"><div class="wrap"><span>AETHER</span><span>CRYSTAL</span><span>DYNAMIS</span><span>PRIMAL</span><span>S RANKS</span><span>HUNT TRAINS</span></div></div>
+
+<section class="numbers" id="numbers"><div class="wrap row">
+  <div><b>202</b><small>Total relayers</small></div>
+  <div><b>31</b><small>Covered worlds</small></div>
+  <div><b>4</b><small>Active data centers</small></div>
+</div></section>
+
+<section class="band" id="about"><div class="wrap">
+  <div class="head2"><span class="mono">01 / About</span><h2>One network.<br>Every NA world.</h2></div>
+  <div class="cols">
+    <div class="copy">
+      <p>The NA Hunts Relay Network is a centralized hub for FFXIV hunts across the North American data centers. Its primary purpose is to share information about S ranks, hunt trains and Boss FATEs so relayers can quickly spread information beyond their immediate world or data center.</p>
+      <p>Information may originate from a player, spawner, conductor or local hunt community. Once reported, relayers distribute it through the appropriate channels so other communities can act on it.</p>
+      <p>We are volunteers focused on coordination and relays — not affiliated with Faloop or any hunt community.</p>
+    </div>
+    <div class="steps">
+      <div><b>01</b><small><strong>Source</strong> — player, spawner, conductor or local community</small></div>
+      <div><b>02</b><small><strong>Report</strong> — mark reported in the source channel</small></div>
+      <div><b>03</b><small><strong>Relay</strong> — cross-world relayers broadcast the mark</small></div>
+      <div><b>04</b><small><strong>Act</strong> — other communities travel and spawn the hunt</small></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band dark" id="how"><div class="wrap">
+  <div class="head2"><span class="mono">02 / How relays work</span><h2>One line.<br>Five pieces.</h2></div>
+  <div class="code">&lt;type&gt;, &lt;data center&gt;, &lt;world&gt;, &lt;flag&gt;, &lt;instance&gt;</div>
+  <div class="cards">
+    <div class="card"><span class="mono">Type</span><h3>What spawned</h3><p>S rank, hunt train or Boss FATE.</p></div>
+    <div class="card"><span class="mono">Data center</span><h3>Where — DC</h3><p>AETH / CRYS / DYNA / PRIM. Optional, but helps players use the aetheryte.</p></div>
+    <div class="card"><span class="mono">World</span><h3>Where — world</h3><p>Full world name or Faloop abbreviation, e.g. Midgardsormr or MIDG.</p></div>
+    <div class="card"><span class="mono">Flag</span><h3>Exact position</h3><p>In-game coordinates: Zone ( X, Y ).</p></div>
+    <div class="card"><span class="mono">Instance</span><h3>Which instance</h3><p>Instance n — or Zone_n ( X, Y ) if already in that instance.</p></div>
+    <div class="card"><span class="mono">Example</span><h3>In practice</h3><p>[S RANK], AETH, MIDG, Thavnair (21, 14), Instance 2.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="rules"><div class="wrap">
+  <div class="head2"><span class="mono">03 / Guidelines</span><h2>Keep the<br>signal clean.</h2></div>
+  <div class="cards">
+    <div class="card"><span class="mono">Limited spots</span><h3>Stay active</h3><p>Inactive relayers may be kicked when spots run out — welcome back via a CWLS leader.</p></div>
+    <div class="card"><span class="mono">Relay types</span><h3>One or two-sided</h3><p>One-sided handles incoming marks; two-sided sends and receives concurrently.</p></div>
+    <div class="card"><span class="mono">Not allowed</span><h3>Keep it local</h3><p>Achievement FATEs, A marks for achievements, and local trains without conductor consent.</p></div>
+    <div class="card"><span class="mono">Referrals</span><h3>Bring volunteers</h3><p>Community volunteers able to relay. Faloop permissions not required.</p></div>
+    <div class="card"><span class="mono">Third-party tools</span><h3>Snuffed S ranks</h3><p>Allowed for Sonar / Bear Tracker snuffs. Check the Faloop queue first.</p></div>
+    <div class="card"><span class="mono">Socializing</span><h3>Be respectful</h3><p>Chat is fine if it doesn't clog relays. Keep advertisements to a minimum.</p></div>
+  </div>
+</div></section>
+
+<section class="cta"><div class="wrap inner">
+  <div><span class="mono">04 / Relayers</span><h2 style="margin-top:1rem">The full list<br>is in the sheet.</h2></div>
+  <a class="btn" href="https://docs.google.com/spreadsheets/d/e/2PACX-1vSv5FGJ6eijIRDTAgx8pOTiQY0qFCrVx395rsYTYqzYxaHraJ-Ndc47XQel7afLnpH8G-mpqEO5Qg4w/pubhtml#gid=0" target="_blank">Open live directory ↗</a>
+</div></section>
+</main>
+<footer><div class="wrap"><span>Volunteer-run · Not affiliated with Faloop · FFXIV is © Square Enix</span><span>Contact: Takeru Yamato (Midgardsormr) · Discord ousunomikoto</span></div></footer>
+</body>
+</html>

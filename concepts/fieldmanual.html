@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concept B — Field Manual | NA Hunts Relay Network</title>
+<style>
+  :root{--ink:#283618;--olive:#606c38;--cream:#fefae0;--sand:#dda15e;--orange:#bc6c25;--line:rgba(254,250,224,.18)}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--ink);color:var(--cream);font-family:Arial,Helvetica,sans-serif;line-height:1.6}
+  h1,h2,h3{margin:0;line-height:1.05;letter-spacing:-.035em}h1{font-size:clamp(3rem,6.5vw,6rem);font-weight:800}h2{font-size:clamp(2rem,4vw,3rem);font-weight:750}h3{font-size:1rem}
+  p{margin:0 0 1rem}a{color:inherit;text-decoration:none}
+  .wrap{width:min(100% - 3rem,1160px);margin:auto}
+  .mono{font-family:ui-monospace,Menlo,Consolas,monospace;text-transform:uppercase;letter-spacing:.16em;font-size:.68rem}
+  .muted{color:rgba(254,250,224,.65)}
+  header{border-bottom:1px solid var(--line);background:rgba(40,54,24,.9);position:sticky;top:0;backdrop-filter:blur(10px);z-index:5}
+  .head{display:flex;align-items:center;height:64px;gap:2rem}
+  .brand{display:flex;align-items:center;gap:.7rem;font-weight:800;font-size:.95rem;white-space:nowrap}
+  .brand i{display:block;width:22px;height:22px;border:2px solid var(--sand);border-radius:50%;position:relative}
+  .brand i::after{content:"";position:absolute;inset:6px;background:var(--orange);border-radius:50%}
+  nav{display:flex;gap:1.5rem;margin-left:auto}.mono-nav a{color:var(--muted)}.mono-nav a:hover{color:var(--sand)}
+  .btn{padding:.7rem 1.1rem;border:1px solid var(--sand);font-family:ui-monospace,monospace;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;background:var(--sand);color:var(--ink);font-weight:700;display:inline-block}
+  .btn:hover{background:var(--orange);border-color:var(--orange);color:var(--cream)}
+  .btn.ghost{background:transparent;color:var(--cream)}
+  .hero{padding:4.5rem 0 3rem;display:grid;grid-template-columns:1.15fr .85fr;gap:3rem;align-items:start}
+  .tag{display:inline-block;border:1px solid var(--orange);color:var(--orange);padding:.3rem .6rem;margin-bottom:2rem}
+  .hero h1 em{font-style:normal;color:var(--sand)}
+  .hero .lead{font-size:1.1rem;max-width:36rem;margin:1.6rem 0 2rem;color:var(--muted)}
+  .actions{display:flex;flex-wrap:wrap;gap:.7rem}
+  .terminal{border:1px solid var(--line);background:rgba(254,250,224,.04)}
+  .terminal .bar{display:flex;justify-content:space-between;padding:.65rem .9rem;border-bottom:1px solid var(--line);color:var(--sand)}
+  .terminal pre{margin:0;padding:1.1rem .9rem;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.74rem;line-height:2;color:var(--muted);overflow-x:auto}
+  .terminal pre b{color:var(--sand);font-weight:400}.terminal pre i{color:var(--cream);font-style:normal}
+  .status{border-top:1px solid var(--line);padding:.7rem .9rem;display:flex;justify-content:space-between;font-family:ui-monospace,monospace;font-size:.68rem;color:var(--muted)}
+  .status b{color:var(--cream);font-weight:400}
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line)}
+  .grid4 div{padding:1.6rem;border-right:1px solid var(--line)}
+  .grid4 div:last-child{border-right:0}
+  .grid4 strong{display:block;font-size:2.8rem;line-height:1;color:var(--sand);letter-spacing:-.05em}
+  .grid4 span{font-family:ui-monospace,monospace;font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  section{padding:4.5rem 0}
+  .sec{margin-bottom:2.5rem}.sec .mono{color:var(--sand)}.sec h2{margin-top:.8rem}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:2rem}
+  .panel{border:1px solid var(--line);padding:1.6rem;background:rgba(254,250,224,.03)}
+  .panel h3{font-family:ui-monospace,monospace;text-transform:uppercase;letter-spacing:.12em;color:var(--sand);margin-bottom:1rem}
+  .panel p{color:var(--muted);font-size:.92rem}
+  .steps{counter-reset:s;list-style:none;padding:0;margin:0}
+  .steps li{counter-increment:s;border-top:1px solid var(--line);padding:.8rem 0 .8rem 2.4rem;position:relative;color:var(--muted);font-size:.9rem}
+  .steps li::before{content:"0" counter(s);position:absolute;left:0;top:.8rem;font-family:ui-monospace,monospace;font-size:.7rem;color:var(--orange)}
+  .steps b{color:var(--cream);font-weight:700}
+  .strip{background:var(--orange);color:var(--cream);padding:1rem 0;overflow:hidden;white-space:nowrap}
+  .strip .wrap{display:flex;justify-content:space-between;font-family:ui-monospace,monospace;font-size:.7rem;letter-spacing:.18em}
+  .form{border:1px solid var(--sand);padding:2rem;background:rgba(221,161,94,.06)}
+  .form .line{border-bottom:1px solid var(--line);padding:.8rem 0;display:grid;grid-template-columns:150px 1fr;gap:1rem;font-family:ui-monospace,monospace;font-size:.82rem}
+  .form .line span{color:var(--orange);text-transform:uppercase;letter-spacing:.1em;font-size:.68rem}
+  .form .line b{font-weight:400;color:var(--cream)}
+  .bars{border:1px solid var(--line)}
+  .barrow{display:grid;grid-template-columns:90px 1fr 90px;gap:1rem;align-items:center;padding:.85rem 1.1rem;border-bottom:1px solid var(--line);font-family:ui-monospace,monospace;font-size:.75rem}
+  .barrow:last-child{border-bottom:0}
+  .barrow i{display:block;height:6px;background:var(--sand)}
+  .barrow em{font-style:normal;color:var(--muted);text-align:right}
+  .cta{border:1px solid var(--line);padding:2.5rem;display:flex;align-items:center;justify-content:space-between;gap:2rem;flex-wrap:wrap;background:rgba(254,250,224,.04)}
+  .links{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-top:2rem}
+  .links a{border:1px solid var(--line);padding:1rem;display:block;transition:.2s}
+  .links a:hover{border-color:var(--sand);background:rgba(221,161,94,.08)}
+  .links b{display:block;color:var(--sand);font-family:ui-monospace,monospace;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase}
+  .links small{color:var(--muted)}
+  footer{border-top:1px solid var(--line);padding:2rem 0;color:var(--muted);font-size:.75rem}
+  footer .wrap{display:flex;justify-content:space-between;gap:2rem;flex-wrap:wrap}
+  @media(max-width:860px){.hero,.cols{grid-template-columns:1fr}.grid4,.links{grid-template-columns:1fr 1fr}.grid4 div:nth-child(2){border-right:0}nav{display:none}}
+  @media(max-width:520px){.grid4,.links{grid-template-columns:1fr}.form .line{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="wrap head">
+  <a class="brand" href="#top"><i></i> NA HUNTS <span style="color:var(--sand)">/ RELAY NETWORK</span></a>
+  <nav class="mono-nav"><a href="#about">About</a><a href="#data">Data</a><a href="#format">Format</a><a href="#rules">Protocol</a></nav>
+  <a class="btn" href="https://docs.google.com/spreadsheets/d/e/2PACX-1vSv5FGJ6eijIRDTAgx8pOTiQY0qFCrVx395rsYTYqzYxaHraJ-Ndc47XQel7afLnpH8G-mpqEO5Qg4w/pubhtml#gid=0" target="_blank">Directory ↗</a>
+</div></header>
+
+<main id="top"><div class="wrap">
+  <div class="hero">
+    <div>
+      <span class="mono tag">FFXIV · NA DATA CENTERS · VOLUNTEER RUN</span>
+      <h1>Every hunt.<br>Every world.<br><em>One network.</em></h1>
+      <p class="lead">A centralized relay hub for S ranks, hunt trains and Boss FATEs across all North American data centers. One report in, every data center out.</p>
+      <div class="actions"><a class="btn" href="https://docs.google.com/spreadsheets/d/e/2PACX-1vSv5FGJ6eijIRDTAgx8pOTiQY0qFCrVx395rsYTYqzYxaHraJ-Ndc47XQel7afLnpH8G-mpqEO5Qg4w/pubhtml#gid=0" target="_blank">Open directory ↗</a><a class="btn ghost" href="#format">Read the protocol ↓</a></div>
+    </div>
+    <div class="terminal">
+      <div class="bar mono"><span>RELAY LOG / CWLS</span><span>● LIVE</span></div>
+      <pre><b>[S RANK]</b> AETH, MIDG,
+Midgardsormr, Thavnair
+( 21, 14 ), Instance 2
+
+<i>HUNT TRAIN</i> DYNA, SERP,
+Seraph, Aetheryte ( 9, 6 )
+
+<b>[BOSS FATE]</b> PRIM, LAMIA,
+Lamia, C_FIELD ( 18, 22 )</pre>
+      <div class="status"><span>SOURCE: SPAWNER / CONDUCTOR</span><span>STATUS: <b>RELAYED</b></span></div>
+    </div>
+  </div>
+
+  <div class="grid4" id="data">
+    <div><strong>202</strong><span>Total relayers</span></div>
+    <div><strong>31</strong><span>Covered worlds</span></div>
+    <div><strong>4</strong><span>Active data centers</span></div>
+    <div><strong>32</strong><span>NA worlds total</span></div>
+  </div>
+</div>
+
+<div class="strip"><div class="wrap"><span>AETHER</span><span>CRYSTAL</span><span>DYNAMIS</span><span>PRIMAL</span><span>S RANKS</span><span>HUNT TRAINS</span><span>BOSS FATES</span></div></div>
+
+<section id="about"><div class="wrap">
+  <div class="sec"><span class="mono">01 / ABOUT</span><h2>Information flow</h2></div>
+  <div class="cols">
+    <div class="panel">
+      <h3>Mandate</h3>
+      <p>The NA Hunts Relay Network is a centralized hub for FFXIV hunts across the North American data centers. Its primary purpose: share information about S ranks, hunt trains and Boss FATEs so relayers can quickly spread information beyond their immediate world or data center.</p>
+      <p>Information may originate from a player, spawner, conductor or local hunt community. Once reported, relayers distribute it through the appropriate channels so other communities can act on it.</p>
+      <p>We are all volunteers focused on coordination and relays — not affiliated with Faloop or any hunt community.</p>
+    </div>
+    <div class="panel">
+      <h3>Signal path</h3>
+      <ol class="steps">
+        <li><b>Source</b> — player, spawner, conductor or local hunt community.</li>
+        <li><b>Report</b> — mark is reported in the source channel.</li>
+        <li><b>Relay</b> — cross-world relayers broadcast the mark.</li>
+        <li><b>Act</b> — other communities travel and spawn the hunt.</li>
+      </ol>
+      <p class="mono" style="margin-top:1.5rem;color:var(--sand)">ONE REPORT IN → EVERY DC OUT</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="format"><div class="wrap">
+  <div class="sec"><span class="mono">02 / FORMAT &amp; COVERAGE</span><h2>Standardized relay, every time.</h2></div>
+  <div class="cols">
+    <div class="form">
+      <div class="line"><span>&lt;type&gt;</span><b>S rank / hunt train / Boss FATE</b></div>
+      <div class="line"><span>&lt;data center&gt;</span><b>AETH / CRYS / DYNA / PRIM</b></div>
+      <div class="line"><span>&lt;world&gt;</span><b>Full name or Faloop abbreviation</b></div>
+      <div class="line"><span>&lt;flag&gt;</span><b>Zone ( X, Y )</b></div>
+      <div class="line"><span>&lt;instance&gt;</span><b>Instance n — or Zone_n ( X, Y )</b></div>
+      <p class="muted" style="margin:1.2rem 0 0;font-size:.85rem">Data center is optional but helps players use the aetheryte.</p>
+    </div>
+    <div class="bars">
+      <div class="barrow"><span>DYNAMIS</span><i style="width:64%"></i><em>129 / 63.9%</em></div>
+      <div class="barrow"><span>AETHER</span><i style="width:19.8%"></i><em>40 / 19.8%</em></div>
+      <div class="barrow"><span>PRIMAL</span><i style="width:9.4%"></i><em>19 / 9.4%</em></div>
+      <div class="barrow"><span>CRYSTAL</span><i style="width:6.9%"></i><em>14 / 6.9%</em></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="rules"><div class="wrap">
+  <div class="sec"><span class="mono">03 / PROTOCOL</span><h2>Operating guidelines</h2></div>
+  <div class="cols">
+    <div class="panel"><h3>General</h3><ul class="steps">
+      <li><b>Limited spots</b> — inactive relayers may be kicked when spots run out. Welcome back via a CWLS leader.</li>
+      <li><b>One / two-sided</b> — one-sided for incoming marks; two-sided for sending and receiving concurrently.</li>
+      <li><b>Referrals</b> — community volunteers able to relay. Faloop perms not required.</li>
+      <li><b>Social &amp; ads</b> — chatting is fine if it doesn't clog relays. Keep advertisements minimal.</li>
+    </ul></div>
+    <div class="panel"><h3>Relay rules</h3><ul class="steps">
+      <li><b>Boss FATEs</b> — optional; label the type and request help if needed.</li>
+      <li><b>Achievement FATEs</b> — not allowed; relay locally instead.</li>
+      <li><b>Hunt trains</b> — no local trains without conductor consent.</li>
+      <li><b>Third-party tools</b> — allowed for snuffed S ranks; check the Faloop queue first.</li>
+      <li><b>A marks</b> — not allowed for achievements, especially ARR / HW.</li>
+    </ul></div>
+  </div>
+
+  <div class="cta" style="margin-top:2rem">
+    <div><span class="mono" style="color:var(--sand)">04 / DIRECTORY</span><h2 style="margin-top:.7rem">The relayer list lives in the sheet.</h2><p class="muted" style="margin:.8rem 0 0">Full, always-current relayer directory — name, data center and world.</p></div>
+    <a class="btn" href="https://docs.google.com/spreadsheets/d/e/2PACX-1vSv5FGJ6eijIRDTAgx8pOTiQY0qFCrVx395rsYTYqzYxaHraJ-Ndc47XQel7afLnpH8G-mpqEO5Qg4w/pubhtml#gid=0" target="_blank">Open live directory ↗</a>
+  </div>
+  <div class="links">
+    <a href="https://docs.google.com/spreadsheets/d/e/2PACX-1vSv5FGJ6eijIRDTAgx8pOTiQY0qFCrVx395rsYTYqzYxaHraJ-Ndc47XQel7afLnpH8G-mpqEO5Qg4w/pubhtml#gid=488891806" target="_blank"><b>About ↗</b><small>What the network is</small></a>
+    <a href="https://docs.google.com/spreadsheets/d/e/2PACX-1vSv5FGJ6eijIRDTAgx8pOTiQY0qFCrVx395rsYTYqzYxaHraJ-Ndc47XQel7afLnpH8G-mpqEO5Qg4w/pubhtml#gid=897422991" target="_blank"><b>Guidelines ↗</b><small>Full rulebook</small></a>
+    <a href="https://docs.google.com/spreadsheets/d/e/2PACX-1vSv5FGJ6eijIRDTAgx8pOTiQY0qFCrVx395rsYTYqzYxaHraJ-Ndc47XQel7afLnpH8G-mpqEO5Qg4w/pubhtml#gid=0" target="_blank"><b>Relayers ↗</b><small>202 volunteers</small></a>
+    <a href="https://docs.google.com/spreadsheets/d/e/2PACX-1vSv5FGJ6eijIRDTAgx8pOTiQY0qFCrVx395rsYTYqzYxaHraJ-Ndc47XQel7afLnpH8G-mpqEO5Qg4w/pubhtml#gid=2028220328" target="_blank"><b>Statistics ↗</b><small>Coverage breakdown</small></a>
+  </div>
+</div></section>
+</main>
+<footer><div class="wrap"><span>NA HUNTS RELAY NETWORK · VOLUNTEER RUN · NOT AFFILIATED WITH FALOOP</span><span>CONTACT: TAKERU YAMATO (MIDGARDSORMR) · DISCORD OUSUNOMIKOTO</span></div></footer>
+</body>
+</html>
