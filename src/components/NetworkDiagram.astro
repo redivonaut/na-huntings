@@ -1,5 +1,5 @@
 ---
-import { STAGES, NODES, LINKS, leafPath, type GraphNode } from '../data/network';
+import { NODES, LINKS, leafPath, type GraphNode } from '../data/network';
 
 // Explicit links plus generated world -> channel links.
 const links = [
@@ -10,39 +10,39 @@ const links = [
   }),
 ];
 
+const markerFor = (dir: string) =>
+  dir === 'in' ? 'url(#arrow-in)' : dir === 'external' ? 'url(#arrow-ext)' : 'url(#arrow-out)';
+
 function textY(node: GraphNode, index: number) {
   return node.lines.length === 1 ? node.y : node.y + (index === 0 ? -7 : 9);
 }
 ---
 
 <div class="diagram-scroll">
-  <svg class="network-diagram" id="network-diagram" viewBox="0 0 1000 530" role="img" aria-label="Directed network: S rank, Hunt train and Boss FATE reports move through Worlds and a Data Center into the central NA Relay Network, then flow back out through Data Centers to Worlds and finally to local linkshells and Novice Network">
+  <svg class="network-diagram" id="network-diagram" viewBox="0 0 1000 530" role="img" aria-label="Directed network: S ranks, hunt trains, Boss FATEs, Discord and Faloop feed the NA Relay Network, which sends relays out through four data centers to worlds and their local channels">
     <defs>
       <pattern id="net-dots" width="26" height="26" patternUnits="userSpaceOnUse">
         <circle class="net-dot" cx="2" cy="2" r="1"/>
       </pattern>
-      <marker id="arrow-in" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <marker id="arrow-in" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
         <path class="arrow-in-head" d="M0 0 L10 5 L0 10 Z"/>
       </marker>
-      <marker id="arrow-out" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <marker id="arrow-ext" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path class="arrow-ext-head" d="M0 0 L10 5 L0 10 Z"/>
+      </marker>
+      <marker id="arrow-out" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
         <path class="arrow-out-head" d="M0 0 L10 5 L0 10 Z"/>
       </marker>
     </defs>
 
     <rect class="net-background" x="0" y="0" width="1000" height="530" fill="url(#net-dots)"/>
 
-    <g class="stage-labels mono">
-      {STAGES.map((stage) => (
-        <text x={stage.x} y="28"><tspan class="stage-num">{stage.n}</tspan> {stage.label}</text>
-      ))}
-    </g>
-
     <g class="links">
       {links.map((link) => (
         <path
-          class:list={['link', link.dir === 'in' ? 'flow' : 'back']}
+          class:list={['link', link.dir]}
           d={link.d}
-          marker-end={link.dir === 'in' ? 'url(#arrow-in)' : 'url(#arrow-out)'}
+          marker-end={markerFor(link.dir)}
           data-from={link.from}
           data-to={link.to}
         />
@@ -74,10 +74,10 @@ function textY(node: GraphNode, index: number) {
     </g>
 
     <g class="net-legend mono">
-      <path class="link flow" d="M40 508 L74 508"/><text x="84" y="512">INBOUND REPORT</text>
-      <path class="link back" d="M270 508 L304 508"/><text x="314" y="512">OUTBOUND RELAY</text>
+      <path class="link in" d="M40 508 L74 508"/><text x="84" y="512">INBOUND REPORT</text>
+      <path class="link external" d="M270 508 L304 508"/><text x="314" y="512">EXTERNAL SOURCE</text>
+      <path class="link out" d="M520 508 L554 508"/><text x="564" y="512">OUTBOUND RELAY</text>
     </g>
   </svg>
 </div>
-<p class="diagram-hint mono">Scroll to explore the full diagram →</p>
-<p class="graph-caption mono" id="graph-caption" aria-live="polite">Tap or hover a node to see its role in the relay.</p>
+<p class="graph-caption mono" id="graph-caption" aria-live="polite"></p>

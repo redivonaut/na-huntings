@@ -2,7 +2,7 @@
 // (1000 x 530). Keeping nodes and links here makes the graph easy to adjust
 // without editing markup, and lets the client highlight connections.
 
-export type NodeKind = 'source' | 'world' | 'dc' | 'hub' | 'leaf';
+export type NodeKind = 'source' | 'platform' | 'world' | 'dc' | 'hub' | 'leaf';
 
 export interface GraphNode {
   id: string;
@@ -19,18 +19,8 @@ export interface GraphLink {
   from: string;
   to: string;
   d: string;
-  dir: 'in' | 'out';
+  dir: 'in' | 'out' | 'external';
 }
-
-export const STAGES = [
-  { n: '01', label: 'SOURCE', x: 70 },
-  { n: '02', label: 'WORLD', x: 225 },
-  { n: '03', label: 'DATA CENTER', x: 385 },
-  { n: '04', label: 'RELAY HUB', x: 520 },
-  { n: '05', label: 'DATA CENTER', x: 660 },
-  { n: '06', label: 'WORLD', x: 790 },
-  { n: '07', label: 'CHANNELS', x: 920 },
-];
 
 export const NODES: GraphNode[] = [
   // 01 Sources
@@ -47,14 +37,18 @@ export const NODES: GraphNode[] = [
   // 03 Inbound data center
   { id: 'dc-in', kind: 'dc', x: 385, y: 250, r: 43, lines: ['DATA', 'CENTER'], note: 'The world’s data center is identified before the report reaches the hub.' },
 
+  // External community sources feeding straight into the hub
+  { id: 'discord', kind: 'platform', x: 520, y: 88, r: 32, lines: ['DISCORD'], note: 'Discord is an external source: reports and requests can enter the network there.' },
+  { id: 'faloop', kind: 'platform', x: 520, y: 412, r: 32, lines: ['FALOOP'], note: 'Faloop is an external source: hunt information can enter the network there too.' },
+
   // 04 Hub
   { id: 'hub', kind: 'hub', x: 520, y: 250, r: 66, lines: ['NA RELAY', 'NETWORK'], note: 'The NA Relay Network receives the report and fans it out across North America.' },
 
-  // 05 Outbound data centers
-  { id: 'dc-1', kind: 'dc', x: 656, y: 103, r: 28, lines: ['DC'], note: 'The hub sends the relay out through each North American data center.' },
-  { id: 'dc-2', kind: 'dc', x: 665, y: 209, r: 28, lines: ['DC'], note: 'The hub sends the relay out through each North American data center.' },
-  { id: 'dc-3', kind: 'dc', x: 650, y: 314, r: 28, lines: ['DC'], note: 'The hub sends the relay out through each North American data center.' },
-  { id: 'dc-4', kind: 'dc', x: 660, y: 417, r: 28, lines: ['DC'], note: 'The hub sends the relay out through each North American data center.' },
+  // 05 Outbound data centers — the four NA data centers
+  { id: 'dc-1', kind: 'dc', x: 656, y: 103, r: 38, lines: ['AETHER'], note: 'The hub sends the relay out through Aether.' },
+  { id: 'dc-2', kind: 'dc', x: 665, y: 209, r: 38, lines: ['CRYSTAL'], note: 'The hub sends the relay out through Crystal.' },
+  { id: 'dc-3', kind: 'dc', x: 650, y: 314, r: 38, lines: ['DYNAMIS'], note: 'The hub sends the relay out through Dynamis.' },
+  { id: 'dc-4', kind: 'dc', x: 660, y: 417, r: 38, lines: ['PRIMAL'], note: 'The hub sends the relay out through Primal.' },
 
   // 06 Output worlds
   { id: 'out-world-1', kind: 'world', x: 790, y: 90, r: 27, lines: ['WORLD'], note: 'Relayers on each world receive the relay for their local community.' },
@@ -88,15 +82,17 @@ export const LINKS: GraphLink[] = [
   { from: 'world-c', to: 'dc-in', d: 'M273 306 C300 298 330 284 345 266', dir: 'in' },
   { from: 'world-d', to: 'dc-in', d: 'M243 418 C295 400 330 330 356 284', dir: 'in' },
   { from: 'dc-in', to: 'hub', d: 'M428 250 C438 250 444 250 452 250', dir: 'in' },
+  { from: 'discord', to: 'hub', d: 'M520 120 C520 142 520 162 520 184', dir: 'external' },
+  { from: 'faloop', to: 'hub', d: 'M520 380 C520 358 520 338 520 316', dir: 'external' },
 
-  { from: 'hub', to: 'dc-1', d: 'M588 230 C606 200 612 140 628 105', dir: 'out' },
-  { from: 'hub', to: 'dc-2', d: 'M590 244 C610 230 620 216 636 207', dir: 'out' },
-  { from: 'hub', to: 'dc-3', d: 'M590 256 C610 268 618 292 622 306', dir: 'out' },
-  { from: 'hub', to: 'dc-4', d: 'M586 270 C606 310 622 380 632 410', dir: 'out' },
-  { from: 'dc-1', to: 'out-world-1', d: 'M682 100 C710 92 736 86 762 88', dir: 'out' },
-  { from: 'dc-2', to: 'out-world-2', d: 'M693 206 C718 202 732 200 754 199', dir: 'out' },
-  { from: 'dc-3', to: 'out-world-3', d: 'M677 312 C710 316 740 318 768 320', dir: 'out' },
-  { from: 'dc-4', to: 'out-world-4', d: 'M687 418 C712 428 734 436 758 440', dir: 'out' },
+  { from: 'hub', to: 'dc-1', d: 'M588 230 C606 200 610 140 618 105', dir: 'out' },
+  { from: 'hub', to: 'dc-2', d: 'M590 244 C610 230 618 216 627 207', dir: 'out' },
+  { from: 'hub', to: 'dc-3', d: 'M590 256 C608 268 604 292 612 306', dir: 'out' },
+  { from: 'hub', to: 'dc-4', d: 'M586 270 C604 310 614 380 622 410', dir: 'out' },
+  { from: 'dc-1', to: 'out-world-1', d: 'M694 100 C718 92 740 86 762 88', dir: 'out' },
+  { from: 'dc-2', to: 'out-world-2', d: 'M703 206 C722 202 738 200 754 199', dir: 'out' },
+  { from: 'dc-3', to: 'out-world-3', d: 'M688 312 C718 316 742 318 768 320', dir: 'out' },
+  { from: 'dc-4', to: 'out-world-4', d: 'M698 418 C720 428 740 436 758 440', dir: 'out' },
 ];
 
 // Curved link from a world node to one of its channel leaves.
