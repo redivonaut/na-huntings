@@ -3,7 +3,7 @@
  * The same log is mirrored in the hero and the Relay format section.
  *
  * interval - seconds between new lines (timestamps use the viewer's local clock)
- * cwl      - linkshell number, 1 to 8
+ * cwl      - linkshell number, 1 to 8 (each gets its own colour)
  * name     - role and world, shown as <Role@World>
  * text     - the message (placeholder for now)
  */

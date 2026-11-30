@@ -22,7 +22,7 @@ Edit `public/chat-logs.js`:
 - `interval` — seconds between new lines (timestamps use the viewer's local clock)
 - `entries` — each has `cwl` (1–8), `name` (`Role@World`) and `text` (currently `PLACEHOLDER`)
 
-Messages render as `[Time] [CWL#] <Role@World> PLACEHOLDER`. The same log is mirrored in the Relay format section. Lines are added on an interval, the card scrolls smoothly to the newest line with no visible scrollbar, and older lines drop off after six. With reduced motion enabled, all entries render at once.
+Messages render as `[Time] [CWL#] <Role@World> PLACEHOLDER`. Each CWL number has its own colour (eight distinct colours across the palette), applied to the whole line except the timestamp. The same log is mirrored in the Relay format section, including the composer input: visitors can type a message and see it appear locally — nothing is saved or sent. Lines are added on an interval, the card scrolls smoothly to the newest line with no visible scrollbar, and older lines drop off after six. With reduced motion enabled, all entries render at once.
 
 ## Theme
 
@@ -32,7 +32,7 @@ Defaults to the visitor's OS preference. The header button toggles light/dark an
 
 The section shows summary figures, a donut chart, data-center bars and a most-covered-worlds chart. The collapsible panel below holds four cards — one per data center — with every world and its percentages. Values are static HTML — update them in `public/index.html` when the sheet changes.
 
-The About section includes an SVG network diagram (Source → Relay → World Network / Data Center Network → central NA Relay Network), and the page uses subtle scroll reveals, hover shadows and animated chart bars. Reduced-motion preferences are respected.
+The About section includes an SVG network diagram: Source → World → Data Center → the central NA Relay Network, then back out to World channels such as local linkshells (LS) and Novice Network (NN), with extra branches for a network-like shape. The Directory section has a Google Sheets-style preview with anonymized names. The page uses subtle scroll reveals, hover shadows and animated chart bars. Reduced-motion preferences are respected.
 
 ## Deploy to Cloudflare Pages
 

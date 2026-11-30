@@ -61,11 +61,13 @@
 
         <!-- Log lines are generated from public/chat-logs.js -->
         <div class="chat-card reveal" aria-label="In-game relay log">
-          <div class="chat-head">
-            <span class="mono">Cross-world linkshell log</span>
-            <span class="mono chat-head-meta">CWL 1–8</span>
-          </div>
+          <div class="chat-head"><span class="mono">Cross-world linkshell log</span></div>
           <div class="chat-lines" data-log-list="entries"></div>
+          <form class="chat-compose">
+            <label class="sr-only" for="hero-chat-input">Type a message</label>
+            <input id="hero-chat-input" class="chat-input" type="text" maxlength="160" autocomplete="off" placeholder="Type a message..." data-cwl="4" data-name="You@World">
+            <button type="submit" aria-label="Send message">↵</button>
+          </form>
         </div>
       </section>
     </div>
@@ -85,46 +87,37 @@
           </div>
           <div class="panel diagram-panel reveal">
             <h3 class="mono">How information moves</h3>
-            <svg class="network-diagram" viewBox="0 0 640 380" role="img" aria-label="Source feeds a relay, which branches through world networks and data center networks into the central NA Relay Network">
+            <svg class="network-diagram" viewBox="0 0 720 400" role="img" aria-label="Information flows from Source to World to Data Center to the central NA Relay Network, then back out to World channels such as local linkshells and Novice Network">
               <g class="links">
-                <path class="link flow" d="M100 88 L142 124"/>
-                <path class="link flow" d="M200 146 L262 180"/>
-                <path class="link" d="M380 172 L462 106"/>
-                <path class="link" d="M536 82 L574 50"/>
-                <path class="link" d="M540 94 L582 94"/>
-                <path class="link" d="M536 108 L574 140"/>
-                <path class="link" d="M380 210 L462 272"/>
-                <path class="link" d="M536 270 L574 244"/>
-                <path class="link" d="M540 288 L582 288"/>
-                <path class="link" d="M536 304 L574 332"/>
-                <path class="link faint" d="M96 96 C180 220 250 230 262 200"/>
-                <path class="link faint" d="M400 190 C470 190 480 160 500 130"/>
+                <path class="link flow" d="M92 200 L156 200"/>
+                <path class="link flow" d="M206 200 L262 200"/>
+                <path class="link flow" d="M312 200 L346 200"/>
+                <path class="link" d="M454 188 L520 112"/>
+                <path class="link" d="M454 212 L520 288"/>
+                <path class="link back" d="M554 112 L606 66"/>
+                <path class="link back" d="M566 100 L628 100"/>
+                <path class="link back" d="M554 288 L606 334"/>
+                <path class="link back" d="M566 300 L628 300"/>
+                <path class="link back" d="M458 170 L510 142"/>
+                <path class="link back" d="M458 230 L510 258"/>
+                <path class="link faint" d="M120 176 C180 110 260 110 320 160"/>
+                <path class="link faint" d="M120 224 C180 290 260 290 320 240"/>
               </g>
-              <g class="node">
-                <circle cx="72" cy="80" r="30"/><text x="72" y="84">SOURCE</text>
-              </g>
-              <g class="node">
-                <circle cx="170" cy="136" r="30"/><text x="170" y="140">RELAY</text>
-              </g>
-              <g class="node">
-                <circle cx="500" cy="94" r="38"/>
-                <text x="500" y="90">WORLD</text><text x="500" y="104">NETWORK</text>
-              </g>
-              <g class="node leaf"><circle cx="590" cy="42" r="15"/><text x="590" y="46">W</text></g>
-              <g class="node leaf"><circle cx="600" cy="94" r="15"/><text x="600" y="98">W</text></g>
-              <g class="node leaf"><circle cx="590" cy="148" r="15"/><text x="590" y="152">W</text></g>
-              <g class="node">
-                <circle cx="500" cy="288" r="38"/>
-                <text x="500" y="284">DATA CENTER</text><text x="500" y="298">NETWORK</text>
-              </g>
-              <g class="node leaf"><circle cx="590" cy="238" r="15"/><text x="590" y="242">DC</text></g>
-              <g class="node leaf"><circle cx="600" cy="288" r="15"/><text x="600" y="292">DC</text></g>
-              <g class="node leaf"><circle cx="590" cy="338" r="15"/><text x="590" y="342">DC</text></g>
+              <g class="node"><circle cx="50" cy="200" r="34"/><text x="50" y="200">SOURCE</text></g>
+              <g class="node"><circle cx="181" cy="200" r="36"/><text x="181" y="200">WORLD</text></g>
+              <g class="node"><circle cx="287" cy="200" r="38"/><text x="287" y="193">DATA</text><text x="287" y="209">CENTER</text></g>
               <g class="node center">
-                <circle cx="320" cy="190" r="62"/>
-                <text x="320" y="184">NA RELAY</text><text x="320" y="202">NETWORK</text>
+                <circle cx="400" cy="200" r="56"/>
+                <text x="400" y="192">NA RELAY</text><text x="400" y="208">NETWORK</text>
               </g>
+              <g class="node"><circle cx="537" cy="106" r="34"/><text x="537" y="106">WORLD</text></g>
+              <g class="node"><circle cx="537" cy="294" r="34"/><text x="537" y="294">WORLD</text></g>
+              <g class="node leaf"><circle cx="636" cy="62" r="14"/><text x="636" y="62">LS</text></g>
+              <g class="node leaf"><circle cx="650" cy="100" r="14"/><text x="650" y="100">W</text></g>
+              <g class="node leaf"><circle cx="636" cy="338" r="14"/><text x="636" y="338">NN</text></g>
+              <g class="node leaf"><circle cx="650" cy="300" r="14"/><text x="650" y="300">W</text></g>
             </svg>
+            <p class="diagram-note">Reports travel inward to the relay network, then back out to local linkshells (LS) and Novice Network (NN) channels.</p>
           </div>
         </div>
       </div>
@@ -147,11 +140,13 @@
             <div class="field"><span>&lt;instance&gt;</span><b>Instance n — or Zone_n ( X, Y ) when relaying from the same instance</b></div>
           </div>
           <div class="chat-card format-chat reveal" aria-label="Example in-game relays">
-            <div class="chat-head">
-              <span class="mono">Example relays</span>
-              <span class="mono chat-head-meta">CWL 1–8</span>
-            </div>
+            <div class="chat-head"><span class="mono">Example relays</span></div>
             <div class="chat-lines" data-log-list="entries"></div>
+            <form class="chat-compose">
+              <label class="sr-only" for="format-chat-input">Type a message</label>
+              <input id="format-chat-input" class="chat-input" type="text" maxlength="160" autocomplete="off" placeholder="Type a message..." data-cwl="4" data-name="You@World">
+              <button type="submit" aria-label="Send message">↵</button>
+            </form>
           </div>
         </div>
       </div>
@@ -299,13 +294,37 @@
     </section>
 
     <section class="section" id="directory">
-      <div class="container directory-inner reveal">
-        <div>
+      <div class="container">
+        <div class="section-head reveal">
           <span class="mono kicker">05 / Directory</span>
           <h2>Relayer directory</h2>
           <p>The full relayer list, with each person's data center and world, is maintained in the network's Google Sheet.</p>
         </div>
-        <a class="btn" href="https://docs.google.com/spreadsheets/d/e/2PACX-1vSv5FGJ6eijIRDTAgx8pOTiQY0qFCrVx395rsYTYqzYxaHraJ-Ndc47XQel7afLnpH8G-mpqEO5Qg4w/pubhtml#gid=0" target="_blank" rel="noopener noreferrer">Open directory ↗</a>
+        <div class="directory-grid">
+          <div class="directory-copy reveal">
+            <p>Names shown here are anonymized. The live directory contains the complete list of volunteers and the worlds they cover.</p>
+            <a class="btn" href="https://docs.google.com/spreadsheets/d/e/2PACX-1vSv5FGJ6eijIRDTAgx8pOTiQY0qFCrVx395rsYTYqzYxaHraJ-Ndc47XQel7afLnpH8G-mpqEO5Qg4w/pubhtml#gid=0" target="_blank" rel="noopener noreferrer">Open directory ↗</a>
+          </div>
+          <div class="sheet-preview reveal" aria-label="Preview of the relayer directory">
+            <div class="sheet-preview-bar"><span class="sheet-dot"></span> Relayers <small>Google Sheets</small></div>
+            <div class="sheet-tabs"><span class="active">Relayers</span><span>About</span><span>Guidelines</span><span>Statistics</span></div>
+            <div class="sheet-scroll">
+              <table class="sheet-table">
+                <thead><tr><th></th><th>Name</th><th>DC/World</th><th>World</th></tr></thead>
+                <tbody>
+                  <tr><td>1</td><td>Relayer A</td><td>Aether</td><td>Adamantoise</td></tr>
+                  <tr><td>2</td><td>Relayer B</td><td>Aether</td><td>Faerie</td></tr>
+                  <tr><td>3</td><td>Relayer C</td><td>Aether</td><td>Midgardsormr</td></tr>
+                  <tr><td>4</td><td>Relayer D</td><td>Crystal</td><td>Couerl</td></tr>
+                  <tr><td>5</td><td>Relayer E</td><td>Dynamis</td><td>Seraph</td></tr>
+                  <tr><td>6</td><td>Relayer F</td><td>Dynamis</td><td>Kraken</td></tr>
+                  <tr><td>7</td><td>Relayer G</td><td>Primal</td><td>Lamia</td></tr>
+                  <tr><td>8</td><td>Relayer H</td><td>Primal</td><td>Excalibur</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   </main>

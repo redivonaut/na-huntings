@@ -1,4 +1,4 @@
-/* NA Hunts Relay Network — theme, mobile menu, live log and reveals */
+/* NA Hunts Relay Network — theme, mobile menu, live chat log and reveals */
 (function () {
   'use strict';
 
@@ -76,7 +76,9 @@
 
     function makeLine(entry, time) {
       var line = document.createElement('p');
-      if (entry.placeholder) line.className = 'log-placeholder';
+      var cwl = Math.max(1, Math.min(8, Number(entry.cwl) || 1));
+      line.className = 'chat-line cwl-' + cwl;
+      if (entry.placeholder) line.classList.add('log-placeholder');
       function add(cls, value) {
         var span = document.createElement('span');
         span.className = cls;
@@ -85,7 +87,7 @@
       }
       add('log-time', '[' + time + ']');
       line.appendChild(document.createTextNode(' '));
-      add('log-cwl', '[CWL' + (entry.cwl || 1) + ']');
+      add('log-cwl', '[CWL' + cwl + ']');
       line.appendChild(document.createTextNode(' '));
       add('log-name', '<' + (entry.name || 'Role@World') + '>');
       line.appendChild(document.createTextNode(' ' + (entry.text || 'PLACEHOLDER')));
@@ -106,15 +108,30 @@
         for (; index < entries.length; index++) {
           container.appendChild(makeLine(entries[index], stamp(0)));
         }
-        return;
+      } else {
+        setInterval(function () {
+          container.appendChild(makeLine(entries[index % entries.length], stamp(0)));
+          index++;
+          while (container.children.length > maxLines) container.removeChild(container.firstChild);
+          container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' });
+        }, interval);
       }
 
-      setInterval(function () {
-        container.appendChild(makeLine(entries[index % entries.length], stamp(0)));
-        index++;
+      /* Composer: local-only, nothing is stored or sent */
+      var form = container.closest('.chat-card').querySelector('.chat-compose');
+      if (!form) return;
+      var input = form.querySelector('.chat-input');
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var value = (input.value || '').trim();
+        if (!value) return;
+        var cwl = Math.max(1, Math.min(8, Number(input.dataset.cwl) || 1));
+        var name = (input.dataset.name || 'You@World').trim();
+        container.appendChild(makeLine({ cwl: cwl, name: name, text: value }, stamp(0)));
         while (container.children.length > maxLines) container.removeChild(container.firstChild);
-        container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' });
-      }, interval);
+        container.scrollTo({ top: container.scrollHeight, behavior: reduceMotion ? 'auto' : 'smooth' });
+        input.value = '';
+      });
     });
   }
   renderLogs();
@@ -136,7 +153,6 @@
       });
     }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
     reveals.forEach(function (el) { observer.observe(el); });
-    /* Failsafe so content is never left hidden */
     window.setTimeout(revealAll, 2200);
   }
 })();
