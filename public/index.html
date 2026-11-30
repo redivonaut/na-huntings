@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>NA Hunts Relay Network — FFXIV Hunt Relays Across North America</title>
-  <meta name="description" content="A centralized, volunteer-run relay network for Final Fantasy XIV hunts across all North American data centers. S ranks, hunt trains and Boss FATEs — shared across every world.">
+  <meta name="description" content="Cross-world relay coordination for Final Fantasy XIV hunts on North American data centers. S ranks, hunt trains and Boss FATEs.">
   <meta name="theme-color" content="#fefae0">
   <meta property="og:title" content="NA Hunts Relay Network">
-  <meta property="og:description" content="Every hunt. Every world. One network. FFXIV hunt relays across all NA data centers.">
+  <meta property="og:description" content="FFXIV hunt relays across North American data centers.">
   <meta property="og:type" content="website">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <script>
@@ -36,9 +36,9 @@
 
       <nav class="nav mono-nav" id="nav" aria-label="Main navigation">
         <a href="#about">About</a>
-        <a href="#data">Data</a>
         <a href="#format">Format</a>
-        <a href="#protocol">Protocol</a>
+        <a href="#statistics">Statistics</a>
+        <a href="#guidelines">Guidelines</a>
       </nav>
 
       <div class="head-actions">
@@ -56,64 +56,48 @@
     <div class="container" id="top">
       <section class="hero">
         <div class="hero-copy">
-          <span class="tag mono">Final Fantasy XIV · NA data centers · volunteer run</span>
-          <h1>Every hunt.<br>Every world.<br><em>One network.</em></h1>
-          <p class="lead">A centralized relay hub for S ranks, hunt trains and Boss FATEs across all North American data centers. One report in — every data center out.</p>
+          <span class="tag mono">Final Fantasy XIV · North America</span>
+          <h1>NA Hunts<br>Relay Network</h1>
+          <p class="lead">Cross-world relay coordination for hunts on North American data centers. The network shares information about S ranks, hunt trains and Boss FATEs so relayers can spread it beyond their own world or data center.</p>
           <div class="actions">
-            <a class="btn" href="https://docs.google.com/spreadsheets/d/e/2PACX-1vSv5FGJ6eijIRDTAgx8pOTiQY0qFCrVx395rsYTYqzYxaHraJ-Ndc47XQel7afLnpH8G-mpqEO5Qg4w/pubhtml#gid=0" target="_blank" rel="noopener noreferrer">Open directory ↗</a>
-            <a class="btn btn-line" href="#format">Read the format ↓</a>
+            <a class="btn" href="https://docs.google.com/spreadsheets/d/e/2PACX-1vSv5FGJ6eijIRDTAgx8pOTiQY0qFCrVx395rsYTYqzYxaHraJ-Ndc47XQel7afLnpH8G-mpqEO5Qg4w/pubhtml#gid=0" target="_blank" rel="noopener noreferrer">Relayer directory ↗</a>
+            <a class="btn btn-line" href="#format">Relay format ↓</a>
           </div>
         </div>
 
-        <div class="terminal" aria-label="Example relay log">
-          <div class="terminal-bar mono"><span>Relay log / CWLS</span><span class="live"><i></i> Live</span></div>
-          <pre><span class="t-type">[S RANK]</span> AETH, MIDG,
-Midgardsormr, Thavnair
-( 21, 14 ), Instance 2
-
-<span class="t-train">HUNT TRAIN</span> DYNA, SERAPH,
-Seraph, Aetheryte ( 9, 6 )
-
-<span class="t-boss">[BOSS FATE]</span> PRIM, LAMIA,
-Lamia, C_FIELD ( 18, 22 )</pre>
-          <div class="terminal-foot mono"><span>Source: spawner / conductor</span><span>Status: <b>relayed</b></span></div>
+        <div class="chat-card" aria-label="Example in-game relay messages">
+          <div class="chat-head mono">Cross-world linkshell log</div>
+          <div class="chat-lines">
+            <p><span class="log-time">[7:31 AM]</span> <span class="log-cwl">[CWL1]</span> <span class="log-name">&lt;Conductor@Faerie&gt;</span> S rank - Aether - Faerie - Yak T'el ( 21.5, 28.4 )</p>
+            <p><span class="log-time">[7:33 AM]</span> <span class="log-cwl">[CWL1]</span> <span class="log-name">&lt;Relayer@Midgardsormr&gt;</span> S rank - Aether - Faerie - Yak T'el ( 21.5, 28.4 )</p>
+            <p><span class="log-time">[8:02 AM]</span> <span class="log-cwl">[CWL2]</span> <span class="log-name">&lt;Conductor@Seraph&gt;</span> Hunt train - Dynamis - Seraph - Aetheryte ( 9.6, 11.2 )</p>
+            <p><span class="log-time">[8:14 AM]</span> <span class="log-cwl">[CWL1]</span> <span class="log-name">&lt;Relayer@Lamia&gt;</span> Boss FATE - Primal - Lamia - C_FIELD ( 18.2, 22.7 )</p>
+          </div>
         </div>
       </section>
-
-      <section class="stats" id="data" aria-label="Network statistics">
-        <div class="stat"><strong data-count="202">0</strong><span class="mono">Total relayers</span></div>
-        <div class="stat"><strong data-count="31">0</strong><span class="mono">Covered worlds</span></div>
-        <div class="stat"><strong data-count="4">0</strong><span class="mono">Active data centers</span></div>
-        <div class="stat"><strong>32</strong><span class="mono">NA worlds total</span></div>
-      </section>
-    </div>
-
-    <div class="strip mono" aria-hidden="true">
-      <div class="container strip-inner"><span>Aether</span><span>Crystal</span><span>Dynamis</span><span>Primal</span><span>S ranks</span><span>Hunt trains</span><span>Boss FATEs</span></div>
     </div>
 
     <section class="section" id="about">
       <div class="container">
         <div class="section-head">
           <span class="mono kicker">01 / About</span>
-          <h2>Information flow</h2>
+          <h2>About the network</h2>
         </div>
         <div class="cols">
           <div class="panel">
-            <h3 class="mono">Mandate</h3>
-            <p>The NA Hunts Relay Network is a centralized hub for FFXIV hunts across the North American data centers. Its primary purpose is to share information about S ranks, hunt trains and Boss FATEs so relayers can quickly spread information beyond their immediate world or data center.</p>
-            <p>Information may originate from a player, spawner, conductor or local hunt community. Once reported, relayers distribute it through the appropriate channels so other communities can act on it.</p>
-            <p>We are all volunteers focused on coordination and relays — not affiliated with Faloop or any hunt community.</p>
+            <h3 class="mono">Purpose</h3>
+            <p>The NA Hunts Relay Network is a centralized relay network for FFXIV hunts across the North American data centers. Its primary purpose is to share information about S ranks, hunt trains and Boss FATEs so relayers can quickly spread information beyond their immediate world or data center.</p>
+            <p>Information may originate from a player, spawner, conductor or local hunt community. Once reported, relayers can distribute that information through the appropriate channels so that other communities can act on it.</p>
+            <p>The network is not affiliated with any hunt communities such as Faloop and others. It is made up of volunteers focused on coordination and relays.</p>
           </div>
           <div class="panel">
-            <h3 class="mono">Signal path</h3>
+            <h3 class="mono">How information moves</h3>
             <ol class="steps">
-              <li><b>01</b><div><strong>Source</strong><small>Player, spawner, conductor or local hunt community</small></div></li>
-              <li><b>02</b><div><strong>Report</strong><small>Mark reported in the source channel</small></div></li>
-              <li><b>03</b><div><strong>Relay</strong><small>Cross-world relayers broadcast the mark</small></div></li>
-              <li><b>04</b><div><strong>Act</strong><small>Other communities travel and spawn the hunt</small></div></li>
+              <li><b>01</b><div><strong>Report</strong><small>A player, spawner, conductor or local community reports the mark.</small></div></li>
+              <li><b>02</b><div><strong>Relay</strong><small>Relayers send the report through the cross-world linkshells.</small></div></li>
+              <li><b>03</b><div><strong>Coordinate</strong><small>Other communities receive the information and act on it.</small></div></li>
             </ol>
-            <p class="mono note">One report in → every DC out</p>
+            <p class="form-note">For questions or concerns, contact Takeru Yamato (Midgardsormr) or Discord ousunomikoto.</p>
           </div>
         </div>
       </div>
@@ -122,87 +106,159 @@ Lamia, C_FIELD ( 18, 22 )</pre>
     <section class="section band" id="format">
       <div class="container">
         <div class="section-head">
-          <span class="mono kicker">02 / Format &amp; coverage</span>
-          <h2>Standardized relay,<br>every time.</h2>
+          <span class="mono kicker">02 / Relay format</span>
+          <h2>Relay format</h2>
+          <p>Relays use a fixed format so the type, location and instance are clear in a single line.</p>
         </div>
         <div class="cols">
           <div class="form">
-            <div class="field"><span>&lt;type&gt;</span><b>S rank / hunt train / Boss FATE</b></div>
-            <div class="field"><span>&lt;data center&gt;</span><b>AETH / CRYS / DYNA / PRIM</b></div>
-            <div class="field"><span>&lt;world&gt;</span><b>Full name or Faloop abbreviation</b></div>
-            <div class="field"><span>&lt;flag&gt;</span><b>Zone ( X, Y )</b></div>
-            <div class="field"><span>&lt;instance&gt;</span><b>Instance n — or Zone_n ( X, Y )</b></div>
-            <p class="form-note">Data center is optional, but helps players use the aetheryte.</p>
+            <div class="field"><span>&lt;type&gt;</span><b>S rank, hunt train or Boss FATE</b></div>
+            <div class="field"><span>&lt;data center&gt;</span><b>Aether (AETH), Crystal (CRYS), Dynamis (DYNA), Primal (PRIM)</b></div>
+            <div class="field"><span>&lt;world&gt;</span><b>Full world name, or the Faloop convention abbreviation (e.g. Midgardsormr or MIDG)</b></div>
+            <div class="field"><span>&lt;flag&gt;</span><b>In-game coordinate format: Zone ( X, Y )</b></div>
+            <div class="field"><span>&lt;instance&gt;</span><b>Instance n — or Zone_n ( X, Y ) when relaying from the same instance</b></div>
+            <p class="form-note">The data center is optional, but it helps players who have not memorized every NA world use the aetheryte.</p>
           </div>
-          <div class="bars">
-            <div class="bar-row"><span>Dynamis</span><i style="--w:63.9%"></i><em>129 / 63.9%</em></div>
-            <div class="bar-row"><span>Aether</span><i style="--w:19.8%"></i><em>40 / 19.8%</em></div>
-            <div class="bar-row"><span>Primal</span><i style="--w:9.4%"></i><em>19 / 9.4%</em></div>
-            <div class="bar-row"><span>Crystal</span><i style="--w:6.9%"></i><em>14 / 6.9%</em></div>
+          <div class="chat-card chat-card-inline">
+            <div class="chat-head mono">Example relays</div>
+            <div class="chat-lines">
+              <p><span class="log-time">[7:31 AM]</span> <span class="log-cwl">[CWL1]</span> <span class="log-name">&lt;Conductor@Faerie&gt;</span> S rank - Aether - Faerie - Yak T'el ( 21.5, 28.4 )</p>
+              <p><span class="log-time">[8:02 AM]</span> <span class="log-cwl">[CWL2]</span> <span class="log-name">&lt;Conductor@Seraph&gt;</span> Hunt train - Dynamis - Seraph - Seraph ( 9.6, 11.2 )</p>
+              <p><span class="log-time">[8:14 AM]</span> <span class="log-cwl">[CWL1]</span> <span class="log-name">&lt;Relayer@Lamia&gt;</span> Boss FATE - Primal - Lamia - C_FIELD ( 18.2, 22.7 )</p>
+              <p class="chat-caption">S ranks with guaranteed spawn conditions and SS ranks follow the same format, with relays kept to a minimum.</p>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="section" id="protocol">
+    <section class="section" id="statistics">
       <div class="container">
         <div class="section-head">
-          <span class="mono kicker">03 / Protocol</span>
-          <h2>Operating guidelines</h2>
+          <span class="mono kicker">03 / Statistics</span>
+          <h2>Statistics</h2>
+          <p>Figures from the relayer directory. Percentages are rounded as recorded in the source sheet.</p>
+        </div>
+
+        <div class="summary-stats">
+          <div class="summary"><strong>202</strong><span class="mono">Total relayers</span></div>
+          <div class="summary"><strong>31</strong><span class="mono">Covered worlds</span></div>
+          <div class="summary"><strong>4</strong><span class="mono">Active data centers</span></div>
+        </div>
+
+        <div class="stat-tables">
+          <div class="table-block">
+            <h3>Relayers by data center</h3>
+            <div class="table-scroll">
+              <table>
+                <thead><tr><th scope="col">Data center</th><th scope="col">Relayers</th><th scope="col">% of total relayers</th></tr></thead>
+                <tbody>
+                  <tr><td>Aether</td><td>40</td><td><span class="mini-bar" style="--w:19.8%"></span>19.8%</td></tr>
+                  <tr><td>Crystal</td><td>14</td><td><span class="mini-bar" style="--w:6.9%"></span>6.9%</td></tr>
+                  <tr><td>Dynamis</td><td>129</td><td><span class="mini-bar" style="--w:63.9%"></span>63.9%</td></tr>
+                  <tr><td>Primal</td><td>19</td><td><span class="mini-bar" style="--w:9.4%"></span>9.4%</td></tr>
+                  <tr class="total-row"><td>Total</td><td>202</td><td>100.0%</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="table-block">
+            <h3>Relayers by world</h3>
+            <div class="table-scroll">
+              <table class="world-table">
+                <thead><tr><th scope="col">Data center</th><th scope="col">World</th><th scope="col">Relayers</th><th scope="col">% of data center</th><th scope="col">% of total relayers</th></tr></thead>
+                <tbody>
+                  <tr><td>Aether</td><td>Adamantoise</td><td>6</td><td>15.0%</td><td>3.0%</td></tr>
+                  <tr><td>Aether</td><td>Cactuar</td><td>1</td><td>2.5%</td><td>0.5%</td></tr>
+                  <tr><td>Aether</td><td>Faerie</td><td>9</td><td>22.5%</td><td>4.5%</td></tr>
+                  <tr><td>Aether</td><td>Gilgamesh</td><td>4</td><td>10.0%</td><td>2.0%</td></tr>
+                  <tr><td>Aether</td><td>Jenova</td><td>3</td><td>7.5%</td><td>1.5%</td></tr>
+                  <tr><td>Aether</td><td>Midgardsormr</td><td>9</td><td>22.5%</td><td>4.5%</td></tr>
+                  <tr><td>Aether</td><td>Sargatanas</td><td>1</td><td>2.5%</td><td>0.5%</td></tr>
+                  <tr><td>Aether</td><td>Siren</td><td>7</td><td>17.5%</td><td>3.5%</td></tr>
+                  <tr><td>Crystal</td><td>Balmung</td><td>2</td><td>14.3%</td><td>1.0%</td></tr>
+                  <tr><td>Crystal</td><td>Brynhildr</td><td>1</td><td>7.1%</td><td>0.5%</td></tr>
+                  <tr><td>Crystal</td><td>Couerl</td><td>6</td><td>42.9%</td><td>3.0%</td></tr>
+                  <tr><td>Crystal</td><td>Diabolos</td><td>1</td><td>7.1%</td><td>0.5%</td></tr>
+                  <tr><td>Crystal</td><td>Goblin</td><td>1</td><td>7.1%</td><td>0.5%</td></tr>
+                  <tr><td>Crystal</td><td>Malboro</td><td>0</td><td>0.0%</td><td>0.0%</td></tr>
+                  <tr><td>Crystal</td><td>Mateus</td><td>1</td><td>7.1%</td><td>0.5%</td></tr>
+                  <tr><td>Crystal</td><td>Zalera</td><td>2</td><td>14.3%</td><td>1.0%</td></tr>
+                  <tr><td>Dynamis</td><td>Cuchuulainn</td><td>15</td><td>11.6%</td><td>7.4%</td></tr>
+                  <tr><td>Dynamis</td><td>Golem</td><td>12</td><td>9.3%</td><td>5.9%</td></tr>
+                  <tr><td>Dynamis</td><td>Halicarnassus</td><td>18</td><td>14.0%</td><td>8.9%</td></tr>
+                  <tr><td>Dynamis</td><td>Kraken</td><td>17</td><td>13.2%</td><td>8.4%</td></tr>
+                  <tr><td>Dynamis</td><td>Maduin</td><td>18</td><td>14.0%</td><td>8.9%</td></tr>
+                  <tr><td>Dynamis</td><td>Marilith</td><td>11</td><td>8.5%</td><td>5.4%</td></tr>
+                  <tr><td>Dynamis</td><td>Rafflesia</td><td>11</td><td>8.5%</td><td>5.4%</td></tr>
+                  <tr><td>Dynamis</td><td>Seraph</td><td>27</td><td>20.9%</td><td>13.4%</td></tr>
+                  <tr><td>Primal</td><td>Behemoth</td><td>1</td><td>5.3%</td><td>0.5%</td></tr>
+                  <tr><td>Primal</td><td>Excalibur</td><td>1</td><td>5.3%</td><td>0.5%</td></tr>
+                  <tr><td>Primal</td><td>Exodus</td><td>1</td><td>5.3%</td><td>0.5%</td></tr>
+                  <tr><td>Primal</td><td>Famfrit</td><td>2</td><td>10.5%</td><td>1.0%</td></tr>
+                  <tr><td>Primal</td><td>Hyperion</td><td>4</td><td>21.1%</td><td>2.0%</td></tr>
+                  <tr><td>Primal</td><td>Lamia</td><td>5</td><td>26.3%</td><td>2.5%</td></tr>
+                  <tr><td>Primal</td><td>Leviathan</td><td>2</td><td>10.5%</td><td>1.0%</td></tr>
+                  <tr><td>Primal</td><td>Ultros</td><td>3</td><td>15.8%</td><td>1.5%</td></tr>
+                  <tr class="total-row"><td>Total</td><td>—</td><td>202</td><td>—</td><td>100.0%</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="guidelines">
+      <div class="container">
+        <div class="section-head">
+          <span class="mono kicker">04 / Guidelines</span>
+          <h2>Guidelines</h2>
+          <p>Rules for participating in the relay network. Items marked “Not allowed” should be relayed locally instead.</p>
         </div>
         <div class="cols">
           <div class="panel">
             <h3 class="mono">General</h3>
             <ul class="steps">
-              <li><b>01</b><div><strong>Limited spots</strong><small>Inactive relayers may be kicked when spots run out — welcome back via a CWLS leader.</small></div></li>
-              <li><b>02</b><div><strong>One / two-sided</strong><small>One-sided relays handle incoming marks; two-sided relays send and receive concurrently.</small></div></li>
-              <li><b>03</b><div><strong>Referrals</strong><small>Community volunteers able to relay. Faloop permissions not required.</small></div></li>
-              <li><b>04</b><div><strong>Social &amp; ads</strong><small>Chatting is fine if it doesn't clog relays. Keep advertisements minimal.</small></div></li>
-              <li><b>05</b><div><strong>Evercold release</strong><small>Be mindful of MSQ spoilers; filter the CWLS if you don't want zone spoilers.</small></div></li>
+              <li><b>01</b><div><strong>Limited spots</strong><small>If spots run out, inactive relayers who have not been playing for a month or more may be kicked. They are welcome back by contacting a CWLS leader.</small></div></li>
+              <li><b>02</b><div><strong>One- and two-sided relays</strong><small>One-sided relays cover incoming marks from any network; two-sided relays send and receive concurrently. One-sided relayers may filter the CWLS from chat as long as their macros still send relays.</small></div></li>
+              <li><b>03</b><div><strong>Referrals</strong><small>Welcome when the person is a volunteer in their own community and able to relay. Faloop permissions are not required.</small></div></li>
+              <li><b>04</b><div><strong>Socializing and advertisements</strong><small>Chatting is fine as long as it does not clog relays. Keep advertisements to a minimum; raiding PFs and local events may be shared.</small></div></li>
+              <li><b>05</b><div><strong>Evercold release</strong><small>Be mindful of MSQ spoilers. Relays to new zones are allowed; filter the CWLS if you do not want zone spoilers.</small></div></li>
             </ul>
           </div>
           <div class="panel">
             <h3 class="mono">Relay rules</h3>
             <ul class="steps">
-              <li><b>01</b><div><strong>Boss FATEs</strong><small>Optional — label the type correctly and ask for help if needed.</small></div></li>
-              <li><b>02</b><div><strong>Achievement FATEs</strong><small>Not allowed — relay locally instead.</small></div></li>
-              <li><b>03</b><div><strong>Hunt trains</strong><small>No local trains without conductor consent, to limit congestion.</small></div></li>
-              <li><b>04</b><div><strong>NR checks</strong><small>Follow the format, state numbers needed, and have a fail macro.</small></div></li>
-              <li><b>05</b><div><strong>Third-party tools</strong><small>Allowed for snuffed S ranks — check the Faloop queue first.</small></div></li>
-              <li><b>06</b><div><strong>A marks</strong><small>Not allowed for achievements, especially ARR / HW.</small></div></li>
+              <li><b>01</b><div><strong>Boss FATEs</strong><small>Optional relay. Make sure the type is Boss FATE; feel free to request help.</small></div></li>
+              <li class="rule-no"><b>02</b><div><strong>Achievement FATEs <em>Not allowed</em></strong><small>Relay these locally through the Novice Network or local linkshells.</small></div></li>
+              <li class="rule-no"><b>03</b><div><strong>Local hunt trains <em>Not allowed</em></strong><small>Do not relay local trains unless the conductor consents to a leak, to limit attendance and zone congestion.</small></div></li>
+              <li><b>04</b><div><strong>SS ranks</strong><small>Optional relay if the spawn is known as soon as the minions appear.</small></div></li>
+              <li><b>05</b><div><strong>NR checks</strong><small>Follow the relay format, indicate how many people are still needed, and have a fail macro ready.</small></div></li>
+              <li><b>06</b><div><strong>Third-party tools</strong><small>In-game relays are allowed when an S rank is snuffed via Sonar or Bear Tracker. Check the Faloop queue before relaying; do not report the mark yourself unless it has not been reported in a while.</small></div></li>
+              <li class="rule-no"><b>07</b><div><strong>A marks <em>Not allowed</em></strong><small>Do not relay A marks for achievements, particularly ARR and HW marks. Use local channels instead.</small></div></li>
             </ul>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="patch" id="relayers">
+    <section class="patch" id="directory">
       <div class="container patch-inner">
         <div>
-          <span class="mono kicker">04 / Relayers</span>
-          <h2>The relayer list<br>lives in the sheet.</h2>
-          <p>Full, always-current directory — name, data center and world.</p>
+          <span class="mono kicker">05 / Directory</span>
+          <h2>Relayer directory</h2>
+          <p>The full relayer list, with each person's data center and world, is maintained in the network's Google Sheet.</p>
         </div>
-        <a class="btn" href="https://docs.google.com/spreadsheets/d/e/2PACX-1vSv5FGJ6eijIRDTAgx8pOTiQY0qFCrVx395rsYTYqzYxaHraJ-Ndc47XQel7afLnpH8G-mpqEO5Qg4w/pubhtml#gid=0" target="_blank" rel="noopener noreferrer">Open live directory ↗</a>
-      </div>
-    </section>
-
-    <section class="section sheet-section">
-      <div class="container">
-        <div class="section-head"><span class="mono kicker">05 / Source sheets</span><h2>Open a specific tab</h2></div>
-        <div class="sheet-links">
-          <a href="https://docs.google.com/spreadsheets/d/e/2PACX-1vSv5FGJ6eijIRDTAgx8pOTiQY0qFCrVx395rsYTYqzYxaHraJ-Ndc47XQel7afLnpH8G-mpqEO5Qg4w/pubhtml#gid=488891806" target="_blank" rel="noopener noreferrer"><b class="mono">About ↗</b><small>What the network is</small></a>
-          <a href="https://docs.google.com/spreadsheets/d/e/2PACX-1vSv5FGJ6eijIRDTAgx8pOTiQY0qFCrVx395rsYTYqzYxaHraJ-Ndc47XQel7afLnpH8G-mpqEO5Qg4w/pubhtml#gid=897422991" target="_blank" rel="noopener noreferrer"><b class="mono">Guidelines ↗</b><small>Full rulebook</small></a>
-          <a href="https://docs.google.com/spreadsheets/d/e/2PACX-1vSv5FGJ6eijIRDTAgx8pOTiQY0qFCrVx395rsYTYqzYxaHraJ-Ndc47XQel7afLnpH8G-mpqEO5Qg4w/pubhtml#gid=0" target="_blank" rel="noopener noreferrer"><b class="mono">Relayers ↗</b><small>202 volunteers</small></a>
-          <a href="https://docs.google.com/spreadsheets/d/e/2PACX-1vSv5FGJ6eijIRDTAgx8pOTiQY0qFCrVx395rsYTYqzYxaHraJ-Ndc47XQel7afLnpH8G-mpqEO5Qg4w/pubhtml#gid=2028220328" target="_blank" rel="noopener noreferrer"><b class="mono">Statistics ↗</b><small>Coverage breakdown</small></a>
-        </div>
+        <a class="btn" href="https://docs.google.com/spreadsheets/d/e/2PACX-1vSv5FGJ6eijIRDTAgx8pOTiQY0qFCrVx395rsYTYqzYxaHraJ-Ndc47XQel7afLnpH8G-mpqEO5Qg4w/pubhtml#gid=0" target="_blank" rel="noopener noreferrer">Open directory ↗</a>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="container foot">
-      <span>NA Hunts Relay Network · volunteer-run · not affiliated with Faloop</span>
+      <span>NA Hunts Relay Network · volunteer-run · not affiliated with Faloop or any hunt community</span>
       <span>Contact: Takeru Yamato (Midgardsormr) · Discord ousunomikoto</span>
     </div>
   </footer>

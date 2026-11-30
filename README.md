@@ -8,7 +8,7 @@ A static landing page for [na-hunt.ing](https://na-hunt.ing/), replacing the bar
 public/
   index.html    page markup and all content
   styles.css    styling (no framework or build step)
-  script.js     light/dark toggle, mobile menu, count-up stats
+  script.js     light/dark toggle, mobile menu
   favicon.svg   site icon
 
 The theme defaults to the visitor's OS preference. The header button toggles light/dark and
@@ -45,9 +45,12 @@ All facts and copy come from the published Google Sheet ("NA Hunts Relay Network
 - [Relayers](https://docs.google.com/spreadsheets/d/e/2PACX-1vSv5FGJ6eijIRDTAgx8pOTiQY0qFCrVx395rsYTYqzYxaHraJ-Ndc47XQel7afLnpH8G-mpqEO5Qg4w/pubhtml#gid=0) (gid 0)
 - [Statistics](https://docs.google.com/spreadsheets/d/e/2PACX-1vSv5FGJ6eijIRDTAgx8pOTiQY0qFCrVx395rsYTYqzYxaHraJ-Ndc47XQel7afLnpH8G-mpqEO5Qg4w/pubhtml#gid=2028220328) (gid 2028220328)
 
-Stats hardcoded on the page (202 relayers / 31 worlds / 4 data centers, per-DC and top-world breakdowns) were accurate when written. Update them in `public/index.html` when the sheet changes.
+The Statistics section reproduces the full sheet: 202 relayers, 31 covered worlds, 4 active
+data centers, the per-data-center breakdown and all 32 world rows with their percentages.
+Values are static HTML — update them in `public/index.html` when the sheet changes.
 
-The original sheet has placeholder text for a sign-up form and an About diagram. The page uses a "contact the organizers" call-to-action and an inline information-flow diagram instead. If you get a real form URL, add it as a "Join the network" button in the hero and relayers sections.
+The original sheet has placeholder text for a sign-up form and an About diagram. The page
+uses a contact line instead. If you get a real form URL, add it to the hero or directory section.
 
 ## Local preview
 

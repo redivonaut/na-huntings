@@ -1,4 +1,4 @@
-/* NA Hunts Relay Network — theme, menu and stats */
+/* NA Hunts Relay Network — theme and mobile menu */
 (function () {
   'use strict';
 
@@ -19,7 +19,7 @@
       toggle.setAttribute('aria-pressed', String(isDark));
       toggle.setAttribute('title', label);
     }
-    if (meta) meta.setAttribute('content', theme === 'dark' ? '#283618' : '#fefae0');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#191d14' : '#fefae0');
   }
 
   applyTheme(root.getAttribute('data-theme') || 'light', false);
@@ -56,37 +56,5 @@
         menuToggle.setAttribute('aria-expanded', 'false');
       }
     });
-  }
-
-  /* Count-up statistics */
-  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var counters = document.querySelectorAll('[data-count]');
-
-  function countUp(el) {
-    var target = parseInt(el.getAttribute('data-count'), 10);
-    if (isNaN(target)) return;
-    if (reduceMotion) { el.textContent = target; return; }
-    var start = performance.now();
-    var duration = 1100;
-    function frame(now) {
-      var p = Math.min((now - start) / duration, 1);
-      el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
-      if (p < 1) requestAnimationFrame(frame);
-    }
-    requestAnimationFrame(frame);
-  }
-
-  if ('IntersectionObserver' in window) {
-    var observer = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          countUp(entry.target);
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.5 });
-    counters.forEach(function (el) { observer.observe(el); });
-  } else {
-    counters.forEach(countUp);
   }
 })();
