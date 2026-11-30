@@ -23,10 +23,11 @@ The About and Guidelines content lives in sections on the landing page rather th
 src/
   data/       site config, worlds, chat logs, fallback statistics, network diagram
   layouts/    BaseLayout.astro — shared head, header, nav, footer, theme toggle
-  components/ ChatCard, NetworkDiagram, RelayFormat, StatsSection,
-              GuidelinesContent, DirectoryPreview
+  components/ ChatCard, CoverageSankey, NetworkDiagram, RelayFormat,
+              StatsSection, GuidelinesContent, DirectoryPreview
   pages/      index, relayers, join, 404 (.astro)
   scripts/    site.ts — theme, menu, chat, tag selection, reveals, live data, form
+              sankey.ts — coverage Sankey diagram for the statistics section
   styles/     global.css — all styling and both themes
 functions/api/
   stats.ts    GET /api/stats    — live figures from the Statistics sheet
@@ -69,7 +70,7 @@ Cloudflare automatically picks up the `functions/` directory and deploys `/api/*
 
 ## Live data
 
-Both GET functions fetch the published Google Sheet CSV, parse it, and cache the result in the Cloudflare Cache API and with `Cache-Control` headers for five minutes. If the sheet is unavailable they return a JSON error with a 502 status; the client keeps the static fallback figures rendered by Astro and shows a small notice.
+Both GET functions fetch the published Google Sheet CSV, parse it, and cache the result in the Cloudflare Cache API and with `Cache-Control` headers for five minutes. If the sheet is unavailable they return a JSON error with a 502 status. The statistics section keeps the static fallback figures rendered by Astro and shows a notice; the relayer directory replaces its loading rows with an outage message and reports the directory as unavailable.
 
 - `/api/stats` returns `{ totalRelayers, coveredWorlds, activeDataCenters, byDc, worlds, updatedAt }`
 - `/api/relayers` returns `{ total, relayers: [{ name, dc, world }], updatedAt }` with the real character names from the sheet.
