@@ -1,0 +1,43 @@
+---
+import ChatCard from './ChatCard.astro';
+import { WORLDS } from '../data/site';
+
+// Four worlds are shown by their full name; the rest use abbreviations,
+// matching the Faloop convention used on the sheet.
+const fullNames = new Set(['Faerie', 'Couerl', 'Seraph', 'Lamia']);
+const label = (w: (typeof WORLDS)[number]) => (fullNames.has(w.name) ? w.name : w.abbr);
+---
+
+<div class="cols">
+  <div class="form reveal">
+    <div class="field tag-field">
+      <span>&lt;type&gt;</span>
+      <div class="tag-group" data-group="type">
+        <button class="tag-option type-s active" type="button">S rank</button>
+        <button class="tag-option type-train" type="button">Hunt train</button>
+        <button class="tag-option type-boss" type="button">Boss FATE</button>
+      </div>
+    </div>
+    <div class="field tag-field">
+      <span>&lt;data center&gt;</span>
+      <div class="tag-group" data-group="dc">
+        <button class="tag-option dc-aether active" type="button">AETH</button>
+        <button class="tag-option dc-crystal" type="button">CRYS</button>
+        <button class="tag-option dc-dynamis" type="button">DYNA</button>
+        <button class="tag-option dc-primal" type="button">PRIM</button>
+      </div>
+    </div>
+    <div class="field"><span>&lt;flag&gt;</span><b>In-game coordinate format: Zone ( X, Y )</b></div>
+    <div class="field"><span>&lt;instance&gt;</span><b>Instance n — or Zone_n ( X, Y ) when relaying from the same instance</b></div>
+  </div>
+  <ChatCard title="Example relays" className="format-chat" />
+</div>
+
+<div class="world-strip reveal">
+  <span class="mono world-strip-label">&lt;world&gt;</span>
+  <div class="tag-group world-tag-strip" data-group="world">
+    {WORLDS.map((w) => (
+      <button class={`tag-option world-${w.dc}`} type="button">{label(w)}</button>
+    ))}
+  </div>
+</div>

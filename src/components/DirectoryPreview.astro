@@ -1,0 +1,27 @@
+---
+const rows = [
+  { name: 'Relayer A', dc: 'Aether', world: 'Adamantoise' },
+  { name: 'Relayer B', dc: 'Aether', world: 'Faerie' },
+  { name: 'Relayer C', dc: 'Crystal', world: 'Couerl' },
+  { name: 'Relayer D', dc: 'Dynamis', world: 'Seraph' },
+  { name: 'Relayer E', dc: 'Dynamis', world: 'Kraken' },
+  { name: 'Relayer F', dc: 'Primal', world: 'Lamia' },
+];
+const key = (s: string) => s.toLowerCase().replace(/[^a-z]/g, '');
+---
+
+<div class="sheet-preview reveal" aria-label="Preview of the relayer directory">
+  <div class="sheet-preview-bar"><span class="sheet-dot"></span> Relayers <small>Google Sheets</small></div>
+  <table class="sheet-table">
+    <thead><tr><th>Name</th><th>DC</th><th>World</th></tr></thead>
+    <tbody>
+      {rows.map((r) => (
+        <tr>
+          <td>{r.name}</td>
+          <td><span class={`sheet-tag dc-${key(r.dc)}`}>{r.dc}</span></td>
+          <td><span class={`sheet-tag world-${key(r.world)}`}>{r.world}</span></td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>

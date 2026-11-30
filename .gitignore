@@ -1,3 +1,9 @@
+# Build output & dependencies
+dist/
+node_modules/
+.astro/
+.wrangler/
+
 # Generated preview screenshots (for local review only)
 preview/
 

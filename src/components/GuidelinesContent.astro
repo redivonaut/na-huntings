@@ -1,0 +1,38 @@
+---
+const general = [
+  { n: '01', title: 'Limited spots', text: 'If spots run out, inactive relayers who have not been playing for a month or more may be kicked. They are welcome back by contacting a CWLS leader.' },
+  { n: '02', title: 'One- and two-sided relays', text: 'One-sided relays cover incoming marks from any network; two-sided relays send and receive concurrently. One-sided relayers may filter the CWLS from chat as long as their macros still send relays.' },
+  { n: '03', title: 'Referrals', text: 'Welcome when the person is a volunteer in their own community and able to relay. Faloop permissions are not required.' },
+  { n: '04', title: 'Socializing and advertisements', text: 'Chatting is fine as long as it does not clog relays. Keep advertisements to a minimum; raiding PFs and local events may be shared.' },
+  { n: '05', title: 'Evercold release', text: 'Be mindful of MSQ spoilers. Relays to new zones are allowed; filter the CWLS if you do not want zone spoilers.' },
+];
+const rules = [
+  { n: '01', title: 'Boss FATEs', text: 'Optional relay. Make sure the type is Boss FATE; feel free to request help.', bad: false },
+  { n: '02', title: 'Achievement FATEs', text: 'Relay these locally through the Novice Network or local linkshells.', bad: true },
+  { n: '03', title: 'Local hunt trains', text: 'Do not relay local trains unless the conductor consents to a leak, to limit attendance and zone congestion.', bad: true },
+  { n: '04', title: 'SS ranks', text: 'Optional relay if the spawn is known as soon as the minions appear.', bad: false },
+  { n: '05', title: 'NR checks', text: 'Follow the relay format, indicate how many people are still needed, and have a fail macro ready.', bad: false },
+  { n: '06', title: 'Third-party tools', text: 'In-game relays are allowed when an S rank is snuffed via Sonar or Bear Tracker. Check the Faloop queue before relaying; do not report the mark yourself unless it has not been reported in a while.', bad: false },
+  { n: '07', title: 'A marks', text: 'Do not relay A marks for achievements, particularly ARR and HW marks. Use local channels instead.', bad: true },
+];
+---
+
+<div class="panel reveal">
+  <h3 class="mono">General</h3>
+  <ul class="steps">
+    {general.map((g) => (
+      <li><b>{g.n}</b><div><strong>{g.title}</strong><small>{g.text}</small></div></li>
+    ))}
+  </ul>
+</div>
+<div class="panel reveal">
+  <h3 class="mono">Relay rules</h3>
+  <ul class="steps">
+    {rules.map((r) => (
+      <li><b>{r.n}</b><div>
+        <strong>{r.title}{r.bad && <em class="not-allowed">Not allowed</em>}</strong>
+        <small>{r.text}</small>
+      </div></li>
+    ))}
+  </ul>
+</div>

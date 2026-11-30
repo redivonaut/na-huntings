@@ -1,0 +1,49 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import GuidelinesContent from '../components/GuidelinesContent.astro';
+---
+
+<BaseLayout
+  active="/guidelines"
+  title="Guidelines — NA Hunts Relay Network"
+  description="Rules and etiquette for participating in the NA Hunts Relay Network, including relay format and conditional S ranks."
+>
+  <div class="container">
+    <header class="page-head reveal">
+      <span class="mono kicker">02 / Guidelines</span>
+      <h1>Guidelines</h1>
+      <p>Rules for participating in the relay network. Items marked “Not allowed” should be relayed locally instead.</p>
+    </header>
+
+    <section class="section" style="border-top:0;padding-top:1rem">
+      <div class="cols">
+        <GuidelinesContent />
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head reveal">
+        <span class="mono kicker">Reference</span>
+        <h2>Conditional S ranks</h2>
+        <p>These S ranks have a guaranteed spawn condition or can be spawned across all worlds at once. Keep relays to a minimum to avoid clogging the linkshell; one-sided relays are permitted.</p>
+      </div>
+      <div class="panel prose reveal">
+        <h3>A Realm Reborn</h3>
+        <p>Croakadile, Mindflayer, Garlok, Laideronnette, Thousand-cast Theda, Bonnacon, Croque-Mitaine, Zona Seeker.</p>
+        <h3>Stormblood</h3>
+        <p>Okina.</p>
+        <h3>Endwalker</h3>
+        <p>Burfurlur the Canny.</p>
+        <h3>Dawntrail</h3>
+        <p>Kirlirger the Abhorrent.</p>
+        <p>Two-sided relays can be done once most of a set has died, with the remainder relayed normally. Cross-data-center relayers should cover at least one mark from each data center before the rest are released.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="notice reveal">
+        <span>Data center etiquette is still a work in progress. Follow your linkshell leaders' guidance and keep relays concise. See the <a href="/join" style="color:var(--accent);text-decoration:underline">Join page</a> to get in touch.</span>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

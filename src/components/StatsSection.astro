@@ -1,0 +1,101 @@
+---
+import { FALLBACK_STATS, dcKey } from '../data/stats';
+
+const stats = FALLBACK_STATS;
+const dcColors: Record<string, string> = {
+  Dynamis: 'var(--chart-1)',
+  Aether: 'var(--chart-2)',
+  Crystal: 'var(--chart-3)',
+  Primal: 'var(--chart-4)',
+};
+
+// Donut stops from data centers sorted by relayer count.
+let cumulative = 0;
+const stops = stats.byDc.map((d) => {
+  const start = cumulative;
+  cumulative += d.percent;
+  return `${dcColors[d.dc] || 'var(--accent)'} ${start}% ${cumulative}%`;
+});
+const donutGradient = `conic-gradient(${stops.join(', ')})`;
+
+const topWorlds = [...stats.worlds].sort((a, b) => b.relayers - a.relayers).slice(0, 8);
+const maxWorld = topWorlds[0]?.relayers || 1;
+
+// Cards sorted by DC relayer count, each with worlds sorted descending.
+const cards = [...stats.byDc]
+  .sort((a, b) => b.relayers - a.relayers)
+  .map((d) => ({
+    ...d,
+    color: dcColors[d.dc] || 'var(--accent)',
+    rows: stats.worlds
+      .filter((w) => w.dc === d.dc)
+      .sort((a, b) => b.relayers - a.relayers),
+  }));
+---
+
+<div class="summary-stats reveal">
+  <div class="summary"><strong id="stat-total">{stats.totalRelayers}</strong><span class="mono">Total relayers</span></div>
+  <div class="summary"><strong id="stat-worlds">{stats.coveredWorlds}</strong><span class="mono">Covered worlds</span></div>
+  <div class="summary"><strong id="stat-dcs">{stats.activeDataCenters}</strong><span class="mono">Active data centers</span></div>
+</div>
+
+<div class="notice" id="stats-status"><span>Figures from the relayer directory. Checking for live sheet data…</span></div>
+
+<div class="charts">
+  <div class="chart-block reveal">
+    <h3>Relayer distribution by data center</h3>
+    <div class="donut" id="donut" role="img" aria-label="Relayer distribution by data center" style={`background:${donutGradient}`}>
+      <div class="donut-center"><strong id="donut-total">{stats.totalRelayers}</strong><span>relayers</span></div>
+    </div>
+    <ul class="legend" id="donut-legend">
+      {stats.byDc.map((d) => (
+        <li>
+          <span class="swatch" style={`background:${dcColors[d.dc] || 'var(--accent)'}`}></span>
+          {d.dc} <b>{d.relayers}</b><em>{d.percent.toFixed(1)}%</em>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <div class="chart-block reveal">
+    <h3>Share of relayers</h3>
+    <div id="dc-share-bars">
+      {stats.byDc.map((d) => (
+        <div class={`chart-row dc-${dcKey(d.dc)}`}>
+          <span>{d.dc}</span>
+          <i><b style={`--w:${d.percent}%`}></b></i>
+          <em>{d.percent.toFixed(1)}%</em>
+        </div>
+      ))}
+    </div>
+    <h3 class="subhead">Most covered worlds</h3>
+    <div class="world-bars" id="world-bars">
+      {topWorlds.map((w) => (
+        <div class={`world-${dcKey(w.dc)}`}>
+          <span>{w.world}</span>
+          <i><b style={`--w:${(w.relayers / maxWorld) * 100}%`}></b></i>
+          <em>{w.relayers}</em>
+        </div>
+      ))}
+    </div>
+  </div>
+</div>
+
+<details class="full-table reveal">
+  <summary>View the full per-world breakdown</summary>
+  <div class="dc-cards" id="dc-cards">
+    {cards.map((card) => (
+      <div class="dc-card" style={`--card-color:${card.color}`}>
+        <h4>{card.dc} <span>{card.relayers} relayers</span></h4>
+        <table>
+          <thead><tr><th>World</th><th>#</th><th>% DC</th><th>% total</th></tr></thead>
+          <tbody>
+            {card.rows.map((w) => (
+              <tr><td>{w.world}</td><td>{w.relayers}</td><td>{w.percentDc.toFixed(1)}%</td><td>{w.percentTotal.toFixed(1)}%</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    ))}
+  </div>
+</details>

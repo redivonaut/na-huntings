@@ -1,0 +1,61 @@
+// Shared helpers for Pages Functions: fetch a published Google Sheet CSV with
+// a short Cloudflare Cache API TTL, and fall back cleanly on failure.
+
+export const SHEET_ID =
+  '2PACX-1vSv5FGJ6eijIRDTAgx8pOTiQY0qFCrVx395rsYTYqzYxaHraJ-Ndc47XQel7afLnpH8G-mpqEO5Qg4w';
+
+export const GIDS = {
+  guidelines: '897422991',
+  relayers: '0',
+  statistics: '2028220328',
+} as const;
+
+export const TTL_SECONDS = 300; // 5 minutes
+
+export function sheetUrl(gid: string): string {
+  return `https://docs.google.com/spreadsheets/d/e/${SHEET_ID}/pub?gid=${gid}&single=true&output=csv`;
+}
+
+// Fetch text with Cache API caching. Returns null if anything fails so callers
+// can serve a static fallback rather than an error.
+export async function fetchSheetCsv(gid: string): Promise<string | null> {
+  const url = sheetUrl(gid);
+  try {
+    const cache = (globalThis as any).caches?.default;
+    const cacheKey = new Request(url);
+    if (cache) {
+      const hit = await cache.match(cacheKey);
+      if (hit) return await hit.text();
+    }
+    const response = await fetch(url, {
+      headers: { 'User-Agent': 'NA-Hunts-Relay/1.0' },
+      cf: { cacheTtl: TTL_SECONDS } as any,
+    });
+    if (!response.ok) return null;
+    const text = await response.text();
+    if (cache) {
+      await cache.put(
+        cacheKey,
+        new Response(text, {
+          headers: { 'Cache-Control': `public, max-age=${TTL_SECONDS}` },
+        }),
+      );
+    }
+    return text;
+  } catch {
+    return null;
+  }
+}
+
+export function json(data: unknown, cached = true): Response {
+  return new Response(JSON.stringify(data), {
+    status: 200,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': cached
+        ? `public, max-age=${TTL_SECONDS}, s-maxage=${TTL_SECONDS}`
+        : 'no-store',
+      'Access-Control-Allow-Origin': '*',
+    },
+  });
+}

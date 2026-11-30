@@ -1,0 +1,84 @@
+---
+import '../styles/global.css';
+import { NAV, DIRECTORY_URL } from '../data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  active?: string;
+}
+
+const {
+  title = 'NA Hunts Relay Network — FFXIV Hunt Relays Across North America',
+  description = 'Cross-world relay coordination for Final Fantasy XIV hunts on North American data centers. S ranks, hunt trains and Boss FATEs.',
+  active = '',
+} = Astro.props;
+---
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <meta name="theme-color" content="#fefae0" />
+  <meta property="og:title" content="NA Hunts Relay Network" />
+  <meta property="og:description" content="FFXIV hunt relays across North American data centers." />
+  <meta property="og:type" content="website" />
+  <script is:inline>
+    (function () {
+      try {
+        var saved = localStorage.getItem('nahunts-theme');
+        var theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container head">
+      <a class="brand" href="/" aria-label="NA Hunts Relay Network — home">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>NA Hunts <span class="brand-sub">Relay Network</span></span>
+      </a>
+
+      <nav class="nav mono-nav" id="nav" aria-label="Main navigation">
+        {NAV.map((link) => (
+          <a href={link.href} class={active === link.href ? 'active' : ''} aria-current={active === link.href ? 'page' : undefined}>{link.label}</a>
+        ))}
+      </nav>
+
+      <div class="head-actions">
+        <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg>
+        </button>
+        <a class="btn btn-sm" href={DIRECTORY_URL} target="_blank" rel="noopener noreferrer">Directory ↗</a>
+        <button class="icon-btn menu-toggle" id="menu-toggle" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <slot />
+  </main>
+
+  <footer class="site-footer">
+    <div class="container foot">
+      <span>NA Hunts Relay Network · volunteer-run · not affiliated with Faloop or any hunt community</span>
+      <span>Contact: Takeru Yamato (Midgardsormr) · Discord ousunomikoto</span>
+    </div>
+  </footer>
+
+  <script>
+    import '../scripts/site';
+  </script>
+</body>
+</html>

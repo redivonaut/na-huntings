@@ -1,0 +1,57 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import StatsSection from '../components/StatsSection.astro';
+import { DIRECTORY_URL, DC_NAMES } from '../data/site';
+---
+
+<BaseLayout
+  active="/relayers"
+  title="Relayers — NA Hunts Relay Network"
+  description="Live, anonymized relayer directory and network statistics for the NA Hunts Relay Network."
+>
+  <div class="container">
+    <header class="page-head reveal">
+      <span class="mono kicker">03 / Relayers</span>
+      <h1>Relayer directory</h1>
+      <p>An anonymized view of the volunteers who relay hunts across North American worlds. Names are replaced with labels; the full list lives in the network sheet.</p>
+    </header>
+
+    <section class="section" style="border-top:0;padding-top:1rem">
+      <div class="notice" id="relayer-status"><span>Loading the live directory…</span></div>
+      <div class="relayer-tools reveal">
+        <input class="search-input" id="relayer-search" type="search" placeholder="Search by name or world…" aria-label="Search relayers" />
+        <select class="filter-select" id="relayer-dc" aria-label="Filter by data center">
+          <option value="">All data centers</option>
+          {Object.values(DC_NAMES).map((name) => <option value={name}>{name}</option>)}
+        </select>
+        <select class="filter-select" id="relayer-world" aria-label="Filter by world">
+          <option value="">All worlds</option>
+        </select>
+        <span class="relayer-count" id="relayer-count">Loading…</span>
+      </div>
+      <div class="relayer-table-wrap reveal">
+        <table class="relayer-table">
+          <thead><tr><th>Name</th><th>Data center</th><th>World</th></tr></thead>
+          <tbody id="relayer-tbody">
+            <tr><td colspan="3" class="empty-state">Loading relayers…</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pagination reveal" id="relayer-pagination">
+        <button class="btn btn-sm btn-line" id="relayer-prev" type="button" disabled>← Prev</button>
+        <span class="relayer-count" id="relayer-page">Page 1</span>
+        <button class="btn btn-sm btn-line" id="relayer-next" type="button">Next →</button>
+      </div>
+      <div class="notice reveal"><span>This preview is anonymized. The complete directory with real names is in the <a href={DIRECTORY_URL} target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:underline">network Google Sheet ↗</a>.</span></div>
+    </section>
+
+    <section class="section" id="statistics">
+      <div class="section-head reveal">
+        <span class="mono kicker">04 / Statistics</span>
+        <h2>Network statistics</h2>
+        <p>Figures from the relayer directory. The numbers refresh automatically from the network sheet.</p>
+      </div>
+      <StatsSection />
+    </section>
+  </div>
+</BaseLayout>

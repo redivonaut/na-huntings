@@ -1,0 +1,19 @@
+---
+interface Props {
+  title?: string;
+  composer?: boolean;
+  className?: string;
+}
+const { title = 'Cross-world linkshell log', composer = true, className = '' } = Astro.props;
+---
+
+<div class:list={['chat-card', 'reveal', className]} aria-label="In-game relay log">
+  <div class="chat-head"><span class="mono">{title}</span></div>
+  <div class="chat-lines" data-log-list="entries"></div>
+  {composer && (
+    <form class="chat-compose">
+      <input class="chat-input" type="text" maxlength="160" autocomplete="off" aria-label="Type a message" placeholder="Type a message..." data-cwl="4" data-name="You@World" />
+      <button type="submit" aria-label="Send message">↵</button>
+    </form>
+  )}
+</div>

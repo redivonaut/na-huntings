@@ -1,70 +1,132 @@
-# NA Hunts Relay Network — landing page
+# NA Hunts Relay Network
 
-A static landing page for [na-hunt.ing](https://na-hunt.ing/), replacing the bare published Google Sheet link. Editorial cream/serif layout on a single surface with subtle separators, a light/dark theme toggle, a scrolling in-game chat log, a network diagram, and chart-based statistics.
+The site for [na-hunt.ing](https://na-hunt.ing/), built with **Astro** and deployed to **Cloudflare Pages**. It replaces the bare published Google Sheet link with a proper multi-page site: an overview, guidelines, a live relayer directory with statistics, and a sign-up/contact form.
 
-## Files
+- Palette: `#606c38`, `#283618`, `#fefae0`, `#dda15e`, `#bc6c25`
+- Editorial cream/serif layout on one surface with subtle separators
+- Light/dark theme toggle that respects the OS preference and avoids a flash
+- Static HTML/CSS is generated at build time; live data comes from small Pages Functions
+
+## Pages
+
+| Route | Content |
+| --- | --- |
+| `/` | Hero + in-game chat log, About + network diagram, relay format, statistics, guidelines summary, directory preview |
+| `/about` | Purpose, the directed network diagram, full relay format and world tags |
+| `/guidelines` | General rules, relay rules, conditional S ranks |
+| `/relayers` | Live anonymized relayer directory with search/filters, plus live statistics |
+| `/join` | Sign-up / contact form |
+
+## Project structure
 
 ```
-public/
-  index.html    page markup and all content
-  styles.css    styling (no framework or build step)
-  chat-logs.js  editable chat log entries (placeholder data)
-  script.js     light/dark toggle, mobile menu, live chat log
-wrangler.toml   Cloudflare Pages config (output dir: public)
+src/
+  data/       site config, worlds, chat log entries, fallback statistics
+  layouts/    BaseLayout.astro — shared head, header, nav, footer, theme toggle
+  components/ ChatCard, NetworkDiagram, RelayFormat, StatsSection,
+              GuidelinesContent, DirectoryPreview
+  pages/      index, about, guidelines, relayers, join (.astro)
+  scripts/    site.ts — theme, menu, chat, tag selection, reveals, live data, form
+  styles/     global.css — all styling and both themes
+functions/api/
+  stats.ts    GET /api/stats    — live figures from the Statistics sheet
+  relayers.ts GET /api/relayers — live anonymized relayer list
+  join.ts     POST /api/join    — validates and delivers form submissions
 ```
 
-No dependencies, no build step. Everything is plain HTML/CSS/JS.
+## Local development
+
+```bash
+npm install
+npm run dev          # Astro dev server on http://localhost:4321
+```
+
+To exercise the Pages Functions locally, build first and use Wrangler:
+
+```bash
+npm run build
+npx wrangler pages dev dist --port 8788
+# site: http://localhost:8788   APIs: /api/stats, /api/relayers, /api/join
+```
+
+Useful commands:
+
+```bash
+npm run check        # TypeScript / Astro diagnostics
+npm run build        # static output to dist/
+npm run deploy       # build + wrangler pages deploy dist
+```
+
+## Deploy to Cloudflare Pages
+
+`wrangler.toml` sets `pages_build_output_dir = "dist"` with a compatibility date of `2026-11-30`.
+
+**Git-connected deploy:** connect the repo in Cloudflare Dashboard → Workers & Pages → Create → Pages, set the build command to `npm run build` and the output directory to `dist`, then add the custom domain `na-hunt.ing`.
+
+**Wrangler deploy:** `npm run deploy` (requires `npx wrangler login` once).
+
+Cloudflare automatically picks up the `functions/` directory and deploys `/api/*` alongside the static pages. No build step is needed for the functions.
+
+## Live data
+
+Both GET functions fetch the published Google Sheet CSV, parse it, and cache the result in the Cloudflare Cache API and with `Cache-Control` headers for five minutes. If the sheet is unavailable they return a JSON error; the client keeps the static fallback figures rendered by Astro and shows a small notice.
+
+- `/api/stats` returns `{ totalRelayers, coveredWorlds, activeDataCenters, byDc, worlds, updatedAt }`
+- `/api/relayers` returns `{ total, relayers: [{ name, dc, world }], updatedAt }` with names anonymized as `Relayer 001`, etc.
+
+The relayer sheet stores rows in five repeating `Name / DC / World` column groups; the function reads each group, de-duplicates by name + world, and anonymizes the names.
+
+## Join form delivery
+
+`POST /api/join` validates the submission (including a honeypot field), then delivers it using the first configured option:
+
+1. `JOIN_WEBHOOK_URL` (secret) — the submission is POSTed as JSON. This works with a Discord/Slack webhook, a Google Apps Script web app, or an email/CRM webhook.
+2. `JOIN_SUBMISSIONS` (KV namespace binding) — the submission is stored under a generated key if no webhook is set.
+
+Set a secret with:
+
+```bash
+npx wrangler pages secret put JOIN_WEBHOOK_URL
+```
+
+For KV storage, create a namespace and add the binding to `wrangler.toml`:
+
+```bash
+npx wrangler kv namespace create JOIN_SUBMISSIONS
+```
+
+```toml
+[[kv_namespaces]]
+binding = "JOIN_SUBMISSIONS"
+id = "<namespace-id>"
+```
+
+If neither is configured the endpoint returns `503` and the form shows an honest message pointing visitors to the direct contact details in the footer. Nothing is silently dropped.
 
 ## Chat logs
 
-Edit `public/chat-logs.js`:
+Edit `src/data/chat-logs.ts`:
 
 - `minInterval` / `maxInterval` — random delay in whole seconds between new lines (timestamps use the viewer's local clock, `H:MM:SS AM/PM`)
 - `entries` — each has `cwl` (1–8), `name` (`Role@World`) and `text` (currently `PLACEHOLDER`); duplicate CWLs are intentional
 
-Messages render as `[Time] [CWL#] <Role@World> PLACEHOLDER`, picked at random from `entries` so CWL numbers appear in no particular order. Each CWL number has its own colour (eight distinct colours), applied to the whole line except the timestamp. Six lines are seeded oldest-to-newest so timestamps ascend toward the composer; new lines are appended at random intervals and older ones drop off. The same log is mirrored in the Relay format section, including the composer: users can type text to add a line locally (nothing is saved or sent), and typing `/cwl1` through `/cwl8` switches the input and send-button colour. The card has no visible scrollbar; with reduced motion, no timer runs.
+Messages render as `[Time] [CWL#] <Role@World> PLACEHOLDER`, picked at random from `entries`. Each CWL number has its own colour (eight distinct colours), applied to the whole line except the timestamp. Six lines are seeded oldest-to-newest so timestamps ascend toward the composer; new lines are appended at random intervals and older ones drop off. The same log is mirrored in the hero and Relay format section: users can type text to add a line locally (nothing is saved or sent), and typing `/cwl1` through `/cwl8` switches the input and send-button colour. The card has no visible scrollbar; with reduced motion, no timer runs.
 
-## Theme
+## Design notes
 
-Defaults to the visitor's OS preference. The header button toggles light/dark and saves the choice in localStorage (key `nahunts-theme`). An inline script in `<head>` applies it before the stylesheet loads, so there is no flash.
+The Relay format section uses inline, colour-coded tags for `<type>` (S rank / Hunt train / Boss FATE), `<data center>` (AETH / CRYS / DYNA / PRIM, each matching its per-world card colour) and a full-width strip of all 32 worlds, each tagged with either its abbreviation or full name and colour-matched to its data center.
 
-## Statistics
+The About section leads with a large directed SVG network "web": seven numbered stages (01 Source → 02 World → 03 Data Center → 04 Relay Hub → 05 Data Center → 06 World → 07 Channels) show the strict flow in and out. Orange arrowed dashes are inbound reports, olive arrowed dashes are outbound relays; the hub has pulsing rings and a glow, nodes brighten on hover, and a dotted backdrop and legend make the relationships explicit. Each output World branches to multiple local linkshells (LS) and at most one Novice Network (NN). The progress bars reuse their data center's colour.
 
-The section shows summary figures, a donut chart, data-center bars and a most-covered-worlds chart. The collapsible panel below holds four cards — one per data center — with worlds sorted by relayer count like a leaderboard, fading in opacity as the list descends. Values are static HTML — update them in `public/index.html` when the sheet changes.
-
-The Relay format section uses inline, colour-coded tags for `<type>` (S rank / Hunt train / Boss FATE), `<data center>` (AETH / CRYS / DYNA / PRIM, each matching its per-world card colour) and a full-width strip of all 32 worlds, each tagged with either its abbreviation or full name and colour-matched to its data center. The About section leads with a large directed SVG network "web": seven numbered stages (01 Source → 02 World → 03 Data Center → 04 Relay Hub → 05 Data Center → 06 World → 07 Channels) show the strict flow in and out. Orange arrowed dashes are inbound reports, olive arrowed dashes are outbound relays; the hub has pulsing rings and a glow, nodes brighten on hover, and a dotted backdrop and legend make the relationships explicit. Each output World branches to multiple local linkshells (LS) and at most one Novice Network (NN). The progress bars reuse their data center's colour. The Directory section has a narrow Google Sheets-style preview with fixed-width DC and World columns containing colour-matched tags and anonymized names. The page uses scroll reveals, hover shadows and animated chart bars. Reduced-motion preferences are respected.
-
-## Deploy to Cloudflare Pages
-
-### Git-connected deploy
-1. Push this repo to GitHub/GitLab.
-2. In Cloudflare Dashboard → **Workers & Pages** → **Create** → **Pages** → connect the repo.
-3. Build settings: **no build command**, output directory `public`.
-4. Add the custom domain `na-hunt.ing` in the Pages project's **Custom domains** tab.
-
-### Direct deploy with Wrangler
-```bash
-npm install -g wrangler
-wrangler login
-wrangler pages deploy public
-```
-
-### Manual upload
-Upload the contents of `public/` (the files themselves, not the folder) in the Cloudflare Pages dashboard.
+The Statistics section has summary figures, a donut chart, data-center bars and a most-covered-worlds chart. The collapsible panel holds four cards — one per data center — with worlds sorted by relayer count like a leaderboard, fading in opacity as the list descends, and each card coloured by its data center. The Directory preview has a narrow Google Sheets-style table with fixed-width DC and World columns containing colour-matched tags and anonymized names. The page uses scroll reveals, hover shadows and animated chart bars. Reduced-motion preferences are respected.
 
 ## Content sources
 
 All facts and copy come from the published Google Sheet ("NA Hunts Relay Network"):
+
 - [About](https://docs.google.com/spreadsheets/d/e/2PACX-1vSv5FGJ6eijIRDTAgx8pOTiQY0qFCrVx395rsYTYqzYxaHraJ-Ndc47XQel7afLnpH8G-mpqEO5Qg4w/pubhtml#gid=488891806) (gid 488891806)
 - [Guidelines](https://docs.google.com/spreadsheets/d/e/2PACX-1vSv5FGJ6eijIRDTAgx8pOTiQY0qFCrVx395rsYTYqzYxaHraJ-Ndc47XQel7afLnpH8G-mpqEO5Qg4w/pubhtml#gid=897422991) (gid 897422991)
 - [Relayers](https://docs.google.com/spreadsheets/d/e/2PACX-1vSv5FGJ6eijIRDTAgx8pOTiQY0qFCrVx395rsYTYqzYxaHraJ-Ndc47XQel7afLnpH8G-mpqEO5Qg4w/pubhtml#gid=0) (gid 0)
 - [Statistics](https://docs.google.com/spreadsheets/d/e/2PACX-1vSv5FGJ6eijIRDTAgx8pOTiQY0qFCrVx395rsYTYqzYxaHraJ-Ndc47XQel7afLnpH8G-mpqEO5Qg4w/pubhtml#gid=2028220328) (gid 2028220328)
 
-The original sheet has placeholder text for a sign-up form and an About diagram. The page uses a directory link instead. If you get a real form URL, add it to the hero or directory section.
-
-## Local preview
-
-```bash
-python3 -m http.server 8000 --directory public
-# open http://localhost:8000
-```
+The original sheet has placeholder text for a sign-up form and an About diagram; this site uses a working form and a custom diagram instead.
