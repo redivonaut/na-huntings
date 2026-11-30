@@ -2,16 +2,17 @@
  * Edit this file to change the in-game chat logs shown on the page.
  * The same log is mirrored in the hero and the Relay format section.
  *
+ * minInterval / maxInterval - random delay in whole seconds between new lines
  * cwl      - linkshell number, 1 to 8 (each gets its own colour)
  * name     - role and world, shown as <Role@World>
  * text     - the message (placeholder for now)
  *
- * Messages are picked at random and new lines appear at random intervals.
- * Type /cwl1 through /cwl8 in the composer to switch its colour and send button.
+ * Entries are picked at random, so repeated CWLs are intentional.
+ * Type /cwl1 through /cwl8 in the composer to change its colour.
  */
 window.NA_HUNT_LOGS = {
   minInterval: 2,
-  maxInterval: 6,
+  maxInterval: 5,
   entries: [
     { cwl: 1, name: "Conductor@Faerie", text: "PLACEHOLDER" },
     { cwl: 1, name: "Relayer@Faerie", text: "PLACEHOLDER" },

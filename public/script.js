@@ -64,22 +64,24 @@
     var config = window.NA_HUNT_LOGS || {};
     var entries = Array.isArray(config.entries) ? config.entries : [];
     if (!entries.length) return;
-    var min = Math.max(1, Number(config.minInterval) || 2) * 1000;
-    var max = Math.max(min, Number(config.maxInterval) || 6) * 1000;
+
+    /* random delay, in whole seconds */
+    var minSec = Math.max(1, Math.floor(Number(config.minInterval) || 2));
+    var maxSec = Math.max(minSec, Math.floor(Number(config.maxInterval) || 6));
     var maxLines = 6;
 
-    function stamp(agoMs) {
-      var d = new Date(Date.now() - agoMs);
+    function stamp(offsetSec) {
+      var d = new Date(Date.now() - offsetSec * 1000);
       var h = d.getHours();
       var minutes = String(d.getMinutes()).padStart(2, '0');
-      return (h % 12 || 12) + ':' + minutes + ' ' + (h >= 12 ? 'PM' : 'AM');
+      var seconds = String(d.getSeconds()).padStart(2, '0');
+      return (h % 12 || 12) + ':' + minutes + ':' + seconds + ' ' + (h >= 12 ? 'PM' : 'AM');
     }
 
     function makeLine(entry, time) {
       var line = document.createElement('p');
       var cwl = Math.max(1, Math.min(8, Number(entry.cwl) || 1));
       line.className = 'chat-line cwl-' + cwl;
-      if (entry.placeholder) line.classList.add('log-placeholder');
       function add(cls, value) {
         var span = document.createElement('span');
         span.className = cls;
@@ -97,30 +99,32 @@
 
     document.querySelectorAll('[data-log-list]').forEach(function (container) {
       container.textContent = '';
-      var seed = Math.min(3, entries.length);
-      var ago = 0;
+
+      /* seed oldest -> newest, so timestamps ascend toward the composer */
+      var step = minSec + Math.floor(Math.random() * (maxSec - minSec + 1));
+      var seed = Math.min(maxLines, entries.length);
       for (var i = 0; i < seed; i++) {
-        container.appendChild(makeLine(entries[i], stamp(ago)));
-        ago += min + Math.random() * (max - min);
+        container.appendChild(makeLine(entries[i], stamp((seed - 1 - i) * step)));
       }
       container.scrollTop = container.scrollHeight;
 
-      function push(line) {
-        container.appendChild(line);
+      function push(entry) {
+        container.appendChild(makeLine(entry, stamp(0)));
         while (container.children.length > maxLines) container.removeChild(container.firstChild);
-        container.scrollTo({ top: container.scrollHeight, behavior: reduceMotion ? 'auto' : 'smooth' });
+        container.scrollTop = container.scrollHeight;
       }
 
       if (!reduceMotion) {
         (function tick() {
+          var delay = minSec + Math.floor(Math.random() * (maxSec - minSec + 1));
           window.setTimeout(function () {
-            push(makeLine(entries[Math.floor(Math.random() * entries.length)], stamp(0)));
+            push(entries[Math.floor(Math.random() * entries.length)]);
             tick();
-          }, min + Math.random() * (max - min));
+          }, delay * 1000);
         })();
       }
 
-      /* Composer: local-only, nothing is stored or sent. /cwl1–/cwl8 sets the colour. */
+      /* Composer: local only. /cwl1–/cwl8 changes the input and send-button colour. */
       var form = container.closest('.chat-card').querySelector('.chat-compose');
       if (!form) return;
       var input = form.querySelector('.chat-input');
@@ -144,39 +148,19 @@
           input.value = '';
           return;
         }
-        var cwl = Number(input.dataset.cwl) || 4;
-        var name = (input.dataset.name || 'You@World').trim();
-        push(makeLine({ cwl: cwl, name: name, text: value }, stamp(0)));
+        push({ cwl: Number(input.dataset.cwl) || 4, name: (input.dataset.name || 'You@World'), text: value });
         input.value = '';
       });
     });
   }
   renderLogs();
 
-  /* ---------- Format tabs ---------- */
-  document.querySelectorAll('.tab-group').forEach(function (group) {
-    var buttons = group.querySelectorAll('.tab');
-    var panels = group.querySelectorAll('.tab-content');
-    buttons.forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        buttons.forEach(function (b) { b.classList.toggle('active', b === btn); });
-        panels.forEach(function (panel) {
-          panel.classList.toggle('active', panel.dataset.panel === btn.dataset.tab);
-        });
-      });
-    });
-  });
-
-  /* ---------- Sheet preview tabs ---------- */
-  document.querySelectorAll('.sheet-preview').forEach(function (preview) {
-    var tabs = preview.querySelectorAll('.sheet-tabs button');
-    var views = preview.querySelectorAll('.sheet-view');
-    tabs.forEach(function (tab) {
-      tab.addEventListener('click', function () {
-        tabs.forEach(function (t) { t.classList.toggle('active', t === tab); });
-        views.forEach(function (view) {
-          view.classList.toggle('active', view.dataset.view === tab.dataset.view);
-        });
+  /* ---------- Relay format tag selection ---------- */
+  document.querySelectorAll('.tag-group').forEach(function (group) {
+    var tags = group.querySelectorAll('.tag-option');
+    tags.forEach(function (tag) {
+      tag.addEventListener('click', function () {
+        tags.forEach(function (t) { t.classList.toggle('active', t === tag); });
       });
     });
   });
