@@ -247,9 +247,7 @@ section[id] { scroll-margin-top: 88px; }
 
 /* ---------- Network diagram ---------- */
 .diagram-panel {
-  margin-top: 2rem; padding: 1.8rem;
-  background: radial-gradient(ellipse at 50% 45%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 70%), var(--surface);
-  box-shadow: var(--shadow); border: 1px solid var(--line);
+  margin-top: 2rem;
 }
 .diagram-panel h3 { font-family: ui-monospace, Menlo, Consolas, monospace; text-transform: uppercase; letter-spacing: .16em; font-size: .7rem; color: var(--accent); border-bottom: 1px solid var(--separator); padding-bottom: .8rem; margin-bottom: 1.2rem; }
 .diagram-scroll { width: 100%; overflow-x: auto; scrollbar-width: thin; }
