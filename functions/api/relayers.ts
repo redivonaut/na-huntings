@@ -1,5 +1,5 @@
 import { parseCsv } from '../lib/csv';
-import { fetchSheetCsv, json, GIDS } from '../lib/sheets';
+import { fetchSheetCsv, json, jsonError, GIDS } from '../lib/sheets';
 
 interface Relayer {
   name: string;
@@ -18,7 +18,7 @@ function titleCase(value: string): string {
 
 export async function onRequestGet(): Promise<Response> {
   const csv = await fetchSheetCsv(GIDS.relayers);
-  if (!csv) return json({ error: 'sheet_unavailable' }, false);
+  if (!csv) return jsonError('sheet_unavailable');
 
   const rows = parseCsv(csv);
   const seen = new Set<string>();
@@ -42,7 +42,7 @@ export async function onRequestGet(): Promise<Response> {
     }
   }
 
-  if (!relayers.length) return json({ error: 'parse_failed' }, false);
+  if (!relayers.length) return jsonError('parse_failed');
 
   return json({
     total: relayers.length,

@@ -1,5 +1,5 @@
 import { parseCsv, num } from '../lib/csv';
-import { fetchSheetCsv, json, GIDS } from '../lib/sheets';
+import { fetchSheetCsv, json, jsonError, GIDS } from '../lib/sheets';
 
 interface DcStat {
   dc: string;
@@ -22,7 +22,7 @@ function isDc(value: string): boolean {
 
 export async function onRequestGet(): Promise<Response> {
   const csv = await fetchSheetCsv(GIDS.statistics);
-  if (!csv) return json({ error: 'sheet_unavailable' }, false);
+  if (!csv) return jsonError('sheet_unavailable');
 
   const rows = parseCsv(csv);
   let totalRelayers = 0;
@@ -67,7 +67,7 @@ export async function onRequestGet(): Promise<Response> {
   }
 
   if (!totalRelayers || !byDc.length || !worlds.length) {
-    return json({ error: 'parse_failed' }, false);
+    return jsonError('parse_failed');
   }
 
   byDc.sort((a, b) => b.relayers - a.relayers);

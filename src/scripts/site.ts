@@ -2,6 +2,7 @@
 import { chatLogs } from '../data/chat-logs';
 import { FALLBACK_STATS } from '../data/stats';
 import { drawSankey } from './sankey';
+import { DIRECTORY_URL } from '../data/site';
 
 (function () {
   'use strict';
@@ -266,14 +267,24 @@ import { drawSankey } from './sankey';
     }
   }
 
+  function isStats(value: unknown): value is Stats {
+    if (!value || typeof value !== 'object') return false;
+    const v = value as Partial<Stats>;
+    return typeof v.totalRelayers === 'number'
+      && typeof v.coveredWorlds === 'number'
+      && typeof v.activeDataCenters === 'number'
+      && Array.isArray(v.byDc) && Array.isArray(v.worlds);
+  }
+
   if (document.getElementById('stat-total')) {
     const sankeyEl = document.getElementById('coverage-sankey');
     if (sankeyEl) drawSankey(sankeyEl, FALLBACK_STATS);
     fetch('/api/stats')
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error('bad response'))))
       .then((data) => {
-        applyStats(data as Stats);
-        if (sankeyEl) drawSankey(sankeyEl, data as Stats);
+        if (!isStats(data)) throw new Error('bad payload');
+        applyStats(data);
+        if (sankeyEl) drawSankey(sankeyEl, data);
       })
       .catch(() => {
         const status = document.getElementById('stats-status');
@@ -297,6 +308,7 @@ import { drawSankey } from './sankey';
     const nextBtn = document.getElementById('relayer-next') as HTMLButtonElement | null;
     const PAGE_SIZE = 25;
     let page = 1;
+    let loadFailed = false;
 
     function tagFor(r: Relayer) {
       const k = key(r.dc);
@@ -316,10 +328,13 @@ import { drawSankey } from './sankey';
       const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
       if (page > pages) page = pages;
       const slice = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+      const unavailable = loadFailed && relayers.length === 0;
       tbody.innerHTML = slice.length
         ? slice.map((r) => `<tr><td class="cell-name">${esc(r.name)}</td>${tagFor(r)}</tr>`).join('')
-        : '<tr><td colspan="3" class="empty-state">No relayers match these filters.</td></tr>';
-      if (count) count.textContent = `${filtered.length} of ${relayers.length} relayers`;
+        : unavailable
+          ? '<tr><td colspan="3" class="empty-state">The live directory is temporarily unavailable.</td></tr>'
+          : '<tr><td colspan="3" class="empty-state">No relayers match these filters.</td></tr>';
+      if (count) count.textContent = unavailable ? 'Directory unavailable' : `${filtered.length} of ${relayers.length} relayers`;
       if (pageLabel) pageLabel.textContent = `Page ${page} of ${pages}`;
       if (prevBtn) (prevBtn as HTMLButtonElement).disabled = page <= 1;
       if (nextBtn) (nextBtn as HTMLButtonElement).disabled = page >= pages;
@@ -332,15 +347,18 @@ import { drawSankey } from './sankey';
     fetch('/api/relayers')
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error('bad response'))))
       .then((data) => {
-        relayers = (data as { relayers: Relayer[] }).relayers || [];
+        const list = (data as { relayers?: unknown }).relayers;
+        if (!Array.isArray(list)) throw new Error('bad payload');
+        relayers = list as Relayer[];
         const worlds = [...new Set(relayers.map((r) => r.world))].sort();
         worldFilter?.insertAdjacentHTML('beforeend', worlds.map((w) => `<option value="${esc(w)}">${esc(w)}</option>`).join(''));
         render();
         if (status) status.innerHTML = '<span>Live directory from the network sheet · updated automatically.</span>';
       })
       .catch(() => {
+        loadFailed = true;
         render();
-        if (status) status.innerHTML = '<span class="error">The live directory is temporarily unavailable. <a href="https://docs.google.com/spreadsheets/d/e/2PACX-1vSv5FGJ6eijIRDTAgx8pOTiQY0qFCrVx395rsYTYqzYxaHraJ-Ndc47XQel7afLnpH8G-mpqEO5Qg4w/pubhtml#gid=0" target="_blank" rel="noopener noreferrer">Open the full directory ↗</a></span>';
+        if (status) status.innerHTML = `<span class="error">The live directory is temporarily unavailable. <a href="${DIRECTORY_URL}" target="_blank" rel="noopener noreferrer">Open the full directory ↗</a></span>`;
       });
   }
 
