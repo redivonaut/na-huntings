@@ -252,7 +252,24 @@ section[id] { scroll-margin-top: 88px; }
   box-shadow: var(--shadow); border: 1px solid var(--line);
 }
 .diagram-panel h3 { font-family: ui-monospace, Menlo, Consolas, monospace; text-transform: uppercase; letter-spacing: .16em; font-size: .7rem; color: var(--accent); border-bottom: 1px solid var(--separator); padding-bottom: .8rem; margin-bottom: 1.2rem; }
+.diagram-scroll { width: 100%; overflow-x: auto; scrollbar-width: thin; }
 .network-diagram { width: 100%; height: auto; display: block; max-height: 620px; }
+.diagram-hint { display: none; color: var(--accent); margin: .8rem 0 0; font-size: .58rem; }
+.graph-caption {
+  margin: 1rem 0 0; padding-top: .9rem; border-top: 1px solid var(--separator);
+  color: var(--muted); font-size: .6rem; line-height: 1.6; min-height: 2.6em;
+}
+.graph-caption strong { color: var(--accent); }
+
+/* focused node highlights its own links and dims the rest */
+.network-diagram.has-focus .link { opacity: .14; }
+.network-diagram.has-focus .link.is-active { opacity: 1; stroke-width: 2.6; }
+.network-diagram.has-focus .node { opacity: .3; }
+.network-diagram.has-focus .node.is-active { opacity: 1; }
+.network-diagram.has-focus .node.is-active circle { stroke-width: 2.6; }
+.network-diagram .node { cursor: pointer; }
+.network-diagram .node:focus { outline: none; }
+.network-diagram .node:focus-visible circle { stroke: var(--accent); }
 .world-strip { margin-top: 1.6rem; padding-top: 1.2rem; border-top: 1px solid var(--separator); }
 .world-strip-label { display: block; color: var(--accent); margin-bottom: .7rem; }
 .world-tag-strip { gap: .35rem; }
@@ -280,20 +297,20 @@ section[id] { scroll-margin-top: 88px; }
 .node:hover circle { stroke: var(--accent); filter: drop-shadow(0 0 8px color-mix(in srgb, var(--accent) 45%, transparent)); }
 .node.source circle { fill: color-mix(in srgb, var(--accent) 10%, var(--bg)); stroke: var(--accent); stroke-width: 1.8; }
 .node.source text { fill: var(--accent); font-size: 11px; font-weight: 800; }
-.node.dc-node circle { fill: color-mix(in srgb, var(--olive) 9%, var(--bg)); stroke: var(--olive); stroke-width: 1.8; }
-[data-theme="dark"] .node.dc-node circle { stroke: #9aa960; }
-.node.dc-node text { fill: var(--olive); font-size: 11px; }
-[data-theme="dark"] .node.dc-node text { fill: #9aa960; }
+.node.dc circle { fill: color-mix(in srgb, var(--olive) 9%, var(--bg)); stroke: var(--olive); stroke-width: 1.8; }
+[data-theme="dark"] .node.dc circle { stroke: #9aa960; }
+.node.dc text { fill: var(--olive); font-size: 11px; }
+[data-theme="dark"] .node.dc text { fill: #9aa960; }
 .node.leaf circle { fill: color-mix(in srgb, var(--olive) 8%, var(--bg)); stroke: var(--olive); stroke-width: 1.2; }
 [data-theme="dark"] .node.leaf circle { stroke: #9aa960; }
 .node.leaf text { font-size: 10px; fill: var(--olive); }
 [data-theme="dark"] .node.leaf text { fill: #9aa960; }
 
-.node.center .hub-ring { fill: none; stroke: var(--accent); stroke-width: 1; opacity: .35; transform-origin: 520px 250px; }
-.node.center .ring-1 { animation: hubPulse 4s ease-out infinite; }
-.node.center .ring-2 { opacity: .5; stroke-dasharray: 3 6; animation: spinRing 26s linear infinite; }
-.node.center .hub-core { fill: color-mix(in srgb, var(--accent) 16%, var(--bg)); stroke: var(--accent); stroke-width: 2.4; filter: drop-shadow(0 10px 26px color-mix(in srgb, var(--accent) 30%, transparent)); }
-.node.center text { fill: var(--text); font-size: 13px; font-weight: 800; }
+.node.hub .hub-ring { fill: none; stroke: var(--accent); stroke-width: 1; opacity: .35; transform-origin: 520px 250px; }
+.node.hub .ring-1 { animation: hubPulse 4s ease-out infinite; }
+.node.hub .ring-2 { opacity: .5; stroke-dasharray: 3 6; animation: spinRing 26s linear infinite; }
+.node.hub .hub-core { fill: color-mix(in srgb, var(--accent) 16%, var(--bg)); stroke: var(--accent); stroke-width: 2.4; filter: drop-shadow(0 10px 26px color-mix(in srgb, var(--accent) 30%, transparent)); }
+.node.hub text { fill: var(--text); font-size: 13px; font-weight: 800; }
 @keyframes hubPulse { 0% { transform: scale(.9); opacity: .55; } 70%, 100% { transform: scale(1.18); opacity: 0; } }
 @keyframes spinRing { to { transform: rotate(360deg); } }
 .diagram-note { margin: 1rem 0 0; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .72rem; color: var(--muted); line-height: 1.6; }
@@ -485,6 +502,8 @@ section[id] { scroll-margin-top: 88px; }
   .nav a { padding: .7rem 0; border-bottom: 1px solid var(--separator); }
   .menu-toggle { display: inline-grid; }
   .hero, .cols, .charts { grid-template-columns: 1fr; }
+  .network-diagram { min-width: 760px; }
+  .diagram-hint { display: block; }
   .summary-stats { grid-template-columns: 1fr 1fr; }
   .summary:nth-child(2) { border-right: 0; }
   .summary:nth-child(-n+2) { border-bottom: 1px solid var(--separator); }

@@ -21,7 +21,7 @@ The About and Guidelines content lives in sections on the landing page rather th
 
 ```
 src/
-  data/       site config, worlds, chat log entries, fallback statistics
+  data/       site config, worlds, chat logs, fallback statistics, network diagram
   layouts/    BaseLayout.astro — shared head, header, nav, footer, theme toggle
   components/ ChatCard, NetworkDiagram, RelayFormat, StatsSection,
               GuidelinesContent, DirectoryPreview
@@ -116,7 +116,9 @@ Messages render as `[Time] [CWL#] <Role@World> PLACEHOLDER`, picked at random fr
 
 The Relay format section uses inline, colour-coded tags for `<type>` (S rank / Hunt train / Boss FATE), `<data center>` (AETH / CRYS / DYNA / PRIM, each matching its per-world card colour) and a full-width strip of all 32 worlds, each tagged with either its abbreviation or full name and colour-matched to its data center.
 
-The About section leads with a large directed SVG network "web": seven numbered stages (01 Source → 02 World → 03 Data Center → 04 Relay Hub → 05 Data Center → 06 World → 07 Channels) show the strict flow in and out. Orange arrowed dashes are inbound reports, olive arrowed dashes are outbound relays; the hub has pulsing rings and a glow, nodes brighten on hover, and a dotted backdrop and legend make the relationships explicit. Each output World branches to multiple local linkshells (LS) and at most one Novice Network (NN). The progress bars reuse their data center's colour.
+The About section leads with a large directed SVG network "web": seven numbered stages (01 Source → 02 World → 03 Data Center → 04 Relay Hub → 05 Data Center → 06 World → 07 Channels) show the strict flow in and out. Orange arrowed dashes are inbound reports, olive arrowed dashes are outbound relays; the hub has pulsing rings and a glow, nodes brighten on hover, and a dotted backdrop and legend make the relationships explicit. Each output World branches to multiple local linkshells (LS) and at most one Novice Network (NN).
+
+The diagram is generated from `src/data/network.ts` — nodes, link paths and explanatory notes live there, so the graph can be adjusted without touching SVG markup. Hovering, tapping or keyboard-focusing a node highlights its connected links, dims everything else, and explains that stage in a caption below the graph. On narrow screens the diagram keeps a readable minimum width and scrolls horizontally with a hint. The progress bars reuse their data center's colour.
 
 The Statistics section has summary figures, a donut chart, data-center bars and a most-covered-worlds chart. The collapsible panel holds four cards — one per data center — with worlds sorted by relayer count like a leaderboard, fading in opacity as the list descends, and each card coloured by its data center. The Directory preview has a narrow Google Sheets-style table with fixed-width DC and World columns containing colour-matched tags and anonymized names. The page uses scroll reveals, hover shadows and animated chart bars. Reduced-motion preferences are respected.
 
