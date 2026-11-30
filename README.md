@@ -8,8 +8,13 @@ A static landing page for [na-hunt.ing](https://na-hunt.ing/), replacing the bar
 public/
   index.html    page markup and all content
   styles.css    styling (no framework or build step)
-  script.js     light/dark toggle, mobile menu
+  chat-logs.js  editable chat log entries (sample/placeholder data)
+  script.js     light/dark toggle, mobile menu, chat log rendering
   favicon.svg   site icon
+
+To add real chat logs, edit `public/chat-logs.js`. The `hero` array fills the hero log and
+`format` fills the examples beside the relay format. Each entry has `time`, `cwl`, `name`
+and `text`; set `placeholder: true` to render a line in muted style.
 
 The theme defaults to the visitor's OS preference. The header button toggles light/dark and
 saves the choice in localStorage (key `nahunts-theme`); no flash of the wrong theme because

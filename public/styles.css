@@ -172,9 +172,11 @@ section[id] { scroll-margin-top: 88px; }
 .log-time { color: var(--muted); }
 .log-cwl { color: var(--accent); }
 .log-name { color: var(--log-name); }
+.chat-lines p.log-placeholder { opacity: .65; font-style: italic; }
 .chat-caption {
-  border-top: 1px solid var(--line); padding-top: .8rem;
+  margin: 0 1rem 1rem; border-top: 1px solid var(--line); padding-top: .8rem;
   color: var(--muted); font-size: .7rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 /* ---------- Sections ---------- */

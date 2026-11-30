@@ -65,9 +65,10 @@
           </div>
         </div>
 
+        <!-- Chat log lines are rendered from public/chat-logs.js -->
         <div class="chat-card" aria-label="Example in-game relay messages">
           <div class="chat-head mono">Cross-world linkshell log</div>
-          <div class="chat-lines">
+          <div class="chat-lines" data-log-list="hero">
             <p><span class="log-time">[7:31 AM]</span> <span class="log-cwl">[CWL1]</span> <span class="log-name">&lt;Conductor@Faerie&gt;</span> S rank - Aether - Faerie - Yak T'el ( 21.5, 28.4 )</p>
             <p><span class="log-time">[7:33 AM]</span> <span class="log-cwl">[CWL1]</span> <span class="log-name">&lt;Relayer@Midgardsormr&gt;</span> S rank - Aether - Faerie - Yak T'el ( 21.5, 28.4 )</p>
             <p><span class="log-time">[8:02 AM]</span> <span class="log-cwl">[CWL2]</span> <span class="log-name">&lt;Conductor@Seraph&gt;</span> Hunt train - Dynamis - Seraph - Aetheryte ( 9.6, 11.2 )</p>
@@ -121,12 +122,8 @@
           </div>
           <div class="chat-card chat-card-inline">
             <div class="chat-head mono">Example relays</div>
-            <div class="chat-lines">
-              <p><span class="log-time">[7:31 AM]</span> <span class="log-cwl">[CWL1]</span> <span class="log-name">&lt;Conductor@Faerie&gt;</span> S rank - Aether - Faerie - Yak T'el ( 21.5, 28.4 )</p>
-              <p><span class="log-time">[8:02 AM]</span> <span class="log-cwl">[CWL2]</span> <span class="log-name">&lt;Conductor@Seraph&gt;</span> Hunt train - Dynamis - Seraph - Seraph ( 9.6, 11.2 )</p>
-              <p><span class="log-time">[8:14 AM]</span> <span class="log-cwl">[CWL1]</span> <span class="log-name">&lt;Relayer@Lamia&gt;</span> Boss FATE - Primal - Lamia - C_FIELD ( 18.2, 22.7 )</p>
-              <p class="chat-caption">S ranks with guaranteed spawn conditions and SS ranks follow the same format, with relays kept to a minimum.</p>
-            </div>
+            <div class="chat-lines" data-log-list="format"></div>
+            <p class="chat-caption">S ranks with guaranteed spawn conditions and SS ranks follow the same format, with relays kept to a minimum.</p>
           </div>
         </div>
       </div>
@@ -263,6 +260,7 @@
     </div>
   </footer>
 
+  <script src="chat-logs.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
