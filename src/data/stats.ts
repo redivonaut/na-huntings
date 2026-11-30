@@ -74,3 +74,16 @@ export const FALLBACK_STATS: Stats = {
 export function dcKey(name: string): string {
   return name.toLowerCase().replace(/[^a-z]/g, '');
 }
+
+// Theme-aware chart colour per data center. The tokens resolve through the
+// active theme; unknown names fall back to the accent.
+const DC_CHART: Record<string, string> = {
+  dynamis: 'var(--chart-1)',
+  aether: 'var(--chart-2)',
+  crystal: 'var(--chart-3)',
+  primal: 'var(--chart-4)',
+};
+
+export function dcChartColor(name: string): string {
+  return DC_CHART[dcKey(name)] || 'var(--accent)';
+}

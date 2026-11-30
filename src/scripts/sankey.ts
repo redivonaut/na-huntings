@@ -1,6 +1,6 @@
 // Sankey diagram for the Statistics section. Ribbon width is proportional to
 // real relayer counts from the sheet; incoming reports are equal-weight.
-import type { Stats } from '../data/stats';
+import { dcChartColor, type Stats } from '../data/stats';
 
 const NS = 'http://www.w3.org/2000/svg';
 const W = 1100;
@@ -8,13 +8,7 @@ const H = 410;
 const TOP = 28;
 const BOTTOM = 12;
 
-// Theme-aware palette: CSS custom properties resolve per light/dark theme.
-const dcColors: Record<string, string> = {
-  dynamis: 'var(--chart-1)',
-  aether: 'var(--chart-2)',
-  crystal: 'var(--chart-3)',
-  primal: 'var(--chart-4)',
-};
+// Theme-aware palette: the chart tokens resolve through the active theme.
 const SOURCE_COLOR = 'var(--chart-2)';
 const PLATFORM_COLOR = 'var(--chart-4)';
 const OTHER_COLOR = 'var(--muted)';
@@ -83,7 +77,7 @@ export function drawSankey(container: HTMLElement, stats: Stats): void {
   const dcs = layout(
     [...stats.byDc]
       .sort((a, b) => b.relayers - a.relayers)
-      .map((d) => ({ name: d.dc, v: d.relayers, color: dcColors[key(d.dc)] || 'var(--chart-3)', dc: key(d.dc) })),
+      .map((d) => ({ name: d.dc, v: d.relayers, color: dcChartColor(d.dc), dc: key(d.dc) })),
     14,
   );
   const topWorlds = [...stats.worlds].sort((a, b) => b.relayers - a.relayers).slice(0, 8);
@@ -94,7 +88,7 @@ export function drawSankey(container: HTMLElement, stats: Stats): void {
       ...topWorlds.map((w) => ({
         name: w.world,
         v: w.relayers,
-        color: dcColors[key(w.dc)] || 'var(--chart-3)',
+        color: dcChartColor(w.dc),
         dc: key(w.dc),
         count: w.relayers,
       })),
