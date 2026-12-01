@@ -38,9 +38,9 @@ const cards = byDc.map((d) => ({
     <div class="donut" id="donut" role="img" aria-label="Relayer distribution by data center" style={`background:${gradient}`}>
       <div class="donut-center"><strong id="donut-total">{stats.totalRelayers}</strong><span>relayers</span></div>
     </div>
-    <ul class="legend" id="donut-legend">
+    <ul class="legend" id="donut-legend" role="listbox" aria-label="Relayer distribution by data center">
       {byDc.map((d) => (
-        <li>
+        <li role="option" aria-label={`${d.dc} data center: ${d.relayers} relayers, ${d.percent.toFixed(1)}% of total`}>
           <span class="swatch" style={`background:${dcChartColor(d.dc)}`}></span>
           {d.dc} <b>{d.relayers}</b><em>{d.percent.toFixed(1)}%</em>
         </li>

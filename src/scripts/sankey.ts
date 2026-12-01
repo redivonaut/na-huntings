@@ -130,13 +130,20 @@ export function drawSankey(container: HTMLElement, stats: Stats): void {
     })),
   ];
 
-  let H = BASE_H;
+  // Start with enough height for the base layout plus some buffer.
+  let H = Math.max(BASE_H, BASE_H + 200);
   let worlds: WorldBand[] = [];
-  for (let attempt = 0; attempt < 5; attempt++) {
+  for (let attempt = 0; attempt < 10; attempt++) {
     worlds = layout(bands, 2, H) as WorldBand[];
     const bottom = placeText(worlds);
     if (bottom <= H - 4) break;
-    H = Math.ceil(bottom + 12);
+    // Increase height significantly to accommodate all labels; add extra buffer.
+    H = Math.ceil(bottom + 200);
+  }
+  // Fallback: if after 10 attempts labels still don't fit, enlarge the viewBox
+  // proportionally so nothing is clipped.
+  if (placeText(worlds) > H - 4) {
+    H = Math.ceil(placeText(worlds) + 200);
   }
   const dcs = layout(dcsBase, 14, H);
   const hubHeight = H - TOP - BOTTOM;
