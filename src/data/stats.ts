@@ -91,6 +91,23 @@ export function dcChartColor(name: string): string {
   return DC_CHART[dcKey(name) as DcKey] || 'var(--accent)';
 }
 
+// Largest data center first. The donut, its legend and the breakdown cards all
+// share this ordering so the server render and the live re-render agree.
+export function sortByDc(byDc: DcStat[]): DcStat[] {
+  return [...byDc].sort((a, b) => b.relayers - a.relayers);
+}
+
+// Conic-gradient stops for the donut, in the legend's order.
+export function donutGradient(byDc: DcStat[]): string {
+  let cumulative = 0;
+  const stops = byDc.map((d) => {
+    const start = cumulative;
+    cumulative += d.percent;
+    return `${dcChartColor(d.dc)} ${start}% ${cumulative}%`;
+  });
+  return `conic-gradient(${stops.join(', ')})`;
+}
+
 const DC_ABBR: Record<DcKey, string> = {
   aether: 'AETH',
   crystal: 'CRYS',

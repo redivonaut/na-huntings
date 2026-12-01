@@ -1,17 +1,12 @@
 ---
-import { FALLBACK_STATS, dcAbbr, dcChartColor, dcKey } from '../data/stats';
+import { FALLBACK_STATS, dcAbbr, dcChartColor, donutGradient, sortByDc } from '../data/stats';
 import CoverageSankey from './CoverageSankey.astro';
 
 const stats = FALLBACK_STATS;
 
-// Donut stops from data centers sorted by relayer count.
-let cumulative = 0;
-const stops = stats.byDc.map((d) => {
-  const start = cumulative;
-  cumulative += d.percent;
-  return `${dcChartColor(d.dc)} ${start}% ${cumulative}%`;
-});
-const donutGradient = `conic-gradient(${stops.join(', ')})`;
+// One ordering for the donut, its legend and the cards.
+const byDc = sortByDc(stats.byDc);
+const gradient = donutGradient(byDc);
 
 // Top five worlds by relayer count.
 const leaders = [...stats.worlds]
@@ -19,16 +14,14 @@ const leaders = [...stats.worlds]
   .sort((a, b) => b.relayers - a.relayers)
   .slice(0, 5);
 
-// Cards sorted by DC relayer count, each with worlds sorted descending.
-const cards = [...stats.byDc]
-  .sort((a, b) => b.relayers - a.relayers)
-  .map((d) => ({
-    ...d,
-    color: dcChartColor(d.dc),
-    rows: stats.worlds
-      .filter((w) => w.dc === d.dc)
-      .sort((a, b) => b.relayers - a.relayers),
-  }));
+// Cards in DC order, each with worlds sorted descending.
+const cards = byDc.map((d) => ({
+  ...d,
+  color: dcChartColor(d.dc),
+  rows: stats.worlds
+    .filter((w) => w.dc === d.dc)
+    .sort((a, b) => b.relayers - a.relayers),
+}));
 ---
 
 <div class="summary-stats reveal">
@@ -42,11 +35,11 @@ const cards = [...stats.byDc]
 <div class="distribution reveal">
   <h3>Relayer distribution by data center</h3>
   <div class="donut-row">
-    <div class="donut" id="donut" role="img" aria-label="Relayer distribution by data center" style={`background:${donutGradient}`}>
+    <div class="donut" id="donut" role="img" aria-label="Relayer distribution by data center" style={`background:${gradient}`}>
       <div class="donut-center"><strong id="donut-total">{stats.totalRelayers}</strong><span>relayers</span></div>
     </div>
     <ul class="legend" id="donut-legend">
-      {stats.byDc.map((d) => (
+      {byDc.map((d) => (
         <li>
           <span class="swatch" style={`background:${dcChartColor(d.dc)}`}></span>
           {d.dc} <b>{d.relayers}</b><em>{d.percent.toFixed(1)}%</em>
@@ -73,7 +66,7 @@ const cards = [...stats.byDc]
   <h3>Per-world breakdown</h3>
   <div class="dc-cards" id="dc-cards">
     {cards.map((card) => (
-      <div class={`dc-card dc-${dcKey(card.dc)}`} style={`--card-color:${card.color}`}>
+      <div class="dc-card" style={`--card-color:${card.color}`}>
         <h4>{card.dc} <span>{card.relayers} relayers</span></h4>
         <table>
           <thead><tr><th>World</th><th>#</th><th>% DC</th><th>% total</th></tr></thead>
