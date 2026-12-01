@@ -162,15 +162,19 @@ export function drawSankey(container: HTMLElement, stats: Stats): void {
   // Data centers -> their worlds, in the same order as the world bands so the
   // folded band stays inside its data center's slice.
   dcs.forEach((dc) => {
+    const members = worlds.filter((w) => w.dc === dc.dc);
+    // Normalise against the worlds' own total so a stale data-center summary
+    // row can never push the last ribbon into the next group.
+    const memberTotal = members.reduce((sum, w) => sum + w.v, 0) || dc.v || 1;
     let offset = dc.y!;
-    worlds.filter((w) => w.dc === dc.dc).forEach((w) => {
-      const share = (dc.h! * w.v) / (dc.v || 1);
+    members.forEach((w) => {
+      const share = Math.min((dc.h! * w.v) / memberTotal, dc.y! + dc.h! - offset);
       svg.appendChild(ribbon(
         DC_X + BAR_W, offset + 1, Math.max(1, share - 2),
         WORLD_X, w.y! + 1, Math.max(1, w.h! - 2),
         dc.color,
       ));
-      offset += share;
+      offset += Math.max(0, share);
     });
   });
 

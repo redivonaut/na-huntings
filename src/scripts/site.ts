@@ -1,6 +1,6 @@
 /* NA Hunts Relay Network — theme, navigation, chat, live data and forms. */
 import { chatLogs } from '../data/chat-logs';
-import { FALLBACK_STATS, dcAbbr, dcChartColor, dcKey, type DcStat, type Stats, type WorldStat } from '../data/stats';
+import { FALLBACK_STATS, dcAbbr, dcChartColor, dcKey, donutGradient, sortByDc, type DcStat, type Stats, type WorldStat } from '../data/stats';
 import { drawSankey } from './sankey';
 import { DIRECTORY_URL } from '../data/site';
 
@@ -242,15 +242,9 @@ import { DIRECTORY_URL } from '../data/site';
     setText('stat-dcs', data.activeDataCenters);
     setText('donut-total', data.totalRelayers);
 
-    const byDc = [...data.byDc].sort((a, b) => b.relayers - a.relayers);
-    let cumulative = 0;
-    const stops = byDc.map((d) => {
-      const start = cumulative;
-      cumulative += d.percent;
-      return `${dcChartColor(d.dc)} ${start}% ${cumulative}%`;
-    });
+    const byDc = sortByDc(data.byDc);
     const donut = document.getElementById('donut');
-    if (donut) donut.style.background = `conic-gradient(${stops.join(', ')})`;
+    if (donut) donut.style.background = donutGradient(byDc);
 
     const legend = document.getElementById('donut-legend');
     if (legend) {
@@ -276,7 +270,7 @@ import { DIRECTORY_URL } from '../data/site';
     if (cards) {
       cards.innerHTML = byDc.map((d) => {
         const rows = data.worlds.filter((w) => w.dc === d.dc).sort((a, b) => b.relayers - a.relayers);
-        return `<div class="dc-card dc-${dcKey(d.dc)}" style="--card-color:${dcChartColor(d.dc)}">
+        return `<div class="dc-card" style="--card-color:${dcChartColor(d.dc)}">
           <h4>${esc(d.dc)} <span>${d.relayers} relayers</span></h4>
           <table><thead><tr><th>World</th><th>#</th><th>% DC</th><th>% total</th></tr></thead><tbody>
           ${rows.map((w) => `<tr><td>${esc(w.world)}</td><td>${w.relayers}</td><td>${w.percentDc.toFixed(1)}%</td><td>${w.percentTotal.toFixed(1)}%</td></tr>`).join('')}

@@ -57,7 +57,7 @@
   --badge-bg: var(--sand);
   --badge-text: var(--ink);
   --chart-1: #9cc6d3;
-  --chart-2: var(--orange);
+  --chart-2: #e6b273;
   --chart-3: #9aa960;
   --chart-4: #c79bd6;
   --cwl-1: #ef8f76;
@@ -326,6 +326,7 @@ section[id] { scroll-margin-top: 88px; }
 .world-track.is-animating .world-run { flex-wrap: nowrap; }
 .world-marquee.is-animating:hover .world-track,
 .world-marquee.is-animating:focus-within .world-track { animation-play-state: paused; }
+/* The duplicate run only fills the loop; it is decorative and not clickable. */
 .world-run.is-clone { pointer-events: none; }
 @keyframes worldMarquee { from { transform: translateX(-50%); } to { transform: translateX(0); } }
 .tag-option {
@@ -350,23 +351,11 @@ section[id] { scroll-margin-top: 88px; }
 .tag-option.dc-primal.active, .tag-option.world-primal.active,
 .tag-option.world-aether.active { color: #fffae5; }
 [data-theme="dark"] .tag-option.active { color: #191d14; }
-.dc-aether { --tag-color: #bc6c25; }
-.dc-crystal { --tag-color: #3f6b78; }
-.dc-dynamis { --tag-color: #606c38; }
-.dc-primal { --tag-color: #7a5c78; }
-[data-theme="dark"] .dc-aether { --tag-color: #e6b273; }
-[data-theme="dark"] .dc-crystal { --tag-color: #9cc6d3; }
-[data-theme="dark"] .dc-dynamis { --tag-color: #9aa960; }
-[data-theme="dark"] .dc-primal { --tag-color: #c79bd6; }
-
-.world-aether { --tag-color: #bc6c25; }
-.world-crystal { --tag-color: #3f6b78; }
-.world-dynamis { --tag-color: #606c38; }
-.world-primal { --tag-color: #7a5c78; }
-[data-theme="dark"] .world-aether { --tag-color: #e6b273; }
-[data-theme="dark"] .world-crystal { --tag-color: #9cc6d3; }
-[data-theme="dark"] .world-dynamis { --tag-color: #9aa960; }
-[data-theme="dark"] .world-primal { --tag-color: #c79bd6; }
+/* Tags share the theme-aware chart tokens, so they follow any palette change. */
+.dc-aether, .world-aether { --tag-color: var(--chart-2); }
+.dc-crystal, .world-crystal { --tag-color: var(--chart-1); }
+.dc-dynamis, .world-dynamis { --tag-color: var(--chart-3); }
+.dc-primal, .world-primal { --tag-color: var(--chart-4); }
 
 /* ---------- Statistics ---------- */
 .summary-stats { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line); margin-bottom: 2.5rem; box-shadow: var(--shadow); }
@@ -379,14 +368,9 @@ section[id] { scroll-margin-top: 88px; }
 .distribution { margin-bottom: 2.5rem; }
 .distribution h3 { font-family: Georgia, serif; font-size: 1.2rem; margin-bottom: 1.4rem; }
 .donut-row { display: grid; grid-template-columns: 190px minmax(0, 460px) minmax(240px, 320px); gap: 2.5rem; align-items: center; justify-content: space-between; }
+/* The gradient comes from the inline style rendered by donutGradient(). */
 .donut {
   width: 190px; aspect-ratio: 1; border-radius: 50%; margin: 0;
-  background: conic-gradient(
-    var(--chart-3) 0 63.9%,
-    var(--chart-2) 63.9% 83.7%,
-    var(--chart-4) 83.7% 93.1%,
-    var(--chart-1) 93.1% 100%
-  );
   display: grid; place-items: center; box-shadow: 0 14px 32px rgba(55, 67, 42, .12);
   animation: donutIn .9s cubic-bezier(.2, .8, .2, 1) both;
 }
@@ -402,8 +386,6 @@ section[id] { scroll-margin-top: 88px; }
 .legend b { font-family: ui-monospace, monospace; font-weight: 400; }
 .legend em { font-style: normal; color: var(--muted); font-family: ui-monospace, monospace; font-size: .74rem; min-width: 48px; text-align: right; }
 .swatch { width: 10px; height: 10px; border-radius: 2px; }
-.s1 { background: var(--chart-1); } .s2 { background: var(--chart-2); }
-.s3 { background: var(--chart-3); } .s4 { background: var(--chart-4); }
 
 .leaderboard { border-left: 1px solid var(--separator); padding-left: 2rem; }
 .leaderboard h4 { font-family: ui-monospace, Menlo, Consolas, monospace; text-transform: uppercase; letter-spacing: .12em; font-size: .62rem; font-weight: 400; color: var(--muted); margin-bottom: .7rem; }

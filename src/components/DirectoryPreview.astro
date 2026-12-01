@@ -1,4 +1,6 @@
 ---
+import { dcKey } from '../data/stats';
+
 const rows = [
   { name: 'Relayer A', dc: 'Aether', world: 'Adamantoise' },
   { name: 'Relayer B', dc: 'Aether', world: 'Faerie' },
@@ -7,7 +9,6 @@ const rows = [
   { name: 'Relayer E', dc: 'Dynamis', world: 'Kraken' },
   { name: 'Relayer F', dc: 'Primal', world: 'Lamia' },
 ];
-const key = (s: string) => s.toLowerCase().replace(/[^a-z]/g, '');
 ---
 
 <div class="sheet-preview reveal" aria-label="Preview of the relayer directory">
@@ -18,8 +19,8 @@ const key = (s: string) => s.toLowerCase().replace(/[^a-z]/g, '');
       {rows.map((r) => (
         <tr>
           <td>{r.name}</td>
-          <td><span class={`sheet-tag dc-${key(r.dc)}`}>{r.dc}</span></td>
-          <td><span class={`sheet-tag world-${key(r.dc)}`}>{r.world}</span></td>
+          <td><span class={`sheet-tag dc-${dcKey(r.dc)}`}>{r.dc}</span></td>
+          <td><span class={`sheet-tag world-${dcKey(r.dc)}`}>{r.world}</span></td>
         </tr>
       ))}
     </tbody>
