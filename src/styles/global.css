@@ -556,6 +556,27 @@ section[id] { scroll-margin-top: 88px; }
 .notice.error { border-color: color-mix(in srgb, var(--orange) 55%, var(--line)); }
 .live-label { font-family: ui-monospace, monospace; font-size: .55rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
 
+/* ---------- Stats badge ---------- */
+.stats-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  padding: .15rem .45rem;
+  border-radius: 2px;
+  font-size: .65rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+.stats-badge.live {
+  background: color-mix(in srgb, var(--accent) 15%, var(--surface));
+  color: var(--accent);
+}
+.stats-badge.saved {
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
 /* ---------- Director / key-value cards ---------- */
 .info-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; }
 .info-card { border: 1px solid var(--line); background: var(--surface); padding: 1.4rem; box-shadow: var(--shadow); }
