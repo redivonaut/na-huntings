@@ -293,8 +293,12 @@ import { DIRECTORY_URL } from '../data/site';
 
     const status = document.getElementById('stats-status');
     if (status) {
-      const time = data.updatedAt ? new Date(data.updatedAt).toLocaleTimeString() : 'just now';
-      status.innerHTML = `<span>Live figures from the relayer directory · synced ${esc(time)}.</span>`;
+      const rawTime = data.updatedAt ? new Date(data.updatedAt) : new Date(0);
+      const isFresh = data.updatedAt && Date.now() - new Date(data.updatedAt).getTime() < 5 * 60 * 1000; // 5 min cache
+      const timeString = isFresh ? rawTime.toLocaleTimeString() : 'just now';
+      const badgeClass = isFresh ? 'live' : 'saved';
+      const badgeText = isFresh ? 'Live' : 'Saved';
+      status.innerHTML = `<span class="stats-badge ${badgeClass}">${badgeText}</span> figures from the relayer directory · synced ${esc(timeString)}`;
     }
   }
 
@@ -372,7 +376,7 @@ import { DIRECTORY_URL } from '../data/site';
       const dc = dcFilter?.value || '';
       const world = worldFilter?.value || '';
       const filtered = relayers.filter((r) =>
-        (!q || r.name.toLowerCase().includes(q) || r.world.toLowerCase().includes(q)) &&
+        (!q || r.name.toLowerCase().includes(q) || r.world.toLowerCase().includes(q) || r.dc.toLowerCase().includes(q)) &&
         (!dc || r.dc === dc) && (!world || r.world === world)
       );
       const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
