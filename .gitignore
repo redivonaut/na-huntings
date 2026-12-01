@@ -10,3 +10,6 @@ preview/
 # OS / editor files
 .DS_Store
 *.swp
+
+# OMC session state
+.omc/
