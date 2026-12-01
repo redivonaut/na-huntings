@@ -5,7 +5,7 @@ The site for [na-hunt.ing](https://na-hunt.ing/), built with **Astro** and deplo
 - Palette: `#606c38`, `#283618`, `#fefae0`, `#dda15e`, `#bc6c25`
 - Data-center chart colours: olive, orange, plum `#7a5c78` and steel blue `#3f6b78`, with lighter dark-theme variants
 - Editorial cream/serif layout on one surface with subtle separators
-- Light/dark theme toggle that respects the OS preference and avoids a flash
+- Theme toggle that cycles Auto (follows the OS) → Light → Dark, with no flash on load
 - Static HTML/CSS is generated at build time; live data comes from small Pages Functions
 
 ## Pages
@@ -31,9 +31,10 @@ src/
               sankey.ts — coverage Sankey diagram for the statistics section
   styles/     global.css — all styling and both themes
 functions/api/
-  stats.ts    GET /api/stats    — live figures from the Statistics sheet
-  relayers.ts GET /api/relayers — live relayer list with real names
-  join.ts     POST /api/join    — validates and delivers form submissions
+  stats.ts        GET /api/stats       — live figures from the Statistics sheet
+  relayers.ts     GET /api/relayers    — live relayer list with real names
+  join.ts         POST /api/join       — validates and delivers form submissions
+  join-status.ts  GET /api/join-status — reports whether form delivery is configured
 ```
 
 ## Local development
@@ -76,7 +77,15 @@ Both GET functions fetch the published Google Sheet CSV, parse it, and cache the
 - `/api/stats` returns `{ totalRelayers, coveredWorlds, activeDataCenters, byDc, worlds, updatedAt }`
 - `/api/relayers` returns `{ total, relayers: [{ name, dc, world }], updatedAt }` with the real character names from the sheet.
 
+The statistics section re-fetches `/api/stats` every 60 seconds while the tab is visible (and again when it regains focus). The Sankey and cards only redraw when the payload actually changes; a failed refresh after the first successful load keeps the last figures on screen and marks the badge `Reconnecting` instead of resetting to the static fallback.
+
 The relayer sheet stores rows in five repeating `Name / DC / World` column groups; the function reads each group and de-duplicates by name + world. Only the small preview on the landing page is anonymized.
+
+## Directory search and saved filters
+
+`/relayers` searches names, worlds and data centers as a case-insensitive substring. Wrapping the query in slashes (`/^aeryn/i`) treats it as a regular expression; an invalid pattern is reported inline ("Invalid pattern") instead of throwing. The world select lists only worlds in the selected data center, and the search, DC and world choices are saved to `localStorage` (`nahunts-directory-filter`) so the view survives a reload. **Reset** clears all three.
+
+The chat logs on the landing page also have a **Filter** disclosure in their header: toggle CWL1–CWL8 chips and/or pick a world. The selection persists under `nahunts-chat-filter`; turning every chip off returns to "show everything". Messages you type in the composer respect the active filter.
 
 ## Join form delivery
 
@@ -103,7 +112,7 @@ binding = "JOIN_SUBMISSIONS"
 id = "<namespace-id>"
 ```
 
-If neither is configured the endpoint returns `503` and the form shows an honest message pointing visitors to the direct contact details in the footer. Nothing is silently dropped.
+If neither is configured the endpoint returns `503` and the form shows an honest message pointing visitors to the direct contact details in the footer. Nothing is silently dropped. `GET /api/join-status` reports only `{ configured, method }` (never the webhook URL or stored submissions), and the form uses it to tell visitors up front whether delivery is configured.
 
 ## Chat logs
 
@@ -120,9 +129,9 @@ The Relay format section uses inline, colour-coded tags for `<type>` (S rank / H
 
 The About section leads with a large directed SVG network "web" that mixes a layered left half with a radial fan on the right. Three hunt types (S rank, hunt train, Boss FATE) each connect to the eight Worlds in the left column, which converge on a single inbound data-center node before reaching the oversized central hub. Purple dotted arrows show the external platforms: Discord can announce hunt trains, Faloop can announce S ranks and Boss FATEs, and both also feed the hub directly. Olive dashed arrows radiate from the hub through the four named data centers (Aether, Crystal, Dynamis, Primal) to Worlds and their channels. All dashes animate in the same direction as their arrowheads. The hub has pulsing rings and a glow, and a dotted backdrop and three-part legend make the relationships explicit. Each output World branches to multiple local linkshells (LS) and at most one Novice Network (NN).
 
-The diagram is generated from `src/data/network.ts` — nodes and link paths live there, so the graph can be adjusted without touching SVG markup. On narrow screens the diagram keeps a readable minimum width and scrolls horizontally, with a soft fade at the edge.
+The diagram is generated from `src/data/network.ts` — nodes and link paths live there, so the graph can be adjusted without touching SVG markup. On narrow screens the diagram keeps a readable minimum width and scrolls horizontally, with a soft fade at the edge. **Download SVG** serializes the diagram with the page's CSS inlined and a cream backdrop, so the exported file opens correctly outside the site.
 
-The Statistics section has summary figures, a donut chart with a top-five world leaderboard, an always-visible per-world breakdown and a Sankey diagram. The Sankey's band widths come from the live relayer counts: the NA Relay Network splits into the four data centers, and each one feeds every world it covers. Within each data center, worlds with fewer than five relayers fold into one band labelled "Other" (the tooltip keeps the breakdown), so ribbons never cross between groups. The breakdown holds four cards — one per data center — with worlds sorted by relayer count, fading in opacity as the list descends, and each card coloured by its data center. The Directory preview has a narrow Google Sheets-style table with fixed-width DC and World columns containing colour-matched tags and anonymized names. The page uses scroll reveals, hover shadows and animated charts. Reduced-motion preferences are respected.
+The Statistics section has summary figures, a donut chart with a top-five world leaderboard, an always-visible per-world breakdown, a two-data-center comparison and a Sankey diagram. The comparison lets visitors pick any two data centers and see relayer count, share of the network, covered worlds and the top five worlds side by side (server-rendered with the first two as a fallback). The Sankey's band widths come from the live relayer counts: the NA Relay Network splits into the four data centers, and each one feeds every world it covers. Within each data center, worlds with fewer than five relayers fold into one band labelled "Other" (the tooltip keeps the breakdown), so ribbons never cross between groups. Hovering or focusing any bar shows a pointer tooltip with its count and share of the network; the diagram grows only as far as its labels need. The breakdown holds four cards — one per data center — with worlds sorted by relayer count, fading in opacity as the list descends, and each card coloured by its data center. The Directory preview has a narrow Google Sheets-style table with fixed-width DC and World columns containing colour-matched tags and anonymized names. The page uses scroll reveals, hover shadows and animated charts. Reduced-motion preferences are respected.
 
 ## Content sources
 

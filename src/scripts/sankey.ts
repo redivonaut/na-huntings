@@ -34,6 +34,46 @@ function el(name: string, attrs: Record<string, string | number>): SVGElement {
   return node;
 }
 
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (c) =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] || c);
+}
+
+// A single tooltip node, reused across redraws and positioned in viewport
+// coordinates so it is unaffected by the diagram's horizontal scroll.
+let tipEl: HTMLDivElement | null = null;
+function tooltipEl(): HTMLDivElement {
+  if (!tipEl || !tipEl.isConnected) {
+    tipEl = document.createElement('div');
+    tipEl.className = 'sankey-tip';
+    tipEl.hidden = true;
+    tipEl.setAttribute('role', 'status');
+    document.body.appendChild(tipEl);
+  }
+  return tipEl;
+}
+
+function bindTip(node: SVGElement, text: string, detail: string): void {
+  node.setAttribute('tabindex', '0');
+  node.setAttribute('aria-label', `${text}. ${detail}`);
+  const show = (x: number, y: number) => {
+    const tip = tooltipEl();
+    tip.innerHTML = `<strong>${escapeHtml(text)}</strong><span>${escapeHtml(detail)}</span>`;
+    tip.hidden = false;
+    tip.style.left = `${Math.round(x)}px`;
+    tip.style.top = `${Math.round(y)}px`;
+  };
+  const hide = () => { tooltipEl().hidden = true; };
+  node.addEventListener('mouseenter', (event) => { const e = event as MouseEvent; show(e.clientX, e.clientY); });
+  node.addEventListener('mousemove', (event) => { const e = event as MouseEvent; show(e.clientX, e.clientY); });
+  node.addEventListener('mouseleave', hide);
+  node.addEventListener('focus', () => {
+    const rect = node.getBoundingClientRect();
+    show(rect.left + rect.width + 10, rect.top + rect.height / 2);
+  });
+  node.addEventListener('blur', hide);
+}
+
 function layout(nodes: Band[], gap: number, height: number): Band[] {
   const total = nodes.reduce((sum, n) => sum + n.v, 0) || 1;
   const usable = height - TOP - BOTTOM - gap * Math.max(0, nodes.length - 1);
@@ -130,20 +170,16 @@ export function drawSankey(container: HTMLElement, stats: Stats): void {
     })),
   ];
 
-  // Start with enough height for the base layout plus some buffer.
-  let H = Math.max(BASE_H, BASE_H + 200);
+  // Grow the viewBox until the labels that can fit are visible. Growing by a
+  // percentage keeps the diagram compact for typical data and still converges
+  // when many worlds are covered.
+  let H = BASE_H;
   let worlds: WorldBand[] = [];
-  for (let attempt = 0; attempt < 10; attempt++) {
+  for (let attempt = 0; attempt < 6; attempt++) {
     worlds = layout(bands, 2, H) as WorldBand[];
     const bottom = placeText(worlds);
-    if (bottom <= H - 4) break;
-    // Increase height significantly to accommodate all labels; add extra buffer.
-    H = Math.ceil(bottom + 200);
-  }
-  // Fallback: if after 10 attempts labels still don't fit, enlarge the viewBox
-  // proportionally so nothing is clipped.
-  if (placeText(worlds) > H - 4) {
-    H = Math.ceil(placeText(worlds) + 200);
+    if (bottom <= H - BOTTOM) break;
+    H = Math.ceil(Math.max(bottom + BOTTOM + 8, H * 1.15));
   }
   const dcs = layout(dcsBase, 14, H);
   const hubHeight = H - TOP - BOTTOM;
@@ -153,8 +189,10 @@ export function drawSankey(container: HTMLElement, stats: Stats): void {
   svg.appendChild(label(DC_X, 18, 'DATA CENTER', 'sankey-head'));
   svg.appendChild(label(WORLD_X, 18, 'WORLD', 'sankey-head'));
 
-  // Hub -> data centers.
   const dcTotal = dcs.reduce((sum, d) => sum + d.v, 0) || 1;
+  const networkTotal = stats.totalRelayers || dcTotal;
+
+  // Hub -> data centers.
   let hubOffset = TOP;
   dcs.forEach((dc) => {
     const share = (hubHeight * dc.v) / dcTotal;
@@ -186,25 +224,29 @@ export function drawSankey(container: HTMLElement, stats: Stats): void {
   });
 
   // Hub bar with its rotated name.
-  svg.appendChild(bar(HUB_X, { name: 'NA Relay Network', v: dcTotal, color: 'var(--accent)', y: TOP, h: hubHeight }));
+  const hubBar = bar(HUB_X, { name: 'NA Relay Network', v: dcTotal, color: 'var(--accent)', y: TOP, h: hubHeight });
+  bindTip(hubBar, 'NA Relay Network', `${networkTotal} relayers across ${dcs.length} data centers`);
+  svg.appendChild(hubBar);
   const hubCenter = TOP + hubHeight / 2;
   const hubText = label(HUB_X - LABEL_GAP, hubCenter, 'NA RELAY NETWORK', 'sankey-label', 'middle');
   hubText.setAttribute('transform', `rotate(-90 ${HUB_X - LABEL_GAP} ${hubCenter})`);
   svg.appendChild(hubText);
 
   dcs.forEach((dc) => {
-    svg.appendChild(bar(DC_X, dc));
+    const dcBar = bar(DC_X, dc);
+    const share = networkTotal ? (dc.v / networkTotal) * 100 : 0;
+    bindTip(dcBar, `${dc.name} data center`, `${dc.v} relayer${dc.v === 1 ? '' : 's'} · ${share.toFixed(1)}% of network`);
+    svg.appendChild(dcBar);
     svg.appendChild(label(DC_X + BAR_W + LABEL_GAP, dc.y! + dc.h! / 2 + 3, `${dc.name}  ${dc.v}`, 'sankey-label'));
   });
 
   // World bands. Worlds too thin to label still render as a visible hairline.
   worlds.forEach((w) => {
     const rect = bar(WORLD_X, w);
-    const title = el('title', {});
-    title.textContent = w.small
-      ? `Other ${w.dcName} worlds — ${w.count} relayer${w.count === 1 ? '' : 's'} across ${w.small.length} worlds`
-      : `${w.name} — ${w.count} relayer${w.count === 1 ? '' : 's'}`;
-    rect.appendChild(title);
+    const detail = w.small
+      ? `${w.count} relayers across ${w.small.length} worlds`
+      : `${w.count} relayer${w.count === 1 ? '' : 's'} · ${((w.count / (networkTotal || 1)) * 100).toFixed(1)}% of network`;
+    bindTip(rect, w.small ? `Other ${w.dcName} worlds` : w.name, detail);
     svg.appendChild(rect);
   });
 

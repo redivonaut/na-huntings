@@ -30,9 +30,15 @@ const {
   <script is:inline>
     (function () {
       try {
-        var saved = localStorage.getItem('nahunts-theme');
-        var theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        var pref = localStorage.getItem('nahunts-theme-pref');
+        if (pref !== 'light' && pref !== 'dark' && pref !== 'auto') {
+          var legacy = localStorage.getItem('nahunts-theme');
+          pref = legacy === 'light' || legacy === 'dark' ? legacy : 'auto';
+        }
+        var systemDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var theme = pref === 'auto' ? (systemDark ? 'dark' : 'light') : pref;
         document.documentElement.setAttribute('data-theme', theme);
+        document.documentElement.setAttribute('data-theme-pref', pref);
       } catch (e) {
         document.documentElement.setAttribute('data-theme', 'light');
       }

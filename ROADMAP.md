@@ -28,38 +28,38 @@ share S ranks, hunt trains, and Boss FATEs across worlds and data centers.
 | ✅ | **Build & typecheck pass** | — | `npm run check` : 0 errors, 0 warnings |
 | ✅ | **Live data fetching** | — | `/api/stats` and `/api/relayers` with sheet fallback |
 | ✅ | **Accessibility baseline** | — | sr-only labels, ARIA labels, reduced-motion support |
-| ✅ | **Theme toggle** | — | Light/dark with OS preference respect |
+| ✅ | **Theme toggle** | — | Auto (system) / light / dark |
 | ✅ | **Responsive design** | — | Mobile-first breakpoints at 900px/560px |
 
 *This phase is complete. The project is solid and deployable.*
 
 ---
 ## 🌟 Phase 2 — Usability Enhancements (Priority: High)
-| Effort | Item | Description | Dependencies |
-|--------|------|-------------|------------|
-| **L** | **Hunt type filtering** | Add tag buttons (S rank / Hunt train / Boss FATE) that filter the network diagram, stats donut, relay format tags, and chat log simultaneously. Matching the existing RelayFormat tag-group UI. | RelayFormat component, stats donut logic |
-| **L** | **Advanced directory search** | Add regex/keyword search, world+DC combination filters, and saved search preferences in localStorage. Enhance the relayer directory page. | site.ts relayer API, world DC data |
-| **L** | **Stats timestamp transparency** | Show "Last synced: HH:MM:SS" with live indicator when data is fresh, and a notice when using fallback figures. Already partially implemented — polish the UI. | site.ts applyStats(), stats-status notice |
-| **L** | **Chat log world/CWL filter** | Let users filter the in-game chat log by specific CWL numbers (1-8) or by world, with persistent localStorage preference. | chat-logs.ts, site.ts renderLogs() |
+| Status | Effort | Item | Description | Dependencies |
+|--------|--------|------|-------------|------------|
+| ❌ | **L** | **Hunt type filtering** | Discarded by the maintainer on 2026-12-01. | — |
+| ✅ | **L** | **Advanced directory search** | Regex/keyword search over name, world and DC; per-DC world options; saved search, DC and world in localStorage; Reset button. | site.ts relayer API, world DC data |
+| ✅ | **L** | **Stats timestamp transparency** | Live/Saved/Reconnecting badge and fallback notice; `updatedAt` from the API is displayed. | site.ts applyStats(), stats-status notice |
+| ✅ | **L** | **Chat log world/CWL filter** | Filter disclosure with CWL1–8 chips and a world select, persisted in localStorage. | chat-logs.ts, site.ts renderLogs() |
 
 ---
 ## 📊 Phase 3 — Data & Analytics (Priority: Medium)
-| Effort | Item | Description | Dependencies |
-|--------|------|-------------|------------|
-| **M** | **Real-time relayer counts** | Replace page-load-only stats refresh with interval-based polling (every 30-60s) using `/api/stats`. Show a "live" badge when data is fresh. | site.ts fetchJson(), existing polling pattern |
-| **M** | **Coverage Sankey improvements** | - Node sizes proportional to relayer count<br>- Hunt-type layer toggles (show/hide S-rank/hunt-train-boss paths)<br>- Hover tooltips with world/DC details | sankey.ts, NetworkDiagram component |
-| **M** | **World-to-world flow matrix** | Add a table showing relayer flow between worlds (which worlds send/receive the most). complementary to the Sankey diagram. | stats data, new component |
-| **M** | **Data center comparison tool** | Let users select two data centers and view side-by-side stats, world coverage, and ribbon comparison. | stats API, new UI component |
+| Status | Effort | Item | Description | Dependencies |
+|--------|--------|------|-------------|------------|
+| ✅ | **M** | **Real-time relayer counts** | `/api/stats` polled every 60s while the tab is visible, with a re-fetch on focus and a Reconnecting badge on failure. | site.ts fetchJson(), existing polling pattern |
+| ✅ | **M** | **Coverage Sankey improvements** | Bar widths already scale with relayer counts; added keyboard-focusable hover tooltips (count and share), escaped text, and a bounded label-driven height. Hunt-type layers do not apply — the statistics sheet has no hunt-type dimension. | sankey.ts, NetworkDiagram component |
+| ⏸ | **M** | **World-to-world flow matrix** | Deferred: the published sheet records coverage per world, not flows between worlds, so the data does not exist yet. | stats data, new component |
+| ✅ | **M** | **Data center comparison tool** | Pick any two data centers; side-by-side relayer count, network share, covered worlds and top-five worlds. | stats API, new UI component |
 
 ---
 ## ⚙️ Phase 4 — Integration & Extensibility (Priority: Lower)
-| Effort | Item | Description | Dependencies |
-|--------|------|-------------|------------|
-| **L** | **Form delivery status endpoint** | Add `/api/join-status` that reports whether JOIN_WEBHOOK_URL or JOIN_SUBMISSIONS KV is configured, so users know if their submission will be processed. | join.ts, env configuration |
-| **L** | **Discord webhook test button** | On the join page, add a "Test webhook" button that sends a dummy submission and reports success/failure. | join.ts, JOIN_WEBHOOK_URL env |
-| **L** | **Export network diagram** | Add a "Download SVG" button on the network diagram page, generating a static SVG from the current state. | NetworkDiagram component, dom-to-image or similar |
-| **L** | **Faloop queue status check** | Integrate with Faloop's public API (or queue status endpoint) to show whether a mark is already reported, matching guideline rule #06. | External API, new component |
-| **L** | **System theme "Auto" persist** | Add a "Follow system preference" option that can be manually overridden, with the override stored in localStorage. | site.ts applyTheme(), existing theme toggle |
+| Status | Effort | Item | Description | Dependencies |
+|--------|--------|------|-------------|------------|
+| ✅ | **L** | **Form delivery status endpoint** | `/api/join-status` reports `{ configured, method }` without exposing the webhook URL; the form shows the result above the submit button. | join.ts, env configuration |
+| ⏸ | **L** | **Discord webhook test button** | Deferred: a public button would post to the production channel and needs operator-only auth to be useful. | join.ts, JOIN_WEBHOOK_URL env |
+| ✅ | **L** | **Export network diagram** | "Download SVG" button inlines same-origin CSS and a backdrop, then downloads `na-hunts-network.svg`. | NetworkDiagram component |
+| ⏸ | **L** | **Faloop queue status check** | Deferred: no documented public API contract to build against; revisit if Faloop publishes one. | External API, new component |
+| ✅ | **L** | **System theme "Auto" persist** | Toggle cycles Auto → Light → Dark; Auto follows the OS live and the choice persists in localStorage. | site.ts applyTheme(), existing theme toggle |
 
 ---
 ## 🌐 Phase 5 — Long-Term (Priority: Future)
@@ -75,6 +75,9 @@ share S ranks, hunt trains, and Boss FATEs across worlds and data centers.
 ## 📌 Legend
 | Symbol | Meaning |
 |--------|---------|
+| ✅ | Shipped |
+| ⏸ | Deferred — blocked on data, API or operational constraints |
+| ❌ | Discarded by the maintainer |
 | **L** = Low effort (≤ 8 hours) | Straightforward UI tweaks, API additions |
 | **M** = Medium effort (1-3 days) | New components, data flow changes |
 | **H** = High effort (3+ days) | Backend changes, multi-region, historical tracking |
@@ -85,12 +88,13 @@ share S ranks, hunt trains, and Boss FATEs across worlds and data centers.
 - **Priority scoring**: Use the [RICE framework](https://intercom on-product-complaint) (Reach, Impact, Confidence, Effort).
 - **Dependencies**: Always check if an item depends on live API stability first (Phases 2→3→4→5).
 - **Accessibility**: All new UI must pass reduced-motion testing and screen-reader review.
-- **Feature freeze**: No Phase 4 items until Phase 2 is validated with real users.
+- **Feature freeze**: Phase 2 is closed (hunt filtering discarded); Phase 3–4 items ship as they are ready.
 
 ---
 ## 📅 Recent Activity
 | Date | Commit | Summary |
 |------|--------|---------|
+| 2026-12-01 | unreleased | Phase 2–4: directory search + saved filters, chat CWL/world filter, stats polling, Sankey tooltips, DC comparison, join-status endpoint, SVG export, Auto theme |
 | 2026-12-01 | 9bb4fca | Improve accessibility and robustness: sr-only labels, ARIA labels, sankey fallback, deprecated API fix |
 | 2026-11-30 | 84bd35c | Fix review findings: theme-aware tags, donut helper, ribbon clamp |
 | 2026-11-28 | e350169 | Rework statistics, chart colours and the relay-format world strip |

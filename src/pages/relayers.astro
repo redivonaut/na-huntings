@@ -18,7 +18,7 @@ import { DIRECTORY_URL, DC_NAMES } from '../data/site';
     <section class="section" style="border-top:0;padding-top:1rem">
       <div class="notice" id="relayer-status"><span>Loading the live directory…</span></div>
       <div class="relayer-tools reveal">
-        <input class="search-input" id="relayer-search" type="search" placeholder="Search by name or world…" aria-label="Search relayers" />
+        <input class="search-input" id="relayer-search" type="search" placeholder="Search name, world or DC — /regex/ too" aria-label="Search relayers" aria-describedby="relayer-search-help" />
         <select class="filter-select" id="relayer-dc" aria-label="Filter by data center">
           <option value="">All data centers</option>
           {Object.values(DC_NAMES).map((name) => <option value={name}>{name}</option>)}
@@ -26,8 +26,10 @@ import { DIRECTORY_URL, DC_NAMES } from '../data/site';
         <select class="filter-select" id="relayer-world" aria-label="Filter by world">
           <option value="">All worlds</option>
         </select>
+        <button class="btn btn-sm btn-line" id="relayer-clear" type="button">Reset</button>
         <span class="relayer-count" id="relayer-count">Loading…</span>
       </div>
+      <p class="search-help" id="relayer-search-help">Matches names, worlds and data centers. Wrap a pattern in slashes for a regular expression, e.g. <code>/siren|faerie/i</code>. Filters are remembered on this device.</p>
       <div class="relayer-table-wrap reveal" aria-live="polite" aria-atomic="true">
         <table class="relayer-table">
           <thead><tr><th>Name</th><th>Data center</th><th>World</th></tr></thead>

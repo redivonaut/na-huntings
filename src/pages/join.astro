@@ -65,6 +65,7 @@ const worlds = [...WORLDS].sort((a, b) => a.name.localeCompare(b.name));
             <input id="join-company" name="company" type="text" tabindex="-1" autocomplete="off" />
           </div>
 
+          <div class="join-status" id="join-status" role="status" aria-live="polite">Checking form delivery…</div>
           <button class="btn" type="submit">Send submission ↗</button>
           <div class="form-status" id="form-status" role="status" aria-live="polite"></div>
         </form>

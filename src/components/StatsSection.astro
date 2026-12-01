@@ -22,6 +22,22 @@ const cards = byDc.map((d) => ({
     .filter((w) => w.dc === d.dc)
     .sort((a, b) => b.relayers - a.relayers),
 }));
+
+// Server-rendered fallback for the data-center comparison, replaced by live
+// figures once /api/stats resolves.
+const compareCards = byDc.slice(0, 2).map((d) => {
+  const rows = stats.worlds
+    .filter((w) => w.dc === d.dc && w.relayers > 0)
+    .sort((a, b) => b.relayers - a.relayers);
+  return {
+    name: d.dc,
+    color: dcChartColor(d.dc),
+    percent: d.percent,
+    count: d.relayers,
+    worlds: rows.length,
+    top: rows.slice(0, 5),
+  };
+});
 ---
 
 <div class="summary-stats reveal">
@@ -76,6 +92,37 @@ const cards = byDc.map((d) => ({
             ))}
           </tbody>
         </table>
+      </div>
+    ))}
+  </div>
+</div>
+
+<div class="compare reveal">
+  <h3>Compare data centers</h3>
+  <div class="compare-controls">
+    <label class="compare-select">A
+      <select id="compare-a" aria-label="First data center to compare">
+        {byDc.map((d) => <option value={d.dc}>{d.dc}</option>)}
+      </select>
+    </label>
+    <span class="compare-vs mono">vs</span>
+    <label class="compare-select">B
+      <select id="compare-b" aria-label="Second data center to compare">
+        {byDc.map((d, i) => <option value={d.dc} selected={i === 1}>{d.dc}</option>)}
+      </select>
+    </label>
+  </div>
+  <div class="compare-grid" id="compare-grid">
+    {compareCards.map((card) => (
+      <div class="compare-card" style={`--card-color:${card.color}`}>
+        <h4>{card.name} <span>{card.percent.toFixed(1)}% of network</span></h4>
+        <div class="compare-figure"><strong>{card.count}</strong><span>relayers</span></div>
+        <p class="compare-meta">{card.worlds} world{card.worlds === 1 ? '' : 's'} covered</p>
+        <ol class="compare-top">
+          {card.top.length
+            ? card.top.map((w) => <li><span>{w.world}</span><b>{w.relayers}</b></li>)
+            : <li class="muted"><span>No covered worlds yet</span><b>0</b></li>}
+        </ol>
       </div>
     ))}
   </div>
