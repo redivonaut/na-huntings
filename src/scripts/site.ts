@@ -42,8 +42,7 @@ import { DIRECTORY_URL } from '../data/site';
       try { saved = localStorage.getItem(KEY); } catch { /* ignore */ }
       if (!saved) applyTheme(e.matches ? 'dark' : 'light', false);
     };
-    if (mq.addEventListener) mq.addEventListener('change', onSystemChange);
-    else if (mq.addListener) mq.addListener(onSystemChange);
+    mq.addEventListener('change', onSystemChange);
   }
 
   /* ---------- Mobile navigation ---------- */
@@ -128,6 +127,19 @@ import { DIRECTORY_URL } from '../data/site';
       const maybeForm = container.closest('.chat-card')?.querySelector<HTMLFormElement>('.chat-compose');
       if (!maybeForm) return;
       const form: HTMLFormElement = maybeForm;
+      // Accessibility: label the compose input with the chat card title
+      const card = container.closest<HTMLElement>('.chat-card');
+      const cardTitle = card?.querySelector('.chat-head .mono')?.textContent || 'chat';
+      const labelId = 'chat-compose-label-' + Math.random().toString(36).slice(2);
+      // Prepend a visually-hidden label for screen readers
+      const existingLabel = document.getElementById(labelId);
+      if (!existingLabel) {
+        const srLabel = document.createElement('span');
+        srLabel.className = 'sr-only';
+        srLabel.id = labelId;
+        srLabel.textContent = 'Type a message in ' + cardTitle;
+        container.insertBefore(srLabel, container.firstChild!);
+      }
       const input = form.querySelector<HTMLInputElement>('.chat-input')!;
       const button = form.querySelector<HTMLButtonElement>('button')!;
 

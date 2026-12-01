@@ -28,7 +28,7 @@ import { DIRECTORY_URL, DC_NAMES } from '../data/site';
         </select>
         <span class="relayer-count" id="relayer-count">Loading…</span>
       </div>
-      <div class="relayer-table-wrap reveal">
+      <div class="relayer-table-wrap reveal" aria-live="polite" aria-atomic="true">
         <table class="relayer-table">
           <thead><tr><th>Name</th><th>Data center</th><th>World</th></tr></thead>
           <tbody id="relayer-tbody">
@@ -36,7 +36,7 @@ import { DIRECTORY_URL, DC_NAMES } from '../data/site';
           </tbody>
         </table>
       </div>
-      <div class="pagination reveal" id="relayer-pagination">
+      <div class="pagination reveal" id="relayer-pagination" aria-label="Relayer directory pagination">
         <button class="btn btn-sm btn-line" id="relayer-prev" type="button" disabled>← Prev</button>
         <span class="relayer-count" id="relayer-page">Page 1</span>
         <button class="btn btn-sm btn-line" id="relayer-next" type="button">Next →</button>
