@@ -19,7 +19,7 @@ const key = (s: string) => s.toLowerCase().replace(/[^a-z]/g, '');
         <tr>
           <td>{r.name}</td>
           <td><span class={`sheet-tag dc-${key(r.dc)}`}>{r.dc}</span></td>
-          <td><span class={`sheet-tag world-${key(r.world)}`}>{r.world}</span></td>
+          <td><span class={`sheet-tag world-${key(r.dc)}`}>{r.world}</span></td>
         </tr>
       ))}
     </tbody>

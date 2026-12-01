@@ -1,8 +1,9 @@
 # NA Hunts Relay Network
 
-The site for [na-hunt.ing](https://na-hunt.ing/), built with **Astro** and deployed to **Cloudflare Pages**. It replaces the bare published Google Sheet link with a proper multi-page site: an overview, guidelines, a live relayer directory with statistics, and a sign-up/contact form.
+The site for [na-hunt.ing](https://na-hunt.ing/), built with **Astro** and deployed to **Cloudflare Pages**. It replaces the bare published Google Sheet link with a proper multi-page site: an overview with live statistics, guidelines, a live relayer directory, and a sign-up/contact form.
 
 - Palette: `#606c38`, `#283618`, `#fefae0`, `#dda15e`, `#bc6c25`
+- Data-center chart colours: olive, orange, plum `#7a5c78` and steel blue `#3f6b78`, with lighter dark-theme variants
 - Editorial cream/serif layout on one surface with subtle separators
 - Light/dark theme toggle that respects the OS preference and avoids a flash
 - Static HTML/CSS is generated at build time; live data comes from small Pages Functions
@@ -12,7 +13,7 @@ The site for [na-hunt.ing](https://na-hunt.ing/), built with **Astro** and deplo
 | Route | Content |
 | --- | --- |
 | `/` | Hero + in-game chat log, About + network diagram, relay format, statistics, guidelines, anonymized sheet preview |
-| `/relayers` | Live relayer directory with real names, search/filters and pagination, plus live statistics |
+| `/relayers` | Live relayer directory with real names, search/filters and pagination |
 | `/join` | Sign-up / contact form |
 
 The About and Guidelines content lives in sections on the landing page rather than separate pages.
@@ -115,13 +116,13 @@ Messages render as `[Time] [CWL#] <Role@World> PLACEHOLDER`, picked at random fr
 
 ## Design notes
 
-The Relay format section uses inline, colour-coded tags for `<type>` (S rank / Hunt train / Boss FATE), `<data center>` (AETH / CRYS / DYNA / PRIM, each matching its per-world card colour) and a full-width strip of all 32 worlds, each tagged with either its abbreviation or full name and colour-matched to its data center.
+The Relay format section uses inline, colour-coded tags for `<type>` (S rank / Hunt train / Boss FATE), `<data center>` (AETH / CRYS / DYNA / PRIM, each matching its per-world card colour) and `<world>`, whose 32 worlds sit in the same panel as a single row tagged with either their abbreviation or full name and colour-matched to their data center. The world row is shuffled on each load and scrolls left to right inside the panel, pausing on hover or focus; with reduced motion it wraps into rows and shows every world at once.
 
 The About section leads with a large directed SVG network "web" that mixes a layered left half with a radial fan on the right. Three hunt types (S rank, hunt train, Boss FATE) each connect to the eight Worlds in the left column, which converge on a single inbound data-center node before reaching the oversized central hub. Purple dotted arrows show the external platforms: Discord can announce hunt trains, Faloop can announce S ranks and Boss FATEs, and both also feed the hub directly. Olive dashed arrows radiate from the hub through the four named data centers (Aether, Crystal, Dynamis, Primal) to Worlds and their channels. All dashes animate in the same direction as their arrowheads. The hub has pulsing rings and a glow, and a dotted backdrop and three-part legend make the relationships explicit. Each output World branches to multiple local linkshells (LS) and at most one Novice Network (NN).
 
 The diagram is generated from `src/data/network.ts` — nodes and link paths live there, so the graph can be adjusted without touching SVG markup. On narrow screens the diagram keeps a readable minimum width and scrolls horizontally, with a soft fade at the edge. The progress bars reuse their data center's colour.
 
-The Statistics section has summary figures, a donut chart, data-center bars, a most-covered-worlds chart and a Sankey diagram. The Sankey's band widths come from the same live relayer counts: sources → hub → data centers → worlds, with incoming reports shown as equal-weight because the sheet does not count them. The collapsible panel holds four cards — one per data center — with worlds sorted by relayer count like a leaderboard, fading in opacity as the list descends, and each card coloured by its data center. The Directory preview has a narrow Google Sheets-style table with fixed-width DC and World columns containing colour-matched tags and anonymized names. The page uses scroll reveals, hover shadows and animated chart bars. Reduced-motion preferences are respected.
+The Statistics section has summary figures, a donut chart with a top-five world leaderboard, an always-visible per-world breakdown and a Sankey diagram. The Sankey's band widths come from the live relayer counts: the NA Relay Network splits into the four data centers, and each one feeds every world it covers. Within each data center, worlds with fewer than five relayers fold into one "Other worlds" band, so ribbons never cross between groups. The breakdown holds four cards — one per data center — with worlds sorted by relayer count, fading in opacity as the list descends, and each card coloured by its data center. The Directory preview has a narrow Google Sheets-style table with fixed-width DC and World columns containing colour-matched tags and anonymized names. The page uses scroll reveals, hover shadows and animated charts. Reduced-motion preferences are respected.
 
 ## Content sources
 

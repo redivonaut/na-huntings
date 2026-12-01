@@ -1,6 +1,9 @@
-// Static fallback statistics. The site renders these immediately and then
-// refreshes from the live Google Sheet via /api/stats when JavaScript runs.
-// Keep these in sync with the sheet in case the live endpoint is unavailable.
+import type { DcKey } from './site';
+
+// Statistics types, static fallback figures and the shared chart-colour
+// helpers. The site renders the fallback immediately and then refreshes from
+// the live Google Sheet via /api/stats when JavaScript runs; keep the figures
+// in sync with the sheet in case the live endpoint is unavailable.
 
 export interface DcStat {
   dc: string;
@@ -77,13 +80,24 @@ export function dcKey(name: string): string {
 
 // Theme-aware chart colour per data center. The tokens resolve through the
 // active theme; unknown names fall back to the accent.
-const DC_CHART: Record<string, string> = {
-  dynamis: 'var(--chart-1)',
+const DC_CHART: Record<DcKey, string> = {
+  dynamis: 'var(--chart-3)',
   aether: 'var(--chart-2)',
-  crystal: 'var(--chart-3)',
+  crystal: 'var(--chart-1)',
   primal: 'var(--chart-4)',
 };
 
 export function dcChartColor(name: string): string {
-  return DC_CHART[dcKey(name)] || 'var(--accent)';
+  return DC_CHART[dcKey(name) as DcKey] || 'var(--accent)';
+}
+
+const DC_ABBR: Record<DcKey, string> = {
+  aether: 'AETH',
+  crystal: 'CRYS',
+  dynamis: 'DYNA',
+  primal: 'PRIM',
+};
+
+export function dcAbbr(name: string): string {
+  return DC_ABBR[dcKey(name) as DcKey] || name.toUpperCase();
 }

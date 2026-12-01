@@ -1,6 +1,6 @@
 /* NA Hunts Relay Network — theme, navigation, chat, live data and forms. */
 import { chatLogs } from '../data/chat-logs';
-import { FALLBACK_STATS, dcChartColor, type DcStat, type Stats, type WorldStat } from '../data/stats';
+import { FALLBACK_STATS, dcAbbr, dcChartColor, dcKey, type DcStat, type Stats, type WorldStat } from '../data/stats';
 import { drawSankey } from './sankey';
 import { DIRECTORY_URL } from '../data/site';
 
@@ -167,6 +167,33 @@ import { DIRECTORY_URL } from '../data/site';
     });
   });
 
+  /* ---------- Relay format world strip ---------- */
+  // Shuffle the world tags, then duplicate them so the left-to-right loop has
+  // no visible seam. Without motion (or JavaScript) the single run simply
+  // wraps inside the panel and shows every world.
+  const worldMarquee = document.querySelector<HTMLElement>('[data-world-marquee]');
+  const worldTrack = worldMarquee?.querySelector<HTMLElement>('[data-world-track]');
+  const worldRun = worldTrack?.querySelector<HTMLElement>('.world-run');
+  if (worldMarquee && worldTrack && worldRun) {
+    const tags = [...worldRun.querySelectorAll<HTMLButtonElement>('.tag-option')];
+    for (let i = tags.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [tags[i], tags[j]] = [tags[j], tags[i]];
+    }
+    tags.forEach((tag) => worldRun.appendChild(tag));
+
+    if (!reduceMotion && tags.length) {
+      const clone = worldRun.cloneNode(true) as HTMLElement;
+      clone.classList.remove('tag-group');
+      clone.classList.add('is-clone');
+      clone.setAttribute('aria-hidden', 'true');
+      clone.querySelectorAll<HTMLButtonElement>('button').forEach((button) => { button.tabIndex = -1; });
+      worldTrack.appendChild(clone);
+      worldTrack.classList.add('is-animating');
+      worldMarquee.classList.add('is-animating');
+    }
+  }
+
   /* ---------- Scroll reveals ---------- */
   const reveals = document.querySelectorAll<HTMLElement>('.reveal');
   function revealAll() {
@@ -190,7 +217,20 @@ import { DIRECTORY_URL } from '../data/site';
   /* ---------- Live statistics ---------- */
   const esc = (s: string) => s.replace(/[&<>"']/g, (c) =>
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] || c);
-  const key = (s: string) => s.toLowerCase().replace(/[^a-z]/g, '');
+
+  // Shared JSON GET with a timeout so a stalled request falls back instead of
+  // leaving the page on its loading state indefinitely.
+  async function fetchJson(url: string, timeoutMs = 10000): Promise<unknown> {
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const response = await fetch(url, { signal: controller.signal });
+      if (!response.ok) throw new Error('bad response');
+      return await response.json();
+    } finally {
+      window.clearTimeout(timer);
+    }
+  }
 
   function applyStats(data: Stats) {
     const setText = (id: string, value: string | number) => {
@@ -219,19 +259,16 @@ import { DIRECTORY_URL } from '../data/site';
       ).join('');
     }
 
-    const share = document.getElementById('dc-share-bars');
-    if (share) {
-      share.innerHTML = byDc.map((d) =>
-        `<div class="chart-row dc-${key(d.dc)}"><span>${esc(d.dc)}</span><i><b style="--w:${d.percent}%"></b></i><em>${d.percent.toFixed(1)}%</em></div>`
-      ).join('');
-    }
-
-    const top = [...data.worlds].sort((a, b) => b.relayers - a.relayers).slice(0, 8);
-    const max = top[0]?.relayers || 1;
-    const bars = document.getElementById('world-bars');
-    if (bars) {
-      bars.innerHTML = top.map((w) =>
-        `<div class="world-${key(w.dc)}"><span>${esc(w.world)}</span><i><b style="--w:${(w.relayers / max) * 100}%"></b></i><em>${w.relayers}</em></div>`
+    const leaders = [...data.worlds]
+      .filter((w) => w.relayers > 0)
+      .sort((a, b) => b.relayers - a.relayers)
+      .slice(0, 5);
+    const leaderList = document.getElementById('leader-list');
+    if (leaderList) {
+      leaderList.innerHTML = leaders.map((w, i) =>
+        `<li><span class="rank">${i + 1}</span><span class="leader-world">${esc(w.world)}</span>` +
+        `<span class="leader-dc"><span class="swatch" style="background:${dcChartColor(w.dc)}"></span>${esc(dcAbbr(w.dc))}</span>` +
+        `<b>${w.relayers}</b></li>`
       ).join('');
     }
 
@@ -239,7 +276,7 @@ import { DIRECTORY_URL } from '../data/site';
     if (cards) {
       cards.innerHTML = byDc.map((d) => {
         const rows = data.worlds.filter((w) => w.dc === d.dc).sort((a, b) => b.relayers - a.relayers);
-        return `<div class="dc-card" style="--card-color:${dcChartColor(d.dc)}">
+        return `<div class="dc-card dc-${dcKey(d.dc)}" style="--card-color:${dcChartColor(d.dc)}">
           <h4>${esc(d.dc)} <span>${d.relayers} relayers</span></h4>
           <table><thead><tr><th>World</th><th>#</th><th>% DC</th><th>% total</th></tr></thead><tbody>
           ${rows.map((w) => `<tr><td>${esc(w.world)}</td><td>${w.relayers}</td><td>${w.percentDc.toFixed(1)}%</td><td>${w.percentTotal.toFixed(1)}%</td></tr>`).join('')}
@@ -281,8 +318,7 @@ import { DIRECTORY_URL } from '../data/site';
   if (document.getElementById('stat-total')) {
     const sankeyEl = document.getElementById('coverage-sankey');
     if (sankeyEl) drawSankey(sankeyEl, FALLBACK_STATS);
-    fetch('/api/stats')
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error('bad response'))))
+    fetchJson('/api/stats')
       .then((data) => {
         if (!isStats(data)) throw new Error('bad payload');
         applyStats(data);
@@ -318,10 +354,11 @@ import { DIRECTORY_URL } from '../data/site';
     let loadFailed = false;
 
     function tagFor(r: Relayer) {
-      const k = key(r.dc);
-      const wk = key(r.world);
+      // World tags carry their data center's colour, matching the world strip
+      // and the per-world cards.
+      const k = dcKey(r.dc);
       return `<td class="cell-dc"><span class="sheet-tag dc-${k}">${esc(r.dc)}</span></td>
-              <td class="cell-world"><span class="sheet-tag world-${wk}">${esc(r.world)}</span></td>`;
+              <td class="cell-world"><span class="sheet-tag world-${k}">${esc(r.world)}</span></td>`;
     }
 
     function render() {
@@ -353,8 +390,7 @@ import { DIRECTORY_URL } from '../data/site';
     prevBtn?.addEventListener('click', () => { if (page > 1) { page--; render(); } });
     nextBtn?.addEventListener('click', () => { page++; render(); });
 
-    fetch('/api/relayers')
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error('bad response'))))
+    fetchJson('/api/relayers')
       .then((data) => {
         const list = (data as { relayers?: unknown }).relayers;
         if (!Array.isArray(list) || !list.every(isRelayer)) throw new Error('bad payload');
@@ -369,7 +405,7 @@ import { DIRECTORY_URL } from '../data/site';
       .catch(() => {
         loadFailed = true;
         render();
-        if (status) status.innerHTML = `<span class="error">The live directory is temporarily unavailable. <a href="${DIRECTORY_URL}" target="_blank" rel="noopener noreferrer">Open the full directory ↗</a></span>`;
+        if (status) status.innerHTML = `<span class="error">The live directory is temporarily unavailable. <a href="${DIRECTORY_URL}" target="_blank" rel="noopener noreferrer" title="Open the network Google Sheet in a new tab">Open the full directory ↗</a></span>`;
       });
   }
 
