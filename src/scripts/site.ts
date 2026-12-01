@@ -130,6 +130,15 @@ import { DIRECTORY_URL } from '../data/site';
     const maxLines = 6;
     const allWorlds = [...new Set(entries.map(chatWorld).filter(Boolean))].sort((a, b) => a.localeCompare(b));
 
+    // Both landing-page chat cards share one filter; changing it in either card
+    // updates both immediately and persists once.
+    const filter = loadChatFilter();
+    const syncers: Array<() => void> = [];
+    function applyFilter(): void {
+      writePref(CHAT_FILTER_KEY, JSON.stringify(filter));
+      syncers.forEach((sync) => sync());
+    }
+
     function stamp(offsetSec: number): string {
       const d = new Date(Date.now() - offsetSec * 1000);
       const h = d.getHours();
@@ -159,7 +168,6 @@ import { DIRECTORY_URL } from '../data/site';
 
     document.querySelectorAll<HTMLElement>('[data-log-list]').forEach((container) => {
       const card = container.closest<HTMLElement>('.chat-card');
-      const filter = loadChatFilter();
       const chips = card ? [...card.querySelectorAll<HTMLButtonElement>('[data-chat-cwl]')] : [];
       // The explicit generic trips over @cloudflare/workers-types' `Element`, so
       // cast the result instead of passing a type argument to querySelector.
@@ -173,9 +181,6 @@ import { DIRECTORY_URL } from '../data/site';
         worldSelect.value = filter.world;
       }
 
-      function persist(): void {
-        writePref(CHAT_FILTER_KEY, JSON.stringify(filter));
-      }
       function updateChips(): void {
         chips.forEach((chip) => {
           const n = Number(chip.dataset.chatCwl);
@@ -215,8 +220,13 @@ import { DIRECTORY_URL } from '../data/site';
         container.scrollTop = container.scrollHeight;
       }
 
-      updateChips();
-      seed();
+      function sync(): void {
+        if (worldSelect) worldSelect.value = filter.world;
+        updateChips();
+        seed();
+      }
+      syncers.push(sync);
+      sync();
 
       if (!reduceMotion) {
         (function tick(): void {
@@ -236,15 +246,12 @@ import { DIRECTORY_URL } from '../data/site';
           // Turning the last one off is a shortcut back to "show everything".
           if (!set.size) set = new Set(CHAT_CWLS);
           filter.cwls = set.size === CHAT_CWLS.length ? [] : [...set].sort((a, b) => a - b);
-          updateChips();
-          persist();
-          seed();
+          applyFilter();
         });
       });
       worldSelect?.addEventListener('change', () => {
         filter.world = worldSelect.value;
-        persist();
-        seed();
+        applyFilter();
       });
 
       const form = card?.querySelector<HTMLFormElement>('.chat-compose') ?? null;

@@ -130,6 +130,10 @@ function placeText(worlds: WorldBand[]): number {
 }
 
 export function drawSankey(container: HTMLElement, stats: Stats): void {
+  // A redraw replaces the bars under the pointer, so their leave handlers never
+  // fire; clear any tooltip left over from the previous diagram.
+  if (tipEl) tipEl.hidden = true;
+
   const svg = el('svg', {
     role: 'img',
     'aria-label': 'Sankey diagram of relayer coverage from the NA Relay Network through data centers to worlds',
