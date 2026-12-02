@@ -20,10 +20,10 @@ const valid = {
 describe('/api/join', () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it('rejects invalid JSON, null, arrays, and missing required fields', async () => {
-    expect((await onRequestPost({ request: request('not json'), env: {} })).status).toBe(400);
-    expect((await onRequestPost({ request: request(null), env: {} })).status).toBe(400);
-    expect((await onRequestPost({ request: request([]), env: {} })).status).toBe(400);
+  it('rejects invalid JSON, null, arrays, scalars, and missing required fields', async () => {
+    for (const value of ['not json', null, [], [{ name: 'Aeryn' }], 'hello', 123, true, false, '']) {
+      expect((await onRequestPost({ request: request(value), env: {} })).status, String(value)).toBe(400);
+    }
     expect((await onRequestPost({ request: request({ ...valid, message: '' }), env: {} })).status).toBe(400);
   });
 

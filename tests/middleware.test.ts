@@ -11,7 +11,6 @@ const REQUIRED_HEADERS = [
   'Permissions-Policy',
   'Cross-Origin-Opener-Policy',
   'Strict-Transport-Security',
-  'Content-Security-Policy',
 ] as const;
 
 describe('Pages Functions security middleware', () => {
