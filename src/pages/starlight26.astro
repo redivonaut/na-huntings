@@ -1,221 +1,1247 @@
 ---
-const trainDates = [
-  'Mon Dec 14',
-  'Tue Dec 15',
-  'Wed Dec 16',
-  'Thu Dec 17',
-  'Fri Dec 18',
-  'Sat Dec 19',
-  'Sun Dec 20',
-  'Mon Dec 21',
-  'Tue Dec 22',
-  'Wed Dec 23',
-  'Thu Dec 24',
+type TimeKey = 'morning' | 'afternoon' | 'evening';
+
+interface TimeBlock {
+  key: TimeKey;
+  label: string;
+  icon: keyof typeof ICONS;
+}
+
+interface Run {
+  world?: string;
+  conductor?: string;
+  expansions?: string;
+}
+
+interface Day {
+  iso: string;
+  label: string;
+  tag?: string;
+}
+
+const ICONS = {
+  sunrise:
+    '<path d="M3 18h18"/><path d="M7 18a5 5 0 0 1 10 0"/><path d="M12 4v3M5.6 7.6 7.7 9.7M18.4 7.6 16.3 9.7"/>',
+  sun:
+    '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/>',
+  moon: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/>',
+} as const;
+
+const TIMES: TimeBlock[] = [
+  { key: 'morning', label: 'Morning', icon: 'sunrise' },
+  { key: 'afternoon', label: 'Afternoon', icon: 'sun' },
+  { key: 'evening', label: 'Evening', icon: 'moon' },
 ];
+
+const RUN_FIELDS: (keyof Run)[] = ['world', 'conductor', 'expansions'];
+
+const DAYS: Day[] = [
+  { iso: '2026-12-18', label: 'Fri, Dec 18' },
+  { iso: '2026-12-19', label: 'Sat, Dec 19' },
+  { iso: '2026-12-20', label: 'Sun, Dec 20' },
+  { iso: '2026-12-21', label: 'Mon, Dec 21' },
+  { iso: '2026-12-22', label: 'Tue, Dec 22' },
+  { iso: '2026-12-23', label: 'Wed, Dec 23' },
+  { iso: '2026-12-24', label: 'Thu, Dec 24', tag: 'Christmas Eve' },
+  { iso: '2026-12-25', label: 'Fri, Dec 25', tag: 'Christmas Day' },
+];
+
+// Fill in a run as conductors confirm it. Leave a field out to show “TBA”.
+// Example:
+// '2026-12-20': {
+//   evening: { world: 'Gilgamesh', conductor: 'Takeru Yamato', expansions: 'Dawntrail' },
+// },
+const RUNS: Partial<Record<string, Partial<Record<TimeKey, Run>>>> = {};
+
+const pageTitle = 'Starlight Celebration 2026 — Hunt Train Schedule';
+const pageDescription =
+  'Starlight Celebration 2026 hunt trains with Midgardsormr and Siren, running morning, afternoon and evening from December 18 through Christmas Day.';
 ---
 
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="color-scheme" content="light dark" />
-  <title>Starlight Celebration 2026</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#0e1a13" />
+    <script is:inline>
+      (function () {
+        try {
+          var pref = localStorage.getItem('nahunts-theme-pref');
+          if (pref !== 'light' && pref !== 'dark' && pref !== 'auto') {
+            var legacy = localStorage.getItem('nahunts-theme');
+            pref = legacy === 'light' || legacy === 'dark' ? legacy : 'auto';
+          }
+          var systemDark =
+            window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = pref === 'auto' ? (systemDark ? 'dark' : 'light') : pref;
+          document.documentElement.setAttribute('data-theme', theme);
+          document.documentElement.setAttribute('data-theme-pref', pref);
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      })();
+    </script>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23e0bb66' d='M12 .8 13.8 3.4 12 6 10.2 3.4Z'/%3E%3Cpath fill='%2343855a' d='M12 5.4 9.3 10.4h5.4Z'/%3E%3Cpath fill='%2343855a' d='M12 9 7.5 14.8h9Z'/%3E%3Cpath fill='%2343855a' d='M12 12.8 5.6 20h12.8Z'/%3E%3Crect fill='%237a5230' x='10.9' y='20' width='2.2' height='2.6' rx='.5'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Lora:wght@400;500;600&amp;display=swap"
+      rel="stylesheet"
+    />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDescription} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:type" content="website" />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0e1a13;
+        --surface: #14241a;
+        --surface-2: #1b2f22;
+        --text: #f4eeda;
+        --muted: #bac4ae;
+        --cream: #f7f1dd;
+        --evergreen: #1f4030;
+        --gold: #e0bb66;
+        --holly: #8f2f2f;
+        --head-text: #e8c97a;
+        --accent: #e0bb66;
+        --line: rgba(224, 187, 102, 0.2);
+        --line-strong: rgba(224, 187, 102, 0.42);
+        --separator: rgba(244, 238, 218, 0.13);
+        --shadow: 0 30px 60px rgba(0, 0, 0, 0.55);
+        --row-hover: rgba(224, 187, 102, 0.09);
+        --row-active: #23402e;
+        --head-glow: rgba(224, 187, 102, 0.1);
+        --snow: rgba(247, 241, 221, 0.6);
+        --snow-soft: rgba(232, 201, 122, 0.45);
+        --plaid-green: rgba(76, 112, 88, 0.09);
+        --plaid-red: rgba(160, 76, 66, 0.16);
+        --plaid-gold: rgba(214, 184, 128, 0.08);
+        --plaid-hair: rgba(240, 235, 220, 0.05);
+        --wrap:
+          repeating-linear-gradient(
+            0deg,
+            transparent 0 88px,
+            var(--plaid-hair) 88px 89px,
+            transparent 89px 96px
+          ),
+          repeating-linear-gradient(
+            90deg,
+            transparent 0 88px,
+            var(--plaid-hair) 88px 89px,
+            transparent 89px 96px
+          ),
+          repeating-linear-gradient(
+            0deg,
+            transparent 0 80px,
+            var(--plaid-gold) 80px 82px,
+            transparent 82px 96px
+          ),
+          repeating-linear-gradient(
+            90deg,
+            transparent 0 80px,
+            var(--plaid-gold) 80px 82px,
+            transparent 82px 96px
+          ),
+          repeating-linear-gradient(
+            0deg,
+            transparent 0 60px,
+            var(--plaid-red) 60px 70px,
+            transparent 70px 96px
+          ),
+          repeating-linear-gradient(
+            90deg,
+            transparent 0 60px,
+            var(--plaid-red) 60px 70px,
+            transparent 70px 96px
+          ),
+          repeating-linear-gradient(
+            0deg,
+            transparent 0 14px,
+            var(--plaid-green) 14px 52px,
+            transparent 52px 96px
+          ),
+          repeating-linear-gradient(
+            90deg,
+            transparent 0 14px,
+            var(--plaid-green) 14px 52px,
+            transparent 52px 96px
+          );
+        --display: 'Cormorant Garamond', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
+        --body-font: 'Lora', Georgia, 'Times New Roman', serif;
+        --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        --sky:
+          radial-gradient(1.5px 1.5px at 12% 18%, rgba(247, 241, 221, 0.4), transparent 100%),
+          radial-gradient(1px 1px at 28% 64%, rgba(224, 187, 102, 0.55), transparent 100%),
+          radial-gradient(1.5px 1.5px at 44% 9%, rgba(247, 241, 221, 0.3), transparent 100%),
+          radial-gradient(1px 1px at 61% 38%, rgba(247, 241, 221, 0.35), transparent 100%),
+          radial-gradient(1.5px 1.5px at 79% 15%, rgba(224, 187, 102, 0.45), transparent 100%),
+          radial-gradient(1px 1px at 90% 55%, rgba(247, 241, 221, 0.3), transparent 100%),
+          radial-gradient(1.5px 1.5px at 72% 82%, rgba(247, 241, 221, 0.25), transparent 100%),
+          radial-gradient(1px 1px at 34% 88%, rgba(224, 187, 102, 0.4), transparent 100%),
+          radial-gradient(70rem 46rem at 12% -12%, rgba(43, 90, 63, 0.34), transparent 60%),
+          radial-gradient(55rem 38rem at 92% -4%, rgba(224, 187, 102, 0.08), transparent 55%);
+      }
 
-    :root {
-      --bg: #0b1a0b;
-      --surface: #122a12;
-      --surface-2: #163316;
-      --row-alt: #1a3d1a;
-      --text: #f5f5f0;
-      --muted: #a8b8a8;
-      --accent: #c41e3a;
-      --accent-strong: #8f162b;
-      --gold: #d4af37;
-      --cream: #f5f5f0;
-      --line: rgba(196, 30, 58, 0.35);
-      --shadow: rgba(0, 0, 0, 0.5);
-    }
+      [data-theme='light'] {
+        color-scheme: light;
+        --bg: #f7f1e1;
+        --surface: #fffdf4;
+        --surface-2: #ede4cc;
+        --text: #1e2a22;
+        --muted: #4c5b4f;
+        --cream: #fdf8ea;
+        --evergreen: #2c5038;
+        --gold: #7d5310;
+        --holly: #8f2f2f;
+        --head-text: #fbf6e7;
+        --accent: #2c5038;
+        --line: rgba(44, 80, 56, 0.22);
+        --line-strong: rgba(44, 80, 56, 0.42);
+        --separator: rgba(30, 42, 34, 0.14);
+        --shadow: 0 24px 50px rgba(44, 60, 40, 0.14);
+        --row-hover: rgba(44, 80, 56, 0.07);
+        --row-active: #e4dabd;
+        --head-glow: rgba(44, 80, 56, 0.1);
+        --snow: rgba(255, 255, 255, 0.85);
+        --snow-soft: rgba(157, 121, 46, 0.28);
+        --plaid-green: rgba(52, 88, 64, 0.06);
+        --plaid-red: rgba(150, 88, 80, 0.1);
+        --plaid-gold: rgba(135, 105, 60, 0.07);
+        --plaid-hair: rgba(52, 88, 64, 0.08);
+        --sky:
+          radial-gradient(60rem 40rem at 15% -10%, rgba(44, 80, 56, 0.1), transparent 60%),
+          radial-gradient(50rem 35rem at 90% 0%, rgba(143, 47, 47, 0.06), transparent 55%);
+      }
 
-    html { background: var(--bg); color: var(--text); }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
 
-    body {
-      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background:
-        radial-gradient(circle at 20% 30%, rgba(196, 30, 58, 0.08), transparent 40%),
-        radial-gradient(circle at 80% 70%, rgba(212, 175, 55, 0.06), transparent 40%),
-        var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-      min-height: 100vh;
-      padding: 2.5rem 1rem;
-    }
+      html {
+        background: var(--bg);
+        scroll-behavior: smooth;
+      }
 
-    .container {
-      max-width: 860px;
-      margin: 0 auto;
-    }
+      body {
+        min-height: 100vh;
+        background: var(--sky), var(--bg);
+        color: var(--text);
+        font-family: var(--body-font);
+        font-size: 1.02rem;
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+      }
 
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      box-shadow: 0 20px 40px var(--shadow);
-      border-radius: 12px;
-      overflow: hidden;
-    }
+      /* Gift-wrap texture: a soft tartan plaid of green, red and gold bands. */
+      body::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        background-image: var(--wrap);
+      }
 
-    .card-head {
-      background: linear-gradient(135deg, var(--accent-strong), var(--accent));
-      padding: 1.75rem 2rem;
-      color: var(--cream);
-    }
+      /* Falling snow: a slowly drifting tiled layer behind the content. */
+      body::after {
+        content: '';
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        background-image:
+          radial-gradient(2px 2px at 12% 22%, var(--snow), transparent 60%),
+          radial-gradient(1.5px 1.5px at 28% 68%, var(--snow-soft), transparent 60%),
+          radial-gradient(2px 2px at 43% 12%, var(--snow), transparent 60%),
+          radial-gradient(1px 1px at 57% 44%, var(--snow-soft), transparent 60%),
+          radial-gradient(2px 2px at 71% 78%, var(--snow), transparent 60%),
+          radial-gradient(1.5px 1.5px at 86% 31%, var(--snow-soft), transparent 60%),
+          radial-gradient(1px 1px at 93% 63%, var(--snow), transparent 60%),
+          radial-gradient(1.5px 1.5px at 8% 86%, var(--snow-soft), transparent 60%);
+        background-size: 620px 620px;
+        animation: snowfall 48s linear infinite;
+      }
+      @keyframes snowfall {
+        from {
+          background-position: 0 -620px;
+        }
+        to {
+          background-position: 0 0;
+        }
+      }
 
-    .card-head h1 {
-      font-size: 1.75rem;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-      text-shadow: 0 1px 2px rgba(0,0,0,0.3);
-    }
+      .wrap {
+        width: min(100% - 2rem, 900px);
+        margin-inline: auto;
+      }
 
-    table {
-      width: 100%;
-      border-collapse: separate;
-      border-spacing: 0;
-      background: var(--surface-2);
-    }
+      .skip-link {
+        position: fixed;
+        left: 1rem;
+        top: -4rem;
+        z-index: 100;
+        background: var(--holly);
+        color: var(--cream);
+        padding: 0.6rem 1rem;
+        font-weight: 700;
+      }
+      .skip-link:focus {
+        top: 1rem;
+      }
 
-    th, td {
-      text-align: left;
-      padding: 1rem 1.25rem;
-      border-bottom: 1px solid var(--line);
-      vertical-align: middle;
-    }
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
 
-    th {
-      background: var(--accent);
-      color: var(--cream);
-      font-size: 0.68rem;
-      text-transform: uppercase;
-      letter-spacing: 0.16em;
-      font-weight: 800;
-      border-bottom: 2px solid var(--gold);
-      border-top: none;
-    }
+      a:focus-visible,
+      button:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+      }
 
-    th:first-child { border-left: none; }
+      /* ---------- Top bar ---------- */
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        background: var(--bg);
+        background: color-mix(in srgb, var(--bg) 92%, transparent);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--line);
+      }
+      .topbar-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 1.1rem 0;
+      }
+      .brand {
+        display: inline-flex;
+        align-items: baseline;
+        color: var(--text);
+        font-family: var(--display);
+        font-size: 1.18rem;
+        font-weight: 600;
+        letter-spacing: 0.015em;
+        white-space: nowrap;
+      }
+      .brand-sub {
+        color: var(--muted);
+      }
+      .brand-mark {
+        width: 16px;
+        height: 16px;
+        flex: none;
+        align-self: center;
+        margin-right: 0.15rem;
+        color: var(--gold);
+        fill: currentColor;
+      }
+      .icon-btn {
+        display: inline-grid;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: transparent;
+        color: var(--text);
+        cursor: pointer;
+        transition:
+          border-color 0.2s ease,
+          color 0.2s ease;
+      }
+      .icon-btn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .icon-btn svg {
+        width: 17px;
+        height: 17px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        transition: transform 0.25s ease;
+      }
+      .icon-btn:hover svg {
+        transform: rotate(12deg);
+      }
+      .icon-sun {
+        display: none;
+      }
+      :root:not([data-theme='light']) .icon-moon {
+        display: none;
+      }
+      :root:not([data-theme='light']) .icon-sun {
+        display: block;
+      }
 
-    td {
-      color: var(--text);
-      font-size: 0.9rem;
-    }
+      /* ---------- Hero ---------- */
+      .hero {
+        padding: 4.5rem 0 2.5rem;
+        max-width: 42rem;
+        margin-inline: auto;
+        text-align: center;
+      }
+      h1 {
+        font-family: var(--display);
+        font-size: clamp(2.5rem, 7.5vw, 4.1rem);
+        font-weight: 500;
+        line-height: 1.02;
+        letter-spacing: -0.012em;
+        text-wrap: balance;
+      }
+      .year {
+        color: var(--accent);
+        font-style: italic;
+      }
+      .lead {
+        max-width: 35rem;
+        margin: 1.25rem auto 0;
+        color: var(--muted);
+        font-size: 1.03rem;
+        text-wrap: pretty;
+      }
 
-    tr:last-child td {
-      border-bottom: none;
-    }
+      .ornament {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 1rem;
+        color: var(--gold);
+      }
+      .ornament svg {
+        width: 168px;
+        max-width: 100%;
+        height: auto;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.2;
+      }
+      .ornament circle,
+      .ornament .ornament-star {
+        fill: currentColor;
+        stroke: none;
+      }
 
-    tr:hover td {
-      background: rgba(196, 30, 58, 0.12);
-      transition: background 0.15s ease;
-    }
+      @keyframes rise {
+        from {
+          opacity: 0;
+          transform: translateY(12px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      .hero {
+        animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      .board {
+        animation: rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+      }
 
-    /* Day grouping */
-    .date-cell {
-      font-weight: 800;
-      color: var(--cream);
-      background: var(--surface);
-      border-left: 3px solid var(--gold);
-      border-bottom: none;
-      font-size: 0.78rem;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      white-space: nowrap;
-    }
+      /* ---------- Countdown ---------- */
+      .countdown {
+        max-width: 24rem;
+        margin: 2rem auto 0;
+        padding: 1rem 1.15rem 1.1rem;
+        border: 1px solid var(--line-strong);
+        border-radius: 14px;
+        background:
+          linear-gradient(120deg, var(--head-glow), transparent 70%),
+          var(--surface);
+        text-align: center;
+      }
+      .countdown-title {
+        color: var(--accent);
+        font-family: var(--mono);
+        font-size: 0.58rem;
+        font-weight: 700;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+      .countdown-when {
+        margin-top: 0.15rem;
+        color: var(--muted);
+        font-size: 0.82rem;
+      }
+      .countdown-local {
+        margin-top: 0.2rem;
+        color: var(--muted);
+        font-size: 0.8rem;
+      }
+      .countdown-local[hidden] {
+        display: none;
+      }
+      .clock {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0.45rem;
+        margin-top: 0.9rem;
+      }
+      .clock[hidden],
+      .done[hidden] {
+        display: none;
+      }
+      .unit {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-width: 0;
+        padding: 0.45rem 0.2rem 0.4rem;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--surface-2);
+        transition: border-color 0.2s ease;
+      }
+      .unit:hover {
+        border-color: var(--line-strong);
+      }
+      .num {
+        color: var(--text);
+        font-family: var(--mono);
+        font-size: 1.35rem;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.15;
+      }
+      .unit-label {
+        margin-top: 0.1rem;
+        color: var(--muted);
+        font-family: var(--mono);
+        font-size: 0.65rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+      .done {
+        margin-top: 0.9rem;
+        color: var(--accent);
+        font-size: 0.82rem;
+      }
 
-    .date-cell + td.time-block { border-left: none; }
+      /* ---------- Departure board ---------- */
+      .board {
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: var(--surface);
+        box-shadow: var(--shadow);
+        margin-top: 2.5rem;
+        scroll-margin-top: 5.5rem;
+      }
+      .board-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 1.05rem 1.25rem;
+        border-bottom: 1px solid var(--line);
+        border-radius: 14px 14px 0 0;
+        background:
+          linear-gradient(120deg, var(--head-glow), transparent 65%),
+          var(--surface-2);
+      }
+      .board-head h2 {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-family: var(--mono);
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+      }
+      .board-star {
+        width: 11px;
+        height: 11px;
+        flex: none;
+        fill: var(--gold);
+      }
 
-    .time-block {
-      color: var(--gold);
-      font-weight: 700;
-      font-size: 0.82rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      border-bottom: none;
-    }
+      table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        table-layout: fixed;
+      }
+      thead th {
+        background: var(--evergreen);
+        color: var(--head-text);
+        padding: 0.7rem 1.1rem;
+        border-bottom: 2px solid rgba(247, 241, 221, 0.45);
+        font-family: var(--mono);
+        font-size: 0.65rem;
+        font-weight: 700;
+        letter-spacing: 0.15em;
+        text-align: left;
+        text-transform: uppercase;
+        overflow-wrap: anywhere;
+      }
+      thead th:nth-child(1) {
+        width: 22%;
+      }
+      thead th:nth-child(2) {
+        width: 28%;
+      }
+      thead th:nth-child(3) {
+        width: 28%;
+      }
+      thead th:nth-child(4) {
+        width: 22%;
+      }
 
-    /* Alternating day tint */
-    tr:nth-child(odd) td.empty-cell { background: var(--surface-2); }
-    tr:nth-child(even) td.empty-cell { background: var(--row-alt); }
+      .date-row {
+        display: block;
+        list-style: none;
+        padding: 0.62rem 1.1rem;
+        border-bottom: 1px solid var(--line);
+        border-left: 3px solid var(--accent);
+        background: var(--surface-2);
+        color: var(--accent);
+        font-family: var(--mono);
+        font-size: 0.66rem;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        text-align: left;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: background 0.15s ease;
+      }
+      .date-row::-webkit-details-marker {
+        display: none;
+      }
+      .date-row::marker {
+        content: '';
+      }
+      .date-row:hover {
+        background: var(--row-active);
+      }
+      .date-row:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: -3px;
+      }
+      .day + .day {
+        border-top: 1px solid var(--line);
+      }
+      .day:last-child {
+        border-radius: 0 0 14px 14px;
+        overflow: hidden;
+      }
+      @keyframes unfold {
+        from {
+          opacity: 0;
+          transform: translateY(-6px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      .day[open] > table {
+        animation: unfold 0.24s ease-out both;
+      }
+      .date-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+      .date-main {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        transition: transform 0.2s ease;
+      }
+      .date-row:hover .date-main {
+        transform: translateX(3px);
+      }
+      .chevron {
+        width: 12px;
+        height: 12px;
+        color: var(--accent);
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.4;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        transition: transform 0.24s cubic-bezier(0.34, 1.4, 0.64, 1);
+      }
+      .day[open] .chevron {
+        transform: rotate(90deg);
+      }
+      .day-tag {
+        border: 1px solid rgba(247, 241, 221, 0.4);
+        border-radius: 999px;
+        padding: 0.14rem 0.5rem;
+        color: var(--cream);
+        background: var(--holly);
+        font-size: 0.65rem;
+        letter-spacing: 0.12em;
+      }
 
-    td.empty-cell {
-      color: var(--muted);
-      font-size: 0.8rem;
-      font-style: italic;
-      border-bottom: none;
-    }
+      .slot th,
+      .slot td {
+        padding: 0.7rem 1.1rem;
+        border-bottom: 1px solid var(--separator);
+        transition: background 0.15s ease;
+      }
+      .slot:hover th,
+      .slot:hover td {
+        background: var(--row-hover);
+      }
+      .day tr.slot:last-child th,
+      .day tr.slot:last-child td {
+        border-bottom: 0;
+      }
 
-    td.empty-cell::before {
-      content: '—';
-      opacity: 0.5;
-    }
+      .time {
+        color: var(--accent);
+        font-family: var(--mono);
+        font-size: 0.65rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        text-align: left;
+      }
+      .time svg {
+        width: 14px;
+        height: 14px;
+        margin-right: 0.4rem;
+        vertical-align: -2px;
+        color: var(--muted);
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .slot td {
+        color: var(--text);
+        font-size: 0.86rem;
+        overflow-wrap: anywhere;
+      }
+      .slot td.empty {
+        color: var(--muted);
+      }
+      .dash {
+        opacity: 0.9;
+      }
 
-    .today-row td.empty-cell { color: var(--gold); font-weight: 700; }
-    .today-row td.empty-cell::before { content: 'Dec 25'; opacity: 0.9; }
+      main {
+        position: relative;
+        z-index: 1;
+        padding-bottom: 3rem;
+      }
 
-    @media (max-width: 600px) {
-      body { padding: 1rem; }
-      .card-head { padding: 1.25rem 1.5rem; }
-      .card-head h1 { font-size: 1.4rem; }
-      th, td { padding: 0.75rem 0.85rem; font-size: 0.8rem; }
-      .date-cell { font-size: 0.7rem; }
-    }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <div class="card">
-      <div class="card-head">
-        <h1>Starlight Celebration 2026</h1>
+      @media (max-width: 620px) {
+        .wrap {
+          width: min(100% - 1.25rem, 900px);
+        }
+        .hero {
+          padding: 3rem 0 2rem;
+        }
+        .board-head {
+          padding: 0.9rem 1rem;
+        }
+        .brand-sub {
+          display: none;
+        }
+        thead th {
+          padding: 0.6rem;
+          font-size: 0.65rem;
+          letter-spacing: 0.06em;
+        }
+        thead th:nth-child(1) {
+          width: 26%;
+        }
+        thead th:nth-child(2) {
+          width: 24%;
+        }
+        thead th:nth-child(3) {
+          width: 24%;
+        }
+        thead th:nth-child(4) {
+          width: 26%;
+        }
+        .date-row {
+          padding: 0.55rem 0.75rem;
+          font-size: 0.65rem;
+        }
+        .slot th,
+        .slot td {
+          padding: 0.65rem 0.75rem;
+        }
+        .time {
+          font-size: 0.65rem;
+          letter-spacing: 0.06em;
+        }
+        .time svg {
+          display: none;
+        }
+        .slot td {
+          font-size: 0.76rem;
+        }
+        main {
+          padding-bottom: 2rem;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        body::after {
+          animation: none;
+        }
+        .hero,
+        .board,
+        .day[open] > table {
+          animation: none;
+        }
+        .slot th,
+        .slot td,
+        .date-row,
+        .chevron,
+        .date-main,
+        .icon-btn,
+        .icon-btn svg,
+        .unit {
+          transition: none;
+        }
+        .date-row:hover .date-main,
+        .icon-btn:hover svg {
+          transform: none;
+        }
+      }
+
+      @media (forced-colors: active) {
+        body::before,
+        body::after {
+          display: none;
+        }
+        .ornament,
+        .brand-mark,
+        .board-star {
+          color: CanvasText;
+          fill: CanvasText;
+        }
+        .date-row,
+        .slot th,
+        .slot td,
+        thead th {
+          border-color: CanvasText;
+        }
+      }
+
+      @media print {
+        :root,
+        [data-theme='light'] {
+          --bg: #fff;
+          --surface: #fff;
+          --surface-2: #fff;
+          --text: #111;
+          --muted: #444;
+          --cream: #fff;
+          --evergreen: #2c5038;
+          --gold: #7d5310;
+          --holly: #8f2f2f;
+          --head-text: #fff;
+          --accent: #2c5038;
+          --line: #bbb;
+          --line-strong: #999;
+          --separator: #ddd;
+          --shadow: none;
+          --row-hover: transparent;
+          --row-active: transparent;
+          --head-glow: transparent;
+          --snow: transparent;
+          --snow-soft: transparent;
+          --wrap: none;
+        }
+        body {
+          background: #fff;
+        }
+        body::before,
+        body::after {
+          display: none;
+        }
+        .topbar,
+        .skip-link,
+        .ornament,
+        .board-star {
+          display: none;
+        }
+        .clock,
+        .done {
+          display: none;
+        }
+        thead th {
+          color: #111;
+          background: none;
+          border-bottom: 1px solid #999;
+        }
+        .day-tag {
+          color: #111;
+          background: none;
+          border-color: #999;
+        }
+        .board {
+          box-shadow: none;
+        }
+        .hero,
+        .board,
+        .day[open] > table {
+          animation: none;
+        }
+        .chevron {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#schedule">Skip to the schedule</a>
+
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <span class="brand">
+          <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2 8.8 8h6.4Z" />
+            <path d="M12 6.2 6.8 13h10.4Z" />
+            <path d="M12 10.6 4.8 18h14.4Z" />
+            <rect x="10.9" y="18" width="2.2" height="3.2" rx="0.5" />
+          </svg>
+          NA Hunts&nbsp;<span class="brand-sub">Relay Network</span>
+        </span>
+        <button
+          class="icon-btn theme-toggle"
+          id="theme-toggle"
+          type="button"
+          aria-label="Toggle color theme"
+          title="Toggle theme"
+        >
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z" />
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1" />
+          </svg>
+        </button>
       </div>
-      <table>
-        <thead>
-          <tr>
-            <th>Date</th>
-            <th>Time</th>
-            <th>World</th>
-            <th>Conductor</th>
-            <th>Expansion(s)</th>
-          </tr>
-        </thead>
-        <tbody>
-          {trainDates.map((date) => {
-            const isLastDay = date === 'Thu Dec 24';
-            return [
-              <tr class={isLastDay ? 'today-row' : ''}>
-                <td class="date-cell" rowspan="3">{date}</td>
-                <td class="time-block">Morning</td>
-                <td class="empty-cell"></td>
-                <td class="empty-cell"></td>
-                <td class="empty-cell"></td>
-              </tr>,
-              <tr class={isLastDay ? 'today-row' : ''}>
-                <td class="time-block">Afternoon</td>
-                <td class="empty-cell"></td>
-                <td class="empty-cell"></td>
-                <td class="empty-cell"></td>
-              </tr>,
-              <tr class={isLastDay ? 'today-row' : ''}>
-                <td class="time-block">Evening</td>
-                <td class="empty-cell"></td>
-                <td class="empty-cell"></td>
-                <td class="empty-cell"></td>
-              </tr>,
-            ];
-          })}
-        </tbody>
-      </table>
-    </div>
-  </div>
-</body>
+    </header>
+
+    <main class="wrap">
+      <section class="hero" aria-labelledby="page-title">
+        <p class="ornament" aria-hidden="true">
+          <svg viewBox="0 0 180 20" width="168" height="19">
+            <path d="M2 10h64" stroke-linecap="round" />
+            <path d="M114 10h64" stroke-linecap="round" />
+            <circle cx="80" cy="10" r="1.4" />
+            <circle cx="100" cy="10" r="1.4" />
+            <path class="ornament-star" d="M90 1.8l2.3 6.1 6.1 2.3-6.1 2.3L90 18.6l-2.3-6.1-6.1-2.3 6.1-2.3z" />
+          </svg>
+        </p>
+        <h1 id="page-title">Starlight Celebration <span class="year">2026</span></h1>
+        <p class="lead">
+          A holiday hunt train event with Midgardsormr and Siren. Morning, afternoon and evening
+          trains from December 18 through Christmas Day. Come join us and receive Starlight gifts
+          from our volunteers!
+        </p>
+
+        <div class="countdown">
+          <p class="countdown-title">First train departs</p>
+          <p class="countdown-when">
+            <time datetime="2026-12-18T09:00:00-04:00">Fri, Dec 18 · 9:00 AM AST</time>
+          </p>
+          <p class="countdown-local" data-countdown-local hidden>
+            Your time: <span data-countdown-local-time>—</span>
+          </p>
+          <div class="clock" data-countdown="2026-12-18T09:00:00-04:00" aria-hidden="true">
+            <span class="unit">
+              <span class="num" data-unit="days">—</span>
+              <span class="unit-label">days</span>
+            </span>
+            <span class="unit">
+              <span class="num" data-unit="hours">—</span>
+              <span class="unit-label">hours</span>
+            </span>
+            <span class="unit">
+              <span class="num" data-unit="mins">—</span>
+              <span class="unit-label">mins</span>
+            </span>
+            <span class="unit">
+              <span class="num" data-unit="secs">—</span>
+              <span class="unit-label">secs</span>
+            </span>
+          </div>
+          <p class="done" data-countdown-done role="status" hidden>
+            The first train has departed. Check the board for the rest of the event.
+          </p>
+          <p class="sr-only" data-countdown-note>
+            The first train departs Friday, December 18 at 9:00 AM Atlantic time.
+          </p>
+        </div>
+      </section>
+
+      <section class="board" id="schedule" aria-labelledby="board-title">
+        <div class="board-head">
+          <h2 id="board-title">
+            <svg class="board-star" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z" />
+            </svg>
+            Departure board
+          </h2>
+        </div>
+
+        {DAYS.map((day) => (
+          <details class="day" open>
+            <summary class="date-row">
+              <span class="date-inner">
+                <span class="date-main">
+                  <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m9 6 6 6-6 6" />
+                  </svg>
+                  <time datetime={day.iso}>{day.label}</time>
+                </span>
+                {day.tag && <span class="day-tag">{day.tag}</span>}
+              </span>
+            </summary>
+            <table>
+              <caption class="sr-only">{day.label} hunt train runs</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Time</th>
+                  <th scope="col">World</th>
+                  <th scope="col">Conductor</th>
+                  <th scope="col">Expansions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {TIMES.map((time) => {
+                  const run = RUNS[day.iso]?.[time.key];
+                  return (
+                    <tr class="slot">
+                      <th class="time" scope="row">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" set:html={ICONS[time.icon]} />
+                        {time.label}
+                      </th>
+                      {RUN_FIELDS.map((field) => {
+                        const value = run?.[field];
+                        return (
+                          <td class={value ? undefined : 'empty'}>
+                            {value ? (
+                              value
+                            ) : (
+                              <>
+                                <span class="dash" aria-hidden="true">
+                                  —
+                                </span>
+                                <span class="sr-only">To be announced</span>
+                              </>
+                            )}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </details>
+        ))}
+      </section>
+
+      <script is:inline>
+        // Progressive enhancement: every day ships open so print and no-JS
+        // visitors get the full schedule; collapse all but the first here.
+        (function () {
+          var days = document.querySelectorAll('details.day');
+          for (var i = 1; i < days.length; i += 1) {
+            days[i].open = false;
+          }
+        })();
+      </script>
+    </main>
+
+    <script is:inline>
+      (function () {
+        var root = document.documentElement;
+        var toggle = document.getElementById('theme-toggle');
+        if (!toggle) return;
+
+        var meta = document.querySelector('meta[name="theme-color"]');
+        var THEME_KEY = 'nahunts-theme-pref';
+        var LEGACY_THEME_KEY = 'nahunts-theme';
+        var query = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+        function read(key) {
+          try {
+            return localStorage.getItem(key);
+          } catch (e) {
+            return null;
+          }
+        }
+
+        function write(key, value) {
+          try {
+            localStorage.setItem(key, value);
+          } catch (e) {}
+        }
+
+        function normalisePref(value) {
+          return value === 'light' || value === 'dark' || value === 'auto' ? value : 'auto';
+        }
+
+        function resolvedTheme(pref) {
+          if (pref === 'auto') return query && query.matches ? 'dark' : 'light';
+          return pref;
+        }
+
+        var pref = normalisePref(read(THEME_KEY) || read(LEGACY_THEME_KEY));
+
+        function applyTheme(next, persist) {
+          pref = next;
+          var theme = resolvedTheme(next);
+          root.setAttribute('data-theme', theme);
+          root.setAttribute('data-theme-pref', next);
+          if (persist) write(THEME_KEY, next);
+
+          var after = next === 'auto' ? 'light' : next === 'light' ? 'dark' : 'auto';
+          var label =
+            after === 'auto'
+              ? 'Follow the system theme'
+              : after === 'light'
+                ? 'Switch to light mode'
+                : 'Switch to dark mode';
+          toggle.setAttribute('aria-label', 'Theme: ' + theme + '. ' + label + '.');
+          toggle.title = label;
+          if (meta) meta.setAttribute('content', theme === 'dark' ? '#0e1a13' : '#f7f1e1');
+        }
+
+        applyTheme(pref, false);
+
+        toggle.addEventListener('click', function () {
+          applyTheme(pref === 'auto' ? 'light' : pref === 'light' ? 'dark' : 'auto', true);
+        });
+
+        if (query && query.addEventListener) {
+          query.addEventListener('change', function () {
+            if (pref === 'auto') applyTheme('auto', false);
+          });
+        }
+      })();
+
+      (function () {
+        var clock = document.querySelector('[data-countdown]');
+        if (!clock) return;
+
+        var target = new Date(clock.getAttribute('data-countdown')).getTime();
+        var eventDate = new Date(target);
+        var local = document.querySelector('[data-countdown-local]');
+        var localTime = document.querySelector('[data-countdown-local-time]');
+        // Hide the converted line when the visitor's clock already matches Atlantic time.
+        if (local && localTime && eventDate.getTimezoneOffset() !== 240) {
+          try {
+            var localDate = new Intl.DateTimeFormat(undefined, {
+              weekday: 'short',
+              month: 'short',
+              day: 'numeric',
+            }).format(eventDate);
+            var localClock = new Intl.DateTimeFormat(undefined, {
+              hour: 'numeric',
+              minute: '2-digit',
+            }).format(eventDate);
+            localTime.textContent = localDate + ' · ' + localClock;
+            local.hidden = false;
+          } catch (e) {}
+        }
+        var done = document.querySelector('[data-countdown-done]');
+        var doneMessage = done ? done.textContent.trim() : '';
+        var note = document.querySelector('[data-countdown-note]');
+        if (done) done.textContent = '';
+        var parts = {
+          days: clock.querySelector('[data-unit="days"]'),
+          hours: clock.querySelector('[data-unit="hours"]'),
+          mins: clock.querySelector('[data-unit="mins"]'),
+          secs: clock.querySelector('[data-unit="secs"]'),
+        };
+        var timer = 0;
+
+        function pad(value) {
+          return String(value).padStart(2, '0');
+        }
+
+        function tick() {
+          var left = target - Date.now();
+          if (left <= 0) {
+            clock.hidden = true;
+            if (done) {
+              done.hidden = false;
+              done.textContent = doneMessage;
+            }
+            if (note) {
+              note.textContent =
+                'The first train departed Friday, December 18 at 9:00 AM Atlantic time.';
+            }
+            window.clearInterval(timer);
+            return;
+          }
+          var seconds = Math.floor(left / 1000);
+          parts.days.textContent = pad(Math.floor(seconds / 86400));
+          parts.hours.textContent = pad(Math.floor(seconds / 3600) % 24);
+          parts.mins.textContent = pad(Math.floor(seconds / 60) % 60);
+          parts.secs.textContent = pad(seconds % 60);
+        }
+
+        tick();
+        if (target > Date.now()) {
+          timer = window.setInterval(tick, 1000);
+        }
+      })();
+
+      var printOpenState = null;
+
+      window.addEventListener('beforeprint', function () {
+        var days = document.querySelectorAll('details.day');
+        if (!printOpenState) {
+          printOpenState = Array.prototype.map.call(days, function (day) {
+            return day.open;
+          });
+        }
+        days.forEach(function (day) {
+          day.open = true;
+        });
+      });
+
+      window.addEventListener('afterprint', function () {
+        if (!printOpenState) return;
+        document.querySelectorAll('details.day').forEach(function (day, index) {
+          day.open = printOpenState[index];
+        });
+        printOpenState = null;
+      });
+    </script>
+  </body>
 </html>
