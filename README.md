@@ -56,9 +56,24 @@ Useful commands:
 
 ```bash
 npm run check        # TypeScript / Astro diagnostics
-npm run build        # static output to dist/
+npm run build        # static output to dist/, including starlight26.ics
+npm run feed         # regenerate only the Starlight subscription feed
+npm run demo         # build + generate /starlight26-demo/ with a simulated clock
 npm run deploy       # build + wrangler pages deploy dist
 ```
+
+The Starlight 2026 demo at `http://localhost:4321/starlight26-demo/` freezes the
+clock at Dec 20, 2026, 12:00 AST so past days and the rolling countdown can be
+inspected. Every slot is filled with sample data (Midgardsormr / Takeru Yamato /
+Dawntrail) and marked Confirmed; the real page's `RUNS` stays empty. Run
+`npm run demo` after changes — a plain `npm run build` clears the generated demo
+page. Set `STARLIGHT_DEMO_NOW` to simulate a different instant.
+
+`npm run build` also writes `dist/starlight26.ics` from the page's slot data.
+Share `/starlight26.ics` as a calendar subscription: the Google and Outlook
+controls on the Starlight page open each provider's add-by-URL page, and
+"Copy feed URL" copies the subscription URL. Subscribers pick up schedule
+changes on their calendar app's own refresh cycle, not instantly.
 
 ## Deploy to Cloudflare Pages
 

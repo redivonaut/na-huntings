@@ -1,0 +1,686 @@
+---
+import { GPOSSES, type GPose } from '../../data/gposes';
+
+const pageTitle = 'Gposes — Starlight Celebration 2026';
+const pageDescription =
+  'Photos taken by our volunteers during the Starlight Celebration 2026 hunt trains. Each picture carries its date, the photographer credit, and the world it was taken on.';
+---
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#0e1a13" />
+    <script is:inline>
+      (function () {
+        try {
+          var pref = localStorage.getItem('nahunts-theme-pref');
+          if (pref !== 'light' && pref !== 'dark' && pref !== 'auto') {
+            var legacy = localStorage.getItem('nahunts-theme');
+            pref = legacy === 'light' || legacy === 'dark' ? legacy : 'auto';
+          }
+          var systemDark =
+            window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = pref === 'auto' ? (systemDark ? 'dark' : 'light') : pref;
+          document.documentElement.setAttribute('data-theme', theme);
+          document.documentElement.setAttribute('data-theme-pref', pref);
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      })();
+    </script>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23e0bb66' d='M12 .8 13.8 3.4 12 6 10.2 3.4Z'/%3E%3Cpath fill='%2343855a' d='M12 5.4 9.3 10.4h5.4Z'/%3E%3Cpath fill='%2343855a' d='M12 9 7.5 14.8h9Z'/%3E%3Cpath fill='%2343855a' d='M12 12.8 5.6 20h12.8Z'/%3E%3Crect fill='%237a5230' x='10.9' y='20' width='2.2' height='2.6' rx='.5'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Lora:wght@400;500;600&amp;display=swap"
+      rel="stylesheet"
+    />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDescription} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:type" content="website" />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0e1a13;
+        --surface: #14241a;
+        --surface-2: #1b2f22;
+        --text: #f4eeda;
+        --muted: #bac4ae;
+        --cream: #f7f1dd;
+        --evergreen: #1f4030;
+        --gold: #e0bb66;
+        --holly: #8f2f2f;
+        --head-text: #e8c97a;
+        --accent: #e0bb66;
+        --line: rgba(224, 187, 102, 0.2);
+        --line-strong: rgba(224, 187, 102, 0.42);
+        --separator: rgba(244, 238, 218, 0.13);
+        --shadow: 0 30px 60px rgba(0, 0, 0, 0.55);
+        --row-hover: rgba(224, 187, 102, 0.09);
+        --row-active: #23402e;
+        --row-zebra: rgba(224, 187, 102, 0.03);
+        --phase-text: #b9c6a8;
+        --head-glow: rgba(224, 187, 102, 0.1);
+        --snow: rgba(247, 241, 221, 0.6);
+        --snow-soft: rgba(232, 201, 122, 0.45);
+        --plaid-green: rgba(76, 112, 88, 0.09);
+        --plaid-red: rgba(160, 76, 66, 0.16);
+        --plaid-gold: rgba(214, 184, 128, 0.08);
+        --plaid-hair: rgba(240, 235, 220, 0.05);
+        --wrap:
+          repeating-linear-gradient(
+            0deg,
+            transparent 0 88px,
+            var(--plaid-hair) 88px 89px,
+            transparent 89px 96px
+          ),
+          repeating-linear-gradient(
+            90deg,
+            transparent 0 88px,
+            var(--plaid-hair) 88px 89px,
+            transparent 89px 96px
+          ),
+          repeating-linear-gradient(
+            0deg,
+            transparent 0 80px,
+            var(--plaid-gold) 80px 82px,
+            transparent 82px 96px
+          ),
+          repeating-linear-gradient(
+            90deg,
+            transparent 0 80px,
+            var(--plaid-gold) 80px 82px,
+            transparent 82px 96px
+          ),
+          repeating-linear-gradient(
+            0deg,
+            transparent 0 60px,
+            var(--plaid-red) 60px 70px,
+            transparent 70px 96px
+          ),
+          repeating-linear-gradient(
+            90deg,
+            transparent 0 60px,
+            var(--plaid-red) 60px 70px,
+            transparent 70px 96px
+          ),
+          repeating-linear-gradient(
+            0deg,
+            transparent 0 14px,
+            var(--plaid-green) 14px 52px,
+            transparent 52px 96px
+          ),
+          repeating-linear-gradient(
+            90deg,
+            transparent 0 14px,
+            var(--plaid-green) 14px 52px,
+            transparent 52px 96px
+          );
+        --display: 'Cormorant Garamond', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
+        --body-font: 'Lora', Georgia, 'Times New Roman', serif;
+        --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        --sky:
+          radial-gradient(1.5px 1.5px at 12% 18%, rgba(247, 241, 221, 0.4), transparent 100%),
+          radial-gradient(1px 1px at 28% 64%, rgba(224, 187, 102, 0.55), transparent 100%),
+          radial-gradient(1.5px 1.5px at 44% 9%, rgba(247, 241, 221, 0.3), transparent 100%),
+          radial-gradient(1px 1px at 61% 38%, rgba(247, 241, 221, 0.35), transparent 100%),
+          radial-gradient(1.5px 1.5px at 79% 15%, rgba(224, 187, 102, 0.45), transparent 100%),
+          radial-gradient(1px 1px at 90% 55%, rgba(247, 241, 221, 0.3), transparent 100%),
+          radial-gradient(1.5px 1.5px at 72% 82%, rgba(247, 241, 221, 0.25), transparent 100%),
+          radial-gradient(1px 1px at 34% 88%, rgba(224, 187, 102, 0.4), transparent 100%),
+          radial-gradient(70rem 46rem at 12% -12%, rgba(43, 90, 63, 0.34), transparent 60%),
+          radial-gradient(55rem 38rem at 92% -4%, rgba(224, 187, 102, 0.08), transparent 55%);
+      }
+
+      [data-theme='light'] {
+        color-scheme: light;
+        --bg: #f7f1e1;
+        --surface: #fffdf4;
+        --surface-2: #ede4cc;
+        --text: #1e2a22;
+        --muted: #4c5b4f;
+        --cream: #fdf8ea;
+        --evergreen: #2c5038;
+        --gold: #7d5310;
+        --holly: #8f2f2f;
+        --head-text: #fbf6e7;
+        --accent: #2c5038;
+        --line: rgba(44, 80, 56, 0.22);
+        --line-strong: rgba(44, 80, 56, 0.42);
+        --separator: rgba(30, 42, 34, 0.14);
+        --shadow: 0 24px 50px rgba(44, 60, 40, 0.14);
+        --row-hover: rgba(44, 80, 56, 0.07);
+        --row-active: #e4dabd;
+        --row-zebra: #f2eddd;
+        --phase-text: #a8b0a8;
+        --head-glow: rgba(44, 80, 56, 0.1);
+        --snow: rgba(255, 255, 255, 0.85);
+        --snow-soft: rgba(157, 121, 46, 0.28);
+        --plaid-green: rgba(52, 88, 64, 0.06);
+        --plaid-red: rgba(150, 88, 80, 0.1);
+        --plaid-gold: rgba(135, 105, 60, 0.07);
+        --plaid-hair: rgba(52, 88, 64, 0.08);
+        --sky:
+          radial-gradient(60rem 40rem at 15% -10%, rgba(44, 80, 56, 0.1), transparent 60%),
+          radial-gradient(50rem 35rem at 90% 0%, rgba(143, 47, 47, 0.06), transparent 55%);
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html {
+        background: var(--bg);
+        scroll-behavior: smooth;
+      }
+
+      body {
+        min-height: 100vh;
+        background: var(--sky), var(--bg);
+        color: var(--text);
+        font-family: var(--body-font);
+        font-size: 1.02rem;
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        background-image: var(--wrap);
+      }
+
+      body::after {
+        content: '';
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        background-image:
+          radial-gradient(2px 2px at 12% 22%, var(--snow), transparent 60%),
+          radial-gradient(1.5px 1.5px at 28% 68%, var(--snow-soft), transparent 60%),
+          radial-gradient(2px 2px at 43% 12%, var(--snow), transparent 60%),
+          radial-gradient(1px 1px at 57% 44%, var(--snow-soft), transparent 60%),
+          radial-gradient(2px 2px at 71% 78%, var(--snow), transparent 60%),
+          radial-gradient(1.5px 1.5px at 86% 31%, var(--snow-soft), transparent 60%),
+          radial-gradient(1px 1px at 93% 63%, var(--snow), transparent 60%),
+          radial-gradient(1.5px 1.5px at 8% 86%, var(--snow-soft), transparent 60%);
+        background-size: 620px 620px;
+        animation: snowfall 48s linear infinite;
+      }
+      @keyframes snowfall {
+        from { background-position: 0 -620px; }
+        to { background-position: 0 0; }
+      }
+
+      .wrap {
+        width: min(100% - 2rem, 900px);
+        margin-inline: auto;
+      }
+
+      .skip-link {
+        position: fixed;
+        left: 1rem;
+        top: -4rem;
+        z-index: 100;
+        background: var(--holly);
+        color: var(--cream);
+        padding: 0.6rem 1rem;
+        font-weight: 700;
+      }
+      .skip-link:focus { top: 1rem; }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      a:focus-visible,
+      button:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+      }
+
+      /* ---------- Top bar ---------- */
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        background: var(--bg);
+        background: color-mix(in srgb, var(--bg) 92%, transparent);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--line);
+      }
+      .topbar-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 1.1rem 0;
+      }
+      .brand {
+        display: inline-flex;
+        align-items: baseline;
+        color: var(--text);
+        font-family: var(--display);
+        font-size: 1.18rem;
+        font-weight: 600;
+        letter-spacing: 0.015em;
+        white-space: nowrap;
+      }
+      .brand-sub {
+        color: var(--muted);
+      }
+      .brand-mark {
+        width: 16px;
+        height: 16px;
+        flex: none;
+        align-self: center;
+        margin-right: 0.15rem;
+        color: var(--gold);
+        fill: currentColor;
+      }
+      .icon-btn {
+        display: inline-grid;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: transparent;
+        color: var(--text);
+        cursor: pointer;
+        transition: border-color 0.2s ease, color 0.2s ease;
+      }
+      .icon-btn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .icon-btn svg {
+        width: 17px;
+        height: 17px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        transition: transform 0.25s ease;
+      }
+      .icon-btn:hover svg { transform: rotate(12deg); }
+      .icon-sun { display: none; }
+      :root:not([data-theme='light']) .icon-moon { display: none; }
+      :root:not([data-theme='light']) .icon-sun { display: block; }
+
+      /* ---------- Hero ---------- */
+      .hero {
+        padding: 4.5rem 0 2.5rem;
+        max-width: 42rem;
+        margin-inline: auto;
+        text-align: center;
+      }
+      h1 {
+        font-family: var(--display);
+        font-size: clamp(2.5rem, 7.5vw, 4.1rem);
+        font-weight: 500;
+        line-height: 1.02;
+        letter-spacing: -0.012em;
+        text-wrap: balance;
+      }
+      .year { color: var(--accent); font-style: italic; }
+      .lead {
+        max-width: 35rem;
+        margin: 1.25rem auto 0;
+        color: var(--muted);
+        font-size: 1.03rem;
+        text-wrap: pretty;
+      }
+
+      .ornament {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 1rem;
+        color: var(--gold);
+      }
+      .ornament svg {
+        width: 168px;
+        max-width: 100%;
+        height: auto;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.2;
+      }
+      .ornament circle,
+      .ornament .ornament-star { fill: currentColor; stroke: none; }
+
+      @keyframes rise {
+        from { opacity: 0; transform: translateY(12px); }
+        to { opacity: 1; transform: none; }
+      }
+      .hero { animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+      .hero-actions {
+        display: flex;
+        gap: 0.6rem;
+        flex-wrap: wrap;
+        justify-content: center;
+        margin-top: 1.75rem;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.4rem;
+        padding: 0.55rem 1rem;
+        font-family: var(--mono);
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        text-decoration: none;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: var(--surface);
+        color: var(--text);
+        cursor: pointer;
+        transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+      }
+      .btn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      /* ---------- Gallery ---------- */
+      .gallery {
+        margin: 3rem 0 4rem;
+      }
+      .gallery h2 {
+        font-family: var(--display);
+        font-size: 1.6rem;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        margin-bottom: 0.5rem;
+      }
+      .gallery p {
+        color: var(--muted);
+        margin-bottom: 1.5rem;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(1, 1fr);
+        gap: 1.25rem;
+      }
+      @media (min-width: 620px) {
+        .grid { grid-template-columns: repeat(2, 1fr); }
+      }
+      @media (min-width: 900px) {
+        .grid { grid-template-columns: repeat(3, 1fr); }
+      }
+      .card {
+        position: relative;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: var(--surface);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        transition: transform 0.2s ease, border-color 0.2s ease;
+      }
+      .card:hover {
+        transform: translateY(-3px);
+        border-color: var(--line-strong);
+      }
+      .card-image {
+        position: relative;
+        width: 100%;
+        height: 320px;
+        overflow: hidden;
+        background: var(--surface-2);
+      }
+      .card-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .card-body {
+        padding: 1rem 1.15rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+      }
+      .card-date {
+        font-family: var(--mono);
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--accent);
+      }
+      .card-credit {
+        font-family: var(--display);
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--text);
+      }
+      .card-world {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 0.18rem 0.6rem;
+        background: var(--surface-2);
+        color: var(--muted);
+        font-family: var(--mono);
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        fit-content: width-fit;
+      }
+      .card-caption {
+        font-size: 0.86rem;
+        color: var(--muted);
+        line-height: 1.5;
+        margin-top: auto;
+      }
+
+      main {
+        position: relative;
+        z-index: 1;
+        padding-bottom: 4rem;
+      }
+
+      @media (max-width: 620px) {
+        .wrap { width: min(100% - 1.25rem, 900px); }
+        .hero { padding: 3rem 0 2rem; }
+        .brand-sub { display: none; }
+        .gallery { margin: 2rem 0 3rem; }
+        .card-image { height: 260px; }
+        main { padding-bottom: 2.5rem; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        body::after { animation: none; }
+        .hero { animation: none; }
+        .card { transition: none; }
+      }
+
+      @media print {
+        :root,
+        [data-theme='light'] {
+          --bg: #fff; --surface: #fff; --surface-2: #fff;
+          --text: #111; --muted: #444; --cream: #fff;
+          --evergreen: #2c5038; --gold: #7d5310; --holly: #8f2f2f;
+          --head-text: #fff; --accent: #2c5038; --line: #bbb;
+          --line-strong: #999; --separator: #ddd; --shadow: none;
+          --row-hover: transparent; --row-active: transparent;
+          --row-zebra: transparent; --phase-text: #777;
+          --head-glow: transparent; --snow: transparent;
+          --snow-soft: transparent; --wrap: none;
+        }
+        body { background: #fff; }
+        body::before, body::after { display: none; }
+        .topbar, .skip-link, .ornament { display: none; }
+        .card { box-shadow: none; border-color: #999; }
+        .hero, .gallery { animation: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#top">Skip to contents</a>
+
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <span class="brand">
+          <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2 8.8 8h6.4Z" />
+            <path d="M12 6.2 6.8 13h10.4Z" />
+            <path d="M12 10.6 4.8 18h14.4Z" />
+            <rect x="10.9" y="18" width="2.2" height="3.2" rx="0.5" />
+          </svg>
+          NA Hunts&nbsp;<span class="brand-sub">Relay Network</span>
+        </span>
+        <button
+          class="icon-btn theme-toggle"
+          id="theme-toggle"
+          type="button"
+          aria-label="Toggle color theme"
+          title="Toggle theme"
+        >
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z" />
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="wrap" id="top">
+      <section class="hero" aria-labelledby="page-title">
+        <p class="ornament" aria-hidden="true">
+          <svg viewBox="0 0 180 20" width="168" height="19">
+            <path d="M2 10h64" stroke-linecap="round" />
+            <path d="M114 10h64" stroke-linecap="round" />
+            <circle cx="80" cy="10" r="1.4" />
+            <circle cx="100" cy="10" r="1.4" />
+            <path class="ornament-star" d="M90 1.8l2.3 6.1 6.1 2.3-6.1 2.3L90 18.6l-2.3-6.1-6.1-2.3 6.1-2.3z" />
+          </svg>
+        </p>
+        <h1 id="page-title">Gposes <span class="year">2026</span></h1>
+        <p class="lead">
+          Pictures taken by our volunteers during the Starlight Celebration 2026 hunt trains. Each
+          photo shows when it was taken, who took it, and which world it was on.
+        </p>
+        <div class="hero-actions">
+          <a href="/starlight26/" class="btn">Return to Schedule</a>
+        </div>
+      </section>
+
+      <section class="gallery" aria-labelledby="gallery-title">
+        <h2 id="gallery-title">Volunteer Gposes</h2>
+        <p>
+          GPoses from the Starlight trains. Want your photo added? Send it to Takeru
+          (ousunomikoto on Discord) and it will appear here with your credit.
+        </p>
+        <div class="grid">
+          {GPOSSES.map((gpose) => (
+            <article class="card">
+              <div class="card-image">
+                <img src={gpose.src} alt={gpose.alt} loading="lazy" />
+              </div>
+              <div class="card-body">
+                <span class="card-date">{new Date(gpose.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+                <span class="card-credit">{gpose.credit}</span>
+                <span class="card-world">{gpose.world}</span>
+                {gpose.caption && <p class="card-caption">{gpose.caption}</p>}
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    </main>
+
+    <script is:inline>
+      (function () {
+        var root = document.documentElement;
+        var toggle = document.getElementById('theme-toggle');
+        if (!toggle) return;
+
+        var meta = document.querySelector('meta[name="theme-color"]');
+        var THEME_KEY = 'nahunts-theme-pref';
+        var LEGACY_THEME_KEY = 'nahunts-theme';
+        var query = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+        function read(key) {
+          try { return localStorage.getItem(key); } catch (e) { return null; }
+        }
+        function write(key, value) {
+          try { localStorage.setItem(key, value); } catch (e) {}
+        }
+        function normalisePref(value) {
+          return value === 'light' || value === 'dark' || value === 'auto' ? value : 'auto';
+        }
+        function resolvedTheme(pref) {
+          if (pref === 'auto') return query && query.matches ? 'dark' : 'light';
+          return pref;
+        }
+        var pref = normalisePref(read(THEME_KEY) || read(LEGACY_THEME_KEY));
+
+        function applyTheme(next, persist) {
+          pref = next;
+          var theme = resolvedTheme(next);
+          root.setAttribute('data-theme', theme);
+          root.setAttribute('data-theme-pref', next);
+          if (persist) write(THEME_KEY, next);
+
+          var after = next === 'auto' ? 'light' : next === 'light' ? 'dark' : 'auto';
+          var label =
+            after === 'auto' ? 'Follow the system theme'
+              : after === 'light' ? 'Switch to light mode' : 'Switch to dark mode';
+          toggle.setAttribute('aria-label', 'Theme: ' + theme + '. ' + label + '.');
+          toggle.title = label;
+          if (meta) meta.setAttribute('content', theme === 'dark' ? '#0e1a13' : '#f7f1e1');
+        }
+
+        applyTheme(pref, false);
+
+        toggle.addEventListener('click', function () {
+          applyTheme(pref === 'auto' ? 'light' : pref === 'light' ? 'dark' : 'auto', true);
+        });
+
+        if (query && query.addEventListener) {
+          query.addEventListener('change', function () {
+            if (pref === 'auto') applyTheme('auto', false);
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>
