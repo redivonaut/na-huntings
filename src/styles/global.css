@@ -183,8 +183,9 @@ section[id] { scroll-margin-top: 88px; }
   animation: chatIn .4s cubic-bezier(.2, .8, .2, 1) both;
   transition: background .25s ease, border-color .25s ease, transform .25s ease;
 }
-.chat-line:hover { border-left-color: var(--cwl-color); transform: translateX(3px); }
-.chat-line .log-time { color: var(--muted); opacity: .85; }
+/* The empty-state line has no cwl-N class, so the fallback keeps it plain. */
+.chat-line:hover { border-left-color: var(--cwl-color, transparent); transform: translateX(3px); }
+.chat-line .log-time { color: var(--muted); }
 .chat-line .log-cwl, .chat-line .log-name { color: var(--cwl-color); font-weight: 700; }
 .chat-line { color: var(--cwl-color); }
 .cwl-1 { --cwl-color: var(--cwl-1); } .cwl-2 { --cwl-color: var(--cwl-2); }
@@ -591,11 +592,11 @@ section[id] { scroll-margin-top: 88px; }
 }
 .stats-badge.live {
   background: color-mix(in srgb, var(--accent) 15%, var(--surface));
-  color: var(--accent);
+  color: var(--accent-strong);
 }
 .stats-badge.saved {
   background: var(--surface-2);
-  color: var(--muted);
+  color: var(--text);
 }
 
 /* ---------- Director / key-value cards ---------- */
@@ -752,7 +753,9 @@ section[id] { scroll-margin-top: 88px; }
   margin: 1rem 0 0; color: var(--muted);
   font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .66rem; letter-spacing: .03em;
 }
-.join-status:empty { display: none; }
+/* Stay rendered while empty so the live region exists before it is populated;
+   with no content and no margin it takes up no space. */
+.join-status:empty { margin: 0; }
 .join-status.ok { color: var(--olive); }
 [data-theme="dark"] .join-status.ok { color: #9aa960; }
 .join-status.warn { color: var(--accent-strong); }

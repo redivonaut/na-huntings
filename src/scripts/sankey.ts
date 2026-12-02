@@ -98,6 +98,7 @@ function ribbon(x1: number, s: number, h1: number, x2: number, t: number, h2: nu
     stroke: color,
     'stroke-opacity': 0.5,
     'stroke-width': 0.6,
+    'aria-hidden': 'true',
   });
 }
 
@@ -106,7 +107,8 @@ function bar(x: number, band: Band) {
 }
 
 function label(x: number, y: number, text: string, cls: string, anchor = 'start') {
-  const node = el('text', { x, y, class: cls, 'text-anchor': anchor });
+  // Decorative captions: each bar's aria-label carries the same information.
+  const node = el('text', { x, y, class: cls, 'text-anchor': anchor, 'aria-hidden': 'true' });
   node.textContent = text;
   return node;
 }
