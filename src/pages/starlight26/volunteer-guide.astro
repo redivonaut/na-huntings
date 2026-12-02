@@ -575,12 +575,6 @@ const PHASE_LABELS = {
       .tab-panel li.phase-sep::before {
         content: none;
       }
-      .phase-check {
-        flex: none;
-        color: var(--accent);
-        font-size: 0.9rem;
-        margin-top: 0.05rem;
-      }
       .phase-sep {
         color: var(--head-text);
         font-family: var(--mono);
@@ -841,10 +835,7 @@ const PHASE_LABELS = {
                   return (
                     <>
                       {item.phase !== prevPhase && (
-                        <li class="phase-sep">
-                          <span class="phase-check">☐</span>
-                          {PHASE_LABELS[item.phase]}
-                        </li>
+                        <li class="phase-sep">{PHASE_LABELS[item.phase]}</li>
                       )}
                       <li>{item.text}</li>
                     </>
