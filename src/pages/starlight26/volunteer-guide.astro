@@ -94,6 +94,46 @@ const PHASE_LABELS = {
   after: 'AFTER TRAIN',
 };
 
+interface MacroItem {
+  name: string;
+  timing: string;
+  text: string;
+}
+
+interface RoleMacros {
+  role: string;
+  macros: MacroItem[];
+}
+
+const MACROS: RoleMacros[] = [
+  {
+    role: 'Volunteer',
+    macros: [
+      { name: 'Gift Announcement', timing: 'T-30 to T-05', text: '/shout Gifts for everyone! Come get in line and grab one while they last!' },
+      { name: 'Last-Minute Gift Shout', timing: 'T-05', text: '/shout Almost time to roll out! Last chance for a gift. Line up now!' },
+      { name: 'Latecomer Gift Shout', timing: 'T+02', text: '/shout Still got gifts over at the photoshoot spot! Come say hi!' },
+    ],
+  },
+  {
+    role: 'Conductor',
+    macros: [
+      { name: 'Photoshoot & Giveaway Announcement', timing: 'T-00 / After Train', text: "/shout After the train, we've got a photoshoot and then a giveaway! If you missed out on a gift, hang around. We saved one for you." },
+      { name: 'GPose Prep Reminder', timing: 'T+05', text: "/shout You've got 2 minutes to strike your best pose! Try /sit + jump to reset, and send your chocobo on a quick break so nobody gets in the shot." },
+      { name: 'Giveaway Spot Move', timing: 'T+10', text: "/shout Giveaway friends, come on over to the new spot just a few yalms away. We're saving you a spot!" },
+      { name: 'Giveaway Rules Explanation', timing: 'T+12', text: '/shout Time for the giveaway! Roll /random and whoever gets the highest number wins. We\'re keeping track for you!' },
+      { name: 'Rolling Reminder', timing: 'T+12', text: '/shout Rolling time! Give us your best /random roll and we\'ll jot down the winner.' },
+      { name: 'Giveaway Winner Announcement', timing: 'T+14', text: '/shout And the winner is... [NAME]! Come claim your prize! Thanks so much for riding with us, everyone!' },
+      { name: 'Next Event (Optional)', timing: 'After Train', text: '/shout Had fun? We\'ve got another train coming up soon! Check https://na-hunt.ing/starlight26 for the schedule, to see Gposes from today, and to try again for the giveaway. Thank you all for coming. Hope to see you there!' },
+    ],
+  },
+  {
+    role: 'Gposer',
+    macros: [
+      { name: 'Photo Services Announcement', timing: 'T-45', text: "/shout Gposers here! We'll be taking photos during the train. Swing by near the aetheryte if you'd like a shot. We'd love to snap you! <pos>" },
+    ],
+  },
+];
+
 ---
 
 <!DOCTYPE html>
@@ -855,6 +895,40 @@ const PHASE_LABELS = {
         </div>
       </section>
 
+      <section class="guide-section" id="macros" aria-labelledby="macros-title">
+        <h2 id="macros-title">Macros</h2>
+        <p>Pre-written macros each role can use during the train.</p>
+        <div class="tabs">
+          <button class="tab-btn" type="button" role="tab" aria-selected="true" aria-controls="macro-volunteer">Volunteer</button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="macro-conductor">Conductor</button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="macro-gposer">Gposer</button>
+        </div>
+        <div class="tab-panels">
+          {MACROS.map((macroGroup) => (
+            <div class="tab-panel" id={`macro-${macroGroup.role.toLowerCase()}`} hidden={macroGroup.role !== 'Volunteer'}>
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Macro</th>
+                    <th scope="col">Timing</th>
+                    <th scope="col">Text</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {macroGroup.macros.map((macro) => (
+                    <tr>
+                      <td>{macro.name}</td>
+                      <td class="time-cell">{macro.timing}</td>
+                      <td>{macro.text}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ))}
+        </div>
+      </section>
+
     </main>
 
     <script is:inline>
@@ -913,17 +987,20 @@ const PHASE_LABELS = {
       })();
 
       (function () {
-        var btns = document.querySelectorAll('.tab-btn');
-        var panels = document.querySelectorAll('.tab-panel');
-        btns.forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            var target = btn.getAttribute('aria-controls');
-            btns.forEach(function (b) {
-              var active = b.getAttribute('aria-controls') === target;
-              b.setAttribute('aria-selected', String(active));
-            });
-            panels.forEach(function (p) {
-              p.hidden = p.id !== target;
+        var groups = document.querySelectorAll('.tabs');
+        groups.forEach(function (group) {
+          var btns = group.querySelectorAll('.tab-btn');
+          var panels = group.querySelector('.tab-panels').querySelectorAll('.tab-panel');
+          btns.forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              var target = btn.getAttribute('aria-controls');
+              btns.forEach(function (b) {
+                var active = b.getAttribute('aria-controls') === target;
+                b.setAttribute('aria-selected', String(active));
+              });
+              panels.forEach(function (p) {
+                p.hidden = p.id !== target;
+              });
             });
           });
         });
