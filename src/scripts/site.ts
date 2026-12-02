@@ -237,7 +237,11 @@ import { DC_NAMES, DIRECTORY_URL, WORLDS, type DcKey } from '../data/site';
         (function tick(): void {
           const delay = minSec + Math.floor(Math.random() * (maxSec - minSec + 1));
           window.setTimeout(() => {
-            push(entries[Math.floor(Math.random() * entries.length)]);
+            // Pick from the filtered pool: otherwise a world filter drops most
+            // uniform picks and the visible log looks frozen.
+            const pool = entries.filter((entry) => chatMatches(entry, filter));
+            const source = pool.length ? pool : entries;
+            push(source[Math.floor(Math.random() * source.length)]);
             tick();
           }, delay * 1000);
         })();
@@ -657,11 +661,16 @@ import { DC_NAMES, DIRECTORY_URL, WORLDS, type DcKey } from '../data/site';
 
         const saved = loadDirFilter();
         if (search) search.value = saved.q;
+        let dcCorrected = false;
         if (dcFilter && saved.dc) {
           const has = Array.from(dcFilter.options).some((option) => option.value === saved.dc);
+          dcCorrected = !has;
           dcFilter.value = has ? saved.dc : '';
         }
         rebuildWorldOptions(saved.world);
+        // A saved DC that no longer exists is corrected on screen; rewrite it
+        // so the stored filter matches what is shown.
+        if (dcCorrected) persistFilter();
         render();
         if (status) status.innerHTML = relayers.length
           ? '<span>Live directory from the network sheet · updated automatically.</span>'

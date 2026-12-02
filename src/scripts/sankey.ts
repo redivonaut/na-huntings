@@ -55,6 +55,9 @@ function tooltipEl(): HTMLDivElement {
 
 function bindTip(node: SVGElement, text: string, detail: string): void {
   node.setAttribute('tabindex', '0');
+  // The diagram is a list of bars, not a single image, so its focusable bars
+  // and their labels stay exposed to assistive technology.
+  node.setAttribute('role', 'listitem');
   node.setAttribute('aria-label', `${text}. ${detail}`);
   const show = (x: number, y: number) => {
     const tip = tooltipEl();
@@ -135,7 +138,7 @@ export function drawSankey(container: HTMLElement, stats: Stats): void {
   if (tipEl) tipEl.hidden = true;
 
   const svg = el('svg', {
-    role: 'img',
+    role: 'list',
     'aria-label': 'Sankey diagram of relayer coverage from the NA Relay Network through data centers to worlds',
   });
   svg.setAttribute('class', 'sankey-svg');
