@@ -548,60 +548,6 @@ const MACROS: RoleMacros[] = [
         color: var(--accent);
       }
 
-      /* ---------- Steps ---------- */
-      .steps {
-        border: 1px solid var(--line);
-        border-radius: 14px;
-        background: var(--surface);
-        box-shadow: var(--shadow);
-        margin: 3rem 0;
-      }
-      .steps-head {
-        padding: 1.05rem 1.25rem;
-        border-bottom: 1px solid var(--line);
-        border-radius: 14px 14px 0 0;
-        background:
-          linear-gradient(120deg, var(--head-glow), transparent 65%),
-          var(--surface-2);
-      }
-      .steps-head h2 {
-        font-family: var(--mono);
-        font-size: 0.7rem;
-        font-weight: 700;
-        letter-spacing: 0.2em;
-        text-transform: uppercase;
-        color: var(--head-text);
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-      }
-      .steps-body { padding: 1.25rem; }
-      .step {
-        display: flex;
-        align-items: baseline;
-        gap: 0.75rem;
-        padding: 0.75rem 0;
-        border-bottom: 1px solid var(--separator);
-      }
-      .step:last-child { border-bottom: 0; }
-      .step-when {
-        font-family: var(--mono);
-        font-size: 0.72rem;
-        font-weight: 700;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-        color: var(--accent);
-        white-space: nowrap;
-        flex: none;
-        width: 7rem;
-      }
-      .step-label { color: var(--text); font-size: 0.92rem; }
-      .step-check {
-        color: var(--muted);
-        font-size: 0.9rem;
-        margin-left: auto;
-      }
-
       /* ---------- Tabs ---------- */
       .tabs {
         display: flex;
@@ -707,7 +653,14 @@ const MACROS: RoleMacros[] = [
         color: var(--muted);
         cursor: pointer;
       }
-      .macro-code:hover .copy-btn { display: block; }
+      .macro-code:hover .copy-btn,
+      .macro-code:focus-within .copy-btn { display: block; }
+      .macro-code .copy-btn:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+        color: var(--accent);
+        border-color: var(--accent);
+      }
       .macro-code .copy-btn:active { color: var(--accent); border-color: var(--accent); }
 
       /* ---------- Table ---------- */
@@ -820,8 +773,6 @@ const MACROS: RoleMacros[] = [
         .hero { padding: 3rem 0 2rem; }
         .brand-sub { display: none; }
         .guide-section { padding: 1.5rem 1rem; }
-        .steps-body { padding: 1rem; }
-        .step-when { width: 6rem; font-size: 0.65rem; }
         main { padding-bottom: 2.5rem; }
       }
 
@@ -848,10 +799,10 @@ const MACROS: RoleMacros[] = [
         body { background: #fff; }
         body::before, body::after { display: none; }
         .topbar, .skip-link, .ornament { display: none; }
-        .guide-section, .steps, .countdown {
+        .guide-section, .countdown {
           box-shadow: none; border-color: #999;
         }
-        .hero, .guide-section, .steps { animation: none; }
+        .hero, .guide-section { animation: none; }
       }
     </style>
   </head>
@@ -1038,7 +989,7 @@ const MACROS: RoleMacros[] = [
                       <td>{macro.name}</td>
                       <td class="time-cell">{macro.timing}</td>
                       <td>
-                        <div class="macro-code">
+                        <div class="macro-code" tabindex="0">
                           <code>{macro.text}</code>
                           <button class="copy-btn" type="button" aria-label="Copy macro">Copy</button>
                         </div>
@@ -1154,10 +1105,14 @@ const MACROS: RoleMacros[] = [
             var code = btn.previousElementSibling;
             var text = code ? code.textContent : '';
             if (!text) return;
+            if (!navigator.clipboard || !navigator.clipboard.writeText) return;
             navigator.clipboard.writeText(text).then(function () {
               var old = btn.textContent;
               btn.textContent = 'Copied';
               setTimeout(function () { btn.textContent = old; }, 1200);
+            }).catch(function () {
+              // Clipboard write failed (incognito, non-secure, denied) —
+              // silently degrade; the macro text is still selectable/copiable by hand.
             });
           });
         });
