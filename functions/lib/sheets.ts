@@ -34,12 +34,16 @@ export async function fetchSheetCsv(gid: string): Promise<string | null> {
     if (!response.ok) return null;
     const text = await response.text();
     if (cache) {
-      await cache.put(
-        cacheKey,
-        new Response(text, {
-          headers: { 'Cache-Control': `public, max-age=${TTL_SECONDS}` },
-        }),
-      );
+      try {
+        await cache.put(
+          cacheKey,
+          new Response(text, {
+            headers: { 'Cache-Control': `public, max-age=${TTL_SECONDS}` },
+          }),
+        );
+      } catch {
+        // Caching is optional; a cache write failure must not discard valid sheet data.
+      }
     }
     return text;
   } catch {
