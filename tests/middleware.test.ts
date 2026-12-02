@@ -50,6 +50,13 @@ describe('Pages Functions security middleware', () => {
     expect(response.headers.get('X-Content-Type-Options')).toBe('nosniff');
   });
 
+  it('rebuilds immutable redirect responses before adding headers', async () => {
+    const response = await onRequest({ next: async () => Response.redirect('https://example.test/', 302) });
+    expect(response.status).toBe(302);
+    expect(response.headers.get('Location')).toBe('https://example.test/');
+    expect(response.headers.get('X-Content-Type-Options')).toBe('nosniff');
+  });
+
   it('converts a rejected next() into a protected 500 response', async () => {
     const response = await onRequest({ next: async () => { throw new Error('boom'); } });
     expect(response.status).toBe(500);

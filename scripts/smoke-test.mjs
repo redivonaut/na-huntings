@@ -48,6 +48,9 @@ for (const { path, expectedStatus } of selectedPaths) {
       'x-content-type-options',
       'referrer-policy',
       'x-frame-options',
+      'x-dns-prefetch-control',
+      'x-permitted-cross-domain-policies',
+      'cross-origin-resource-policy',
       'content-security-policy',
     ];
     const missing = securityHeaders.filter((header) => !response.headers.get(header));

@@ -38,7 +38,11 @@ function fail(message: string, status = 400): Response {
 export async function onRequestPost({ request, env }: { request: Request; env: Env }): Promise<Response> {
   let body: Payload;
   try {
-    body = (await request.json()) as Payload;
+    const parsed: unknown = await request.json();
+    if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return fail('Invalid request.');
+    }
+    body = parsed as Payload;
   } catch {
     return fail('Invalid request.');
   }
