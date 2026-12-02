@@ -347,6 +347,7 @@ import { DC_NAMES, DIRECTORY_URL, WORLDS, type DcKey } from '../data/site';
 
   /* ---------- Scroll reveals ---------- */
   const reveals = document.querySelectorAll<HTMLElement>('.reveal');
+  root.classList.add('js-reveal');
   function revealAll() {
     reveals.forEach((el) => el.classList.add('is-visible'));
   }
@@ -495,10 +496,11 @@ import { DC_NAMES, DIRECTORY_URL, WORLDS, type DcKey } from '../data/site';
         }
       } catch {
         const messageEl = statusEl?.querySelector<HTMLElement>('#stats-status-message') ?? statusEl;
-        if (!latestStats) {
-          if (messageEl) messageEl.innerHTML = '<span>Showing the latest saved figures; live sheet data is temporarily unavailable.</span>';
-        } else if (messageEl) {
-          messageEl.innerHTML = '<span class="stats-badge stale">Reconnecting</span> Showing the last figures · retrying automatically';
+        if (messageEl) {
+          const nextMessage = !latestStats
+            ? '<span>Showing the latest saved figures; live sheet data is temporarily unavailable.</span>'
+            : '<span class="stats-badge stale">Reconnecting</span> Showing the last figures · retrying automatically';
+          if (messageEl.innerHTML !== nextMessage) messageEl.innerHTML = nextMessage;
         }
       }
     }
