@@ -12,13 +12,8 @@ const cwls = [1, 2, 3, 4, 5, 6, 7, 8];
   <div class="chat-head">
     <span class="mono">{title}</span>
     <details class="chat-filter" data-chat-filter>
-      <summary class="mono" aria-label="Filter this chat log by linkshell number or world">Filter</summary>
+      <summary class="mono" aria-label="Filter this chat log by world">Filter</summary>
       <div class="chat-filter-body">
-        <div class="chat-chips" role="group" aria-label="Linkshell numbers to show">
-          {cwls.map((n) => (
-            <button type="button" class={`chat-chip cwl-${n} is-on`} data-chat-cwl={n} aria-pressed="true" title={`CWL${n}`}>{n}</button>
-          ))}
-        </div>
         <select class="chat-world" data-chat-world aria-label="World to show">
           <option value="">All worlds</option>
         </select>
@@ -28,6 +23,9 @@ const cwls = [1, 2, 3, 4, 5, 6, 7, 8];
   <div class="chat-lines" data-log-list="entries"></div>
   {composer && (
     <form class="chat-compose">
+      <select class="chat-cwl" data-chat-cwl-input aria-label="Linkshell number for your message">
+        {cwls.map((n) => <option value={n} class={`cwl-${n}`} selected={n === 4}>CWL{n}</option>)}
+      </select>
       <input class="chat-input" type="text" maxlength="160" autocomplete="off" aria-label="Type a message" placeholder="Type a message..." data-cwl="4" data-name="You@World" />
       <button type="submit" aria-label="Send message">↵</button>
     </form>

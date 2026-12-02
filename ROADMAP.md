@@ -40,7 +40,7 @@ share S ranks, hunt trains, and Boss FATEs across worlds and data centers.
 | ❌ | **L** | **Hunt type filtering** | Discarded by the maintainer on 2026-12-01. | — |
 | ✅ | **L** | **Advanced directory search** | Regex/keyword search over name, world and DC; per-DC world options; saved search, DC and world in localStorage; Reset button. | site.ts relayer API, world DC data |
 | ✅ | **L** | **Stats timestamp transparency** | Live/Saved/Reconnecting badge and fallback notice; `updatedAt` from the API is displayed. | site.ts applyStats(), stats-status notice |
-| ✅ | **L** | **Chat log world/CWL filter** | Filter disclosure with CWL1–8 chips and a world select, persisted in localStorage. | chat-logs.ts, site.ts renderLogs() |
+| ✅ | **L** | **Chat log world filter** | Filter disclosure with a world select grouped by data center, shared by both chat cards and persisted in localStorage. The composer has a CWL1–8 select for message colour. | chat-logs.ts, site.ts renderLogs() |
 
 ---
 ## 📊 Phase 3 — Data & Analytics (Priority: Medium)
@@ -49,7 +49,7 @@ share S ranks, hunt trains, and Boss FATEs across worlds and data centers.
 | ✅ | **M** | **Real-time relayer counts** | `/api/stats` polled every 60s while the tab is visible, with a re-fetch on focus and a Reconnecting badge on failure. | site.ts fetchJson(), existing polling pattern |
 | ✅ | **M** | **Coverage Sankey improvements** | Bar widths already scale with relayer counts; added keyboard-focusable hover tooltips (count and share), escaped text, and a bounded label-driven height. Hunt-type layers do not apply — the statistics sheet has no hunt-type dimension. | sankey.ts, NetworkDiagram component |
 | ⏸ | **M** | **World-to-world flow matrix** | Deferred: the published sheet records coverage per world, not flows between worlds, so the data does not exist yet. | stats data, new component |
-| ✅ | **M** | **Data center comparison tool** | Pick any two data centers; side-by-side relayer count, network share, covered worlds and top-five worlds. | stats API, new UI component |
+| ❌ | **M** | **Data center comparison tool** | Removed by the maintainer on 2026-12-01. | — |
 
 ---
 ## ⚙️ Phase 4 — Integration & Extensibility (Priority: Lower)
@@ -94,7 +94,7 @@ share S ranks, hunt trains, and Boss FATEs across worlds and data centers.
 ## 📅 Recent Activity
 | Date | Commit | Summary |
 |------|--------|---------|
-| 2026-12-01 | unreleased | Phase 2–4: directory search + saved filters, chat CWL/world filter, stats polling, Sankey tooltips, DC comparison, join-status endpoint, SVG export, Auto theme |
+| 2026-12-01 | unreleased | Phase 2–4: directory search + saved filters, chat world filter and composer CWL select, stats polling, Sankey tooltips, join-status endpoint, SVG export, Auto theme |
 | 2026-12-01 | 9bb4fca | Improve accessibility and robustness: sr-only labels, ARIA labels, sankey fallback, deprecated API fix |
 | 2026-11-30 | 84bd35c | Fix review findings: theme-aware tags, donut helper, ribbon clamp |
 | 2026-11-28 | e350169 | Rework statistics, chart colours and the relay-format world strip |

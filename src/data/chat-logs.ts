@@ -7,7 +7,7 @@
 // text     - the message (placeholder for now)
 //
 // Entries are picked at random, so repeated CWLs are intentional.
-// Type /cwl1 through /cwl8 in the composer to change its colour.
+// Pick CWL1 through CWL8 in the composer select to change its colour.
 
 export const chatLogs = {
   minInterval: 2,

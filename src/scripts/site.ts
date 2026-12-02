@@ -2,7 +2,7 @@
 import { chatLogs } from '../data/chat-logs';
 import { FALLBACK_STATS, dcAbbr, dcChartColor, dcKey, donutGradient, sortByDc, type DcStat, type Stats, type WorldStat } from '../data/stats';
 import { drawSankey } from './sankey';
-import { DIRECTORY_URL } from '../data/site';
+import { DC_NAMES, DIRECTORY_URL, WORLDS, type DcKey } from '../data/site';
 
 (function () {
   'use strict';
@@ -88,10 +88,11 @@ import { DIRECTORY_URL } from '../data/site';
 
   /* ---------- Live chat log ---------- */
   interface ChatEntry { cwl: number; name: string; text: string }
-  interface ChatFilter { cwls: number[]; world: string }
+  interface ChatFilter { world: string }
 
   const CHAT_FILTER_KEY = 'nahunts-chat-filter';
-  const CHAT_CWLS = [1, 2, 3, 4, 5, 6, 7, 8];
+  const DC_ORDER: DcKey[] = ['aether', 'crystal', 'dynamis', 'primal'];
+  const worldDc = new Map(WORLDS.map((w) => [w.name.toLowerCase(), w.dc]));
 
   function chatWorld(entry: ChatEntry): string {
     const at = entry.name.indexOf('@');
@@ -102,22 +103,34 @@ import { DIRECTORY_URL } from '../data/site';
     if (raw) {
       try {
         const parsed = JSON.parse(raw) as Partial<ChatFilter>;
-        const cwls = Array.isArray(parsed.cwls)
-          ? parsed.cwls.filter((n): n is number => typeof n === 'number' && n >= 1 && n <= 8)
-          : [];
-        return {
-          cwls: [...new Set(cwls)].sort((a, b) => a - b),
-          world: typeof parsed.world === 'string' ? parsed.world : '',
-        };
+        return { world: typeof parsed.world === 'string' ? parsed.world : '' };
       } catch { /* ignore malformed preferences */ }
     }
-    return { cwls: [], world: '' };
+    return { world: '' };
   }
   function chatMatches(entry: ChatEntry, filter: ChatFilter): boolean {
-    const cwl = Math.max(1, Math.min(8, Number(entry.cwl) || 1));
-    if (filter.cwls.length && !filter.cwls.includes(cwl)) return false;
     if (filter.world && chatWorld(entry) !== filter.world) return false;
     return true;
+  }
+  // World options are grouped by data center so the list reads in the same
+  // order as the rest of the site; worlds missing from the site data fall into
+  // a trailing "Other" group rather than disappearing.
+  function chatWorldOptions(worlds: string[]): string {
+    const groups = new Map<DcKey | 'other', string[]>();
+    worlds.forEach((world) => {
+      const dc = worldDc.get(world.toLowerCase()) ?? 'other';
+      const list = groups.get(dc) ?? [];
+      list.push(world);
+      groups.set(dc, list);
+    });
+    return [...DC_ORDER, 'other' as const].flatMap((dc) => {
+      const list = groups.get(dc);
+      if (!list) return [];
+      const label = dc === 'other' ? 'Other worlds' : DC_NAMES[dc];
+      return [`<optgroup label="${esc(label)}">` +
+        list.sort((a, b) => a.localeCompare(b)).map((w) => `<option value="${esc(w)}">${esc(w)}</option>`).join('') +
+        '</optgroup>'];
+    }).join('');
   }
 
   function renderLogs(): void {
@@ -168,7 +181,6 @@ import { DIRECTORY_URL } from '../data/site';
 
     document.querySelectorAll<HTMLElement>('[data-log-list]').forEach((container) => {
       const card = container.closest<HTMLElement>('.chat-card');
-      const chips = card ? [...card.querySelectorAll<HTMLButtonElement>('[data-chat-cwl]')] : [];
       // The explicit generic trips over @cloudflare/workers-types' `Element`, so
       // cast the result instead of passing a type argument to querySelector.
       const worldSelect = (card?.querySelector('[data-chat-world]') as HTMLSelectElement | null) ?? null;
@@ -176,19 +188,10 @@ import { DIRECTORY_URL } from '../data/site';
 
       if (filter.world && !allWorlds.includes(filter.world)) filter.world = '';
       if (worldSelect) {
-        worldSelect.innerHTML = '<option value="">All worlds</option>' +
-          allWorlds.map((w) => `<option value="${esc(w)}">${esc(w)}</option>`).join('');
+        worldSelect.innerHTML = '<option value="">All worlds</option>' + chatWorldOptions(allWorlds);
         worldSelect.value = filter.world;
       }
 
-      function updateChips(): void {
-        chips.forEach((chip) => {
-          const n = Number(chip.dataset.chatCwl);
-          const on = filter.cwls.length === 0 || filter.cwls.includes(n);
-          chip.classList.toggle('is-on', on);
-          chip.setAttribute('aria-pressed', String(on));
-        });
-      }
       function syncEmpty(): void {
         const empty = container.querySelector('.chat-empty');
         const hasLine = container.querySelector('.chat-line:not(.chat-empty)');
@@ -222,7 +225,6 @@ import { DIRECTORY_URL } from '../data/site';
 
       function sync(): void {
         if (worldSelect) worldSelect.value = filter.world;
-        updateChips();
         seed();
       }
       syncers.push(sync);
@@ -238,17 +240,6 @@ import { DIRECTORY_URL } from '../data/site';
         })();
       }
 
-      chips.forEach((chip) => {
-        chip.addEventListener('click', () => {
-          const n = Number(chip.dataset.chatCwl);
-          let set = filter.cwls.length ? new Set(filter.cwls) : new Set(CHAT_CWLS);
-          if (set.has(n)) set.delete(n); else set.add(n);
-          // Turning the last one off is a shortcut back to "show everything".
-          if (!set.size) set = new Set(CHAT_CWLS);
-          filter.cwls = set.size === CHAT_CWLS.length ? [] : [...set].sort((a, b) => a - b);
-          applyFilter();
-        });
-      });
       worldSelect?.addEventListener('change', () => {
         filter.world = worldSelect.value;
         applyFilter();
@@ -258,26 +249,26 @@ import { DIRECTORY_URL } from '../data/site';
       if (!form) return;
       const input = form.querySelector<HTMLInputElement>('.chat-input');
       if (!input) return;
+      const cwlSelect = (form.querySelector('[data-chat-cwl-input]') as HTMLSelectElement | null) ?? null;
 
       function setCwl(n: number): void {
         const cwl = Math.max(1, Math.min(8, n));
         input!.dataset.cwl = String(cwl);
         form!.classList.remove('cwl-1', 'cwl-2', 'cwl-3', 'cwl-4', 'cwl-5', 'cwl-6', 'cwl-7', 'cwl-8');
         form!.classList.add('cwl-' + cwl);
+        if (cwlSelect) cwlSelect.value = String(cwl);
       }
-      setCwl(4);
+      setCwl(Number(cwlSelect?.value) || 4);
+      cwlSelect?.addEventListener('change', () => setCwl(Number(cwlSelect.value)));
 
       form.addEventListener('submit', (e) => {
         e.preventDefault();
         const value = (input.value || '').trim();
         if (!value) return;
-        const match = value.match(/^\/cwl([1-8])$/i);
-        if (match) {
-          setCwl(Number(match[1]));
-          input.value = '';
-          return;
-        }
-        push({ cwl: Number(input.dataset.cwl) || 4, name: input.dataset.name || 'You@World', text: value });
+        // The active filter applies to your own line too; when a world is
+        // selected, address the demo line to it so it is visible.
+        const name = filter.world ? `You@${filter.world}` : (input.dataset.name || 'You@World');
+        push({ cwl: Number(input.dataset.cwl) || 4, name, text: value });
         input.value = '';
       });
     });
@@ -416,63 +407,6 @@ import { DIRECTORY_URL } from '../data/site';
     }
   }
 
-  interface CompareCard {
-    name: string;
-    color: string;
-    percent: number;
-    count: number;
-    worlds: number;
-    top: WorldStat[];
-  }
-
-  function compareCard(data: Stats, dcName: string): CompareCard {
-    const summary = data.byDc.find((d) => dcKey(d.dc) === dcKey(dcName));
-    const rows = data.worlds
-      .filter((w) => dcKey(w.dc) === dcKey(dcName) && w.relayers > 0)
-      .sort((a, b) => b.relayers - a.relayers);
-    const count = summary ? summary.relayers : rows.reduce((sum, w) => sum + w.relayers, 0);
-    const percent = summary ? summary.percent : (data.totalRelayers ? (count / data.totalRelayers) * 100 : 0);
-    return { name: dcName, color: dcChartColor(dcName), percent, count, worlds: rows.length, top: rows.slice(0, 5) };
-  }
-
-  function compareCardHtml(card: CompareCard): string {
-    const top = card.top.length
-      ? card.top.map((w) => `<li><span>${esc(w.world)}</span><b>${w.relayers}</b></li>`).join('')
-      : '<li class="muted"><span>No covered worlds yet</span><b>0</b></li>';
-    return `<div class="compare-card" style="--card-color:${card.color}">
-      <h4>${esc(card.name)} <span>${card.percent.toFixed(1)}% of network</span></h4>
-      <div class="compare-figure"><strong>${card.count}</strong><span>relayers</span></div>
-      <p class="compare-meta">${card.worlds} world${card.worlds === 1 ? '' : 's'} covered</p>
-      <ol class="compare-top">${top}</ol>
-    </div>`;
-  }
-
-  function populateCompareOptions(data: Stats): void {
-    const a = document.getElementById('compare-a') as HTMLSelectElement | null;
-    const b = document.getElementById('compare-b') as HTMLSelectElement | null;
-    if (!a || !b) return;
-    const names = data.byDc.map((d) => d.dc);
-    if (!names.length) return;
-    const keepA = a.value;
-    const keepB = b.value;
-    const options = names.map((n) => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
-    a.innerHTML = options;
-    b.innerHTML = options;
-    a.value = names.includes(keepA) ? keepA : names[0];
-    b.value = names.includes(keepB) ? keepB : (names.find((n) => n !== a.value) ?? names[0]);
-    if (a.value === b.value && names.length > 1) {
-      b.value = names.find((n) => n !== a.value) ?? b.value;
-    }
-  }
-
-  function renderCompareCards(data: Stats): void {
-    const grid = document.getElementById('compare-grid');
-    const a = document.getElementById('compare-a') as HTMLSelectElement | null;
-    const b = document.getElementById('compare-b') as HTMLSelectElement | null;
-    if (!grid || !a || !b || !a.value || !b.value) return;
-    grid.innerHTML = compareCardHtml(compareCard(data, a.value)) + compareCardHtml(compareCard(data, b.value));
-  }
-
   const isNum = (n: unknown) => typeof n === 'number' && Number.isFinite(n);
 
   function isDcStat(value: unknown): value is DcStat {
@@ -500,20 +434,11 @@ import { DIRECTORY_URL } from '../data/site';
   if (statTotal) {
     const sankeyEl = document.getElementById('coverage-sankey');
     const statusEl = document.getElementById('stats-status');
-    const compareA = document.getElementById('compare-a') as HTMLSelectElement | null;
-    const compareB = document.getElementById('compare-b') as HTMLSelectElement | null;
     const POLL_MS = 60_000; // refresh live figures once a minute while visible
     let latestStats: Stats | null = null;
-    let compareReady = false;
     let drawKey = '';
 
     if (sankeyEl) drawSankey(sankeyEl, FALLBACK_STATS);
-
-    [compareA, compareB].forEach((select) => {
-      select?.addEventListener('change', () => {
-        if (latestStats) renderCompareCards(latestStats);
-      });
-    });
 
     async function loadStats(): Promise<void> {
       try {
@@ -521,8 +446,6 @@ import { DIRECTORY_URL } from '../data/site';
         if (!isStats(data)) throw new Error('bad payload');
         latestStats = data;
         applyStats(data);
-        if (!compareReady) { populateCompareOptions(data); compareReady = true; }
-        renderCompareCards(data);
         if (sankeyEl) {
           const key = JSON.stringify(data.byDc) + JSON.stringify(data.worlds);
           if (key !== drawKey) {
@@ -626,19 +549,36 @@ import { DIRECTORY_URL } from '../data/site';
               <td class="cell-world"><span class="sheet-tag world-${k}">${esc(r.world)}</span></td>`;
     }
 
-    function worldOptions(dcName: string): string[] {
-      const set = new Set(
-        relayers.filter((r) => !dcName || r.dc === dcName).map((r) => r.world),
-      );
-      return [...set].sort((a, b) => a.localeCompare(b));
+    // World options are grouped by data center, matching the chat filter, so
+    // "All worlds" still reads in data-center order.
+    function worldOptions(dcName: string): string {
+      const groups = new Map<string, Set<string>>();
+      relayers.forEach((r) => {
+        if (dcName && r.dc !== dcName) return;
+        const set = groups.get(r.dc) ?? new Set<string>();
+        set.add(r.world);
+        groups.set(r.dc, set);
+      });
+      const dcOrder = DC_ORDER.map((key) => DC_NAMES[key]);
+      const rank = (dc: string) => {
+        const i = dcOrder.indexOf(dc);
+        return i === -1 ? dcOrder.length : i;
+      };
+      return [...groups.keys()].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b)).map((dc) => {
+        const worlds = [...groups.get(dc)!].sort((a, b) => a.localeCompare(b));
+        return `<optgroup label="${esc(dc)}">` +
+          worlds.map((w) => `<option value="${esc(w)}">${esc(w)}</option>`).join('') +
+          '</optgroup>';
+      }).join('');
     }
 
     function rebuildWorldOptions(keep: string): void {
       if (!worldFilter) return;
-      const list = worldOptions(dcFilter?.value || '');
-      worldFilter.innerHTML = '<option value="">All worlds</option>' +
-        list.map((w) => `<option value="${esc(w)}">${esc(w)}</option>`).join('');
-      worldFilter.value = list.includes(keep) ? keep : '';
+      worldFilter.innerHTML = '<option value="">All worlds</option>' + worldOptions(dcFilter?.value || '');
+      // A saved world can disappear when the DC filter changes; selecting an
+      // absent value would leave the control blank instead of "All worlds".
+      const has = Array.from(worldFilter.options).some((option) => option.value === keep);
+      worldFilter.value = has ? keep : '';
     }
 
     function persistFilter(): void {
@@ -706,7 +646,10 @@ import { DIRECTORY_URL } from '../data/site';
       .then((data) => {
         const list = (data as { relayers?: unknown }).relayers;
         if (!Array.isArray(list) || !list.every(isRelayer)) throw new Error('bad payload');
-        relayers = list;
+        // Alphabetical by name; world breaks ties so duplicate names stay
+        // grouped predictably.
+        relayers = [...list].sort((a, b) =>
+          a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }) || a.world.localeCompare(b.world));
 
         const saved = loadDirFilter();
         if (search) search.value = saved.q;
