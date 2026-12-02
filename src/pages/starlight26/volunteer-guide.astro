@@ -509,6 +509,45 @@ const MACROS: RoleMacros[] = [
       }
       .hero { animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
+      .hero-actions {
+        display: flex;
+        gap: 0.6rem;
+        flex-wrap: wrap;
+        justify-content: center;
+        margin-top: 1.75rem;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.4rem;
+        padding: 0.55rem 1rem;
+        font-family: var(--mono);
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        text-decoration: none;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: transparent;
+        color: var(--text);
+        cursor: pointer;
+        transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+      }
+      .btn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .btn-secondary {
+        border-color: var(--line);
+        color: var(--muted);
+      }
+      .btn-secondary:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
       /* ---------- Steps ---------- */
       .steps {
         border: 1px solid var(--line);
@@ -864,6 +903,15 @@ const MACROS: RoleMacros[] = [
           Volunteer prep for the Starlight hunt trains. Work down the prep list so you're ready when
           the first train leaves on December 18.
         </p>
+        <div class="hero-actions">
+          <a href="/starlight26/" class="btn">Return to Schedule</a>
+          <button class="btn btn-secondary" type="button" id="scroll-prep">Prep Countdown</button>
+          <button class="btn btn-secondary" type="button" id="scroll-in-progress">Train in Progress</button>
+          <button class="btn btn-secondary" type="button" id="scroll-after">After Train</button>
+          <button class="btn btn-secondary" type="button" id="scroll-roles">Role Checklists</button>
+          <button class="btn btn-secondary" type="button" id="scroll-macros">Macros</button>
+          <button class="btn btn-secondary" type="button" id="scroll-faq">FAQ</button>
+        </div>
       </section>
 
       <section class="guide-section" id="prep-countdown" aria-labelledby="prep-title">
@@ -1111,6 +1159,23 @@ const MACROS: RoleMacros[] = [
               btn.textContent = 'Copied';
               setTimeout(function () { btn.textContent = old; }, 1200);
             });
+          });
+        });
+
+        var scrollTargets = {
+          'scroll-prep': 'prep-countdown',
+          'scroll-in-progress': 'train-in-progress',
+          'scroll-after': 'after-train',
+          'scroll-roles': 'role-checklists',
+          'scroll-macros': 'macros',
+          'scroll-faq': 'faq',
+        };
+        Object.keys(scrollTargets).forEach(function (id) {
+          var btn = document.getElementById(id);
+          var target = document.getElementById(scrollTargets[id]);
+          if (!btn || !target) return;
+          btn.addEventListener('click', function () {
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
           });
         });
       })();
