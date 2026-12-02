@@ -4,11 +4,11 @@ interface Props {
   composer?: boolean;
   className?: string;
 }
-const { title = 'Cross-world linkshell log', composer = true, className = '' } = Astro.props;
+const { title = 'Sample cross-world relay log', composer = true, className = '' } = Astro.props;
 const cwls = [1, 2, 3, 4, 5, 6, 7, 8];
 ---
 
-<div class:list={['chat-card', 'reveal', className]} aria-label="In-game relay log">
+<div class:list={['chat-card', 'reveal', className]} aria-label="Sample in-game relay log">
   <div class="chat-head">
     <span class="mono">{title}</span>
     <details class="chat-filter" data-chat-filter>

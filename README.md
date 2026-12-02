@@ -134,9 +134,9 @@ If neither is configured the endpoint returns `503` and the form shows an honest
 Edit `src/data/chat-logs.ts`:
 
 - `minInterval` / `maxInterval` — random delay in whole seconds between new lines (timestamps use the viewer's local clock, `H:MM:SS AM/PM`)
-- `entries` — each has `cwl` (1–8), `name` (`Role@World`) and `text` (currently `PLACEHOLDER`); duplicate CWLs are intentional
+- `entries` — each has `cwl` (1–8), `name` (`Role@World`) and `text` (sample relay text); duplicate CWLs are intentional
 
-Messages render as `[Time] [CWL#] <Role@World> PLACEHOLDER`, picked at random from `entries`. Each CWL number has its own colour (eight distinct colours), applied to the whole line except the timestamp. Six lines are seeded oldest-to-newest so timestamps ascend toward the composer; new lines are appended at random intervals and older ones drop off. The same log is mirrored in the hero and Relay format section: users can type text to add a line locally (nothing is saved or sent), and the CWL1–CWL8 select to the left of the input chooses the line's colour. The card has no visible scrollbar; with reduced motion, no timer runs.
+Messages render as `[Time] [CWL#] <Role@World> sample relay text`, picked at random from `entries`. Each CWL number has its own colour (eight distinct colours), applied to the whole line except the timestamp. Six lines are seeded oldest-to-newest so timestamps ascend toward the composer; new lines are appended at random intervals and older ones drop off. The same log is mirrored in the hero and Relay format section: users can type text to add a line locally (nothing is saved or sent), and the CWL1–CWL8 select to the left of the input chooses the line's colour. The card has no visible scrollbar; with reduced motion, no timer runs.
 
 ## Design notes
 

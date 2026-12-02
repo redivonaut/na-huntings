@@ -175,7 +175,7 @@ import { DC_NAMES, DIRECTORY_URL, WORLDS, type DcKey } from '../data/site';
       add('log-cwl', '[CWL' + cwl + ']');
       line.appendChild(document.createTextNode(' '));
       add('log-name', '<' + (entry.name || 'Role@World') + '>');
-      line.appendChild(document.createTextNode(' ' + (entry.text || 'PLACEHOLDER')));
+      line.appendChild(document.createTextNode(' ' + (entry.text || '')));
       return line;
     }
 
@@ -372,7 +372,7 @@ import { DC_NAMES, DIRECTORY_URL, WORLDS, type DcKey } from '../data/site';
     const legend = document.getElementById('donut-legend');
     if (legend) {
       legend.innerHTML = byDc.map((d) =>
-        `<li><span class="swatch" style="background:${dcChartColor(d.dc)}"></span>${esc(d.dc)} <b>${d.relayers}</b><em>${d.percent.toFixed(1)}%</em></li>`
+        `<li aria-label="${esc(d.dc)} data center: ${d.relayers} relayers, ${d.percent.toFixed(1)}% of total"><span class="swatch" style="background:${dcChartColor(d.dc)}"></span>${esc(d.dc)} <b>${d.relayers}</b><em>${d.percent.toFixed(1)}%</em></li>`
       ).join('');
     }
 
@@ -395,7 +395,7 @@ import { DC_NAMES, DIRECTORY_URL, WORLDS, type DcKey } from '../data/site';
         const rows = data.worlds.filter((w) => w.dc === d.dc).sort((a, b) => b.relayers - a.relayers);
         return `<div class="dc-card" style="--card-color:${dcChartColor(d.dc)}">
           <h4>${esc(d.dc)} <span>${d.relayers} relayers</span></h4>
-          <table><thead><tr><th>World</th><th>#</th><th>% DC</th><th>% total</th></tr></thead><tbody>
+          <table><caption class="sr-only">Per-world relayer breakdown for ${esc(d.dc)}</caption><thead><tr><th scope="col">World</th><th scope="col">#</th><th scope="col">% DC</th><th scope="col">% total</th></tr></thead><tbody>
           ${rows.map((w) => `<tr><td>${esc(w.world)}</td><td>${w.relayers}</td><td>${w.percentDc.toFixed(1)}%</td><td>${w.percentTotal.toFixed(1)}%</td></tr>`).join('')}
           </tbody></table>
         </div>`;
@@ -744,15 +744,24 @@ import { DC_NAMES, DIRECTORY_URL, WORLDS, type DcKey } from '../data/site';
   const joinForm = document.getElementById('join-form') as HTMLFormElement | null;
   if (joinForm) {
     const status = document.getElementById('form-status');
+    const submitButton = document.getElementById('join-submit') as HTMLButtonElement | null;
+    let sending = false;
     joinForm.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (sending) return;
+      sending = true;
+      submitButton?.setAttribute('disabled', '');
+      joinForm.setAttribute('aria-busy', 'true');
       if (status) { status.className = 'form-status'; status.textContent = 'Sending…'; }
       const data = Object.fromEntries(new FormData(joinForm).entries());
+      const controller = new AbortController();
+      const timer = window.setTimeout(() => controller.abort(), 10000);
       try {
         const res = await fetch('/api/join', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(data),
+          signal: controller.signal,
         });
         const result = (await res.json()) as { ok?: boolean; error?: string };
         if (!res.ok || !result.ok) throw new Error(result.error || 'Something went wrong.');
@@ -764,8 +773,16 @@ import { DC_NAMES, DIRECTORY_URL, WORLDS, type DcKey } from '../data/site';
       } catch (err) {
         if (status) {
           status.className = 'form-status error';
-          status.textContent = err instanceof Error ? err.message : 'Something went wrong.';
+          const aborted = err instanceof DOMException && err.name === 'AbortError';
+          status.textContent = aborted
+            ? 'The request timed out. Please try again.'
+            : err instanceof Error ? err.message : 'Something went wrong.';
         }
+      } finally {
+        window.clearTimeout(timer);
+        sending = false;
+        submitButton?.removeAttribute('disabled');
+        joinForm.removeAttribute('aria-busy');
       }
     });
   }

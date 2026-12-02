@@ -6,13 +6,17 @@ interface Props {
   title?: string;
   description?: string;
   active?: string;
+  robots?: string;
 }
 
 const {
   title = 'NA Hunts Relay Network — FFXIV Hunt Relays Across North America',
   description = 'Cross-world relay coordination for Final Fantasy XIV hunts on North American data centers. S ranks, hunt trains and Boss FATEs.',
   active = '',
+  robots,
 } = Astro.props;
+
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? 'https://na-hunt.ing').href;
 ---
 
 <!DOCTYPE html>
@@ -24,12 +28,18 @@ const {
   <title>{title}</title>
   <meta name="description" content={description} />
   <meta name="theme-color" content="#fefae0" />
-  <meta property="og:title" content="NA Hunts Relay Network" />
-  <meta property="og:description" content="FFXIV hunt relays across North American data centers." />
+  <link rel="canonical" href={canonicalUrl} />
+  {robots && <meta name="robots" content={robots} />}
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
   <meta property="og:type" content="website" />
+  <meta property="og:url" content={canonicalUrl} />
+  <meta property="og:site_name" content="NA Hunts Relay Network" />
   <script is:inline>
     (function () {
       try {
+        document.documentElement.classList.add('js');
+
         var pref = localStorage.getItem('nahunts-theme-pref');
         if (pref !== 'light' && pref !== 'dark' && pref !== 'auto') {
           var legacy = localStorage.getItem('nahunts-theme');
