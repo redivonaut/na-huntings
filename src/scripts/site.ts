@@ -186,7 +186,10 @@ import { DC_NAMES, DIRECTORY_URL, WORLDS, type DcKey } from '../data/site';
       const worldSelect = (card?.querySelector('[data-chat-world]') as HTMLSelectElement | null) ?? null;
       const step = minSec + Math.floor(Math.random() * (maxSec - minSec + 1));
 
-      if (filter.world && !allWorlds.includes(filter.world)) filter.world = '';
+      if (filter.world && !allWorlds.includes(filter.world)) {
+        filter.world = '';
+        writePref(CHAT_FILTER_KEY, JSON.stringify(filter));
+      }
       if (worldSelect) {
         worldSelect.innerHTML = '<option value="">All worlds</option>' + chatWorldOptions(allWorlds);
         worldSelect.value = filter.world;
@@ -549,6 +552,15 @@ import { DC_NAMES, DIRECTORY_URL, WORLDS, type DcKey } from '../data/site';
               <td class="cell-world"><span class="sheet-tag world-${k}">${esc(r.world)}</span></td>`;
     }
 
+    function persistFilter(): void {
+      const value: DirFilter = {
+        q: search?.value || '',
+        dc: dcFilter?.value || '',
+        world: worldFilter?.value || '',
+      };
+      writePref(DIR_FILTER_KEY, JSON.stringify(value));
+    }
+
     // World options are grouped by data center, matching the chat filter, so
     // "All worlds" still reads in data-center order.
     function worldOptions(dcName: string): string {
@@ -579,15 +591,7 @@ import { DC_NAMES, DIRECTORY_URL, WORLDS, type DcKey } from '../data/site';
       // absent value would leave the control blank instead of "All worlds".
       const has = Array.from(worldFilter.options).some((option) => option.value === keep);
       worldFilter.value = has ? keep : '';
-    }
-
-    function persistFilter(): void {
-      const value: DirFilter = {
-        q: search?.value || '',
-        dc: dcFilter?.value || '',
-        world: worldFilter?.value || '',
-      };
-      writePref(DIR_FILTER_KEY, JSON.stringify(value));
+      if (!has && keep) persistFilter();
     }
 
     function render() {

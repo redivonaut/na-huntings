@@ -29,8 +29,8 @@
   --chart-3: var(--olive);
   --chart-4: #7a5c78;
   --cwl-1: #b8543a;
-  --cwl-2: #a8762e;
-  --cwl-3: #7d8a35;
+  --cwl-2: #956828; /* darkened from #a8762e to meet 4.5:1 on cream */
+  --cwl-3: #6c772d; /* darkened from #7d8a35 to meet 4.5:1 on cream */
   --cwl-4: #3d7a63;
   --cwl-5: #3b7a8c;
   --cwl-6: #5b6aa8;
