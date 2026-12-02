@@ -740,6 +740,36 @@ const MACROS: RoleMacros[] = [
         margin-bottom: 1rem;
       }
 
+      .guide-section dl {
+        margin-top: 1rem;
+      }
+      .faq-item {
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--surface-2);
+        margin-bottom: 1rem;
+        overflow: hidden;
+      }
+      .faq-item dt {
+        background: var(--evergreen);
+        color: var(--head-text);
+        font-family: var(--mono);
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        padding: 0.7rem 1.1rem;
+        margin: 0;
+        border-bottom: 1px solid var(--separator);
+      }
+      .faq-item dd {
+        color: var(--text);
+        font-size: 0.88rem;
+        padding: 0.85rem 1.1rem;
+        margin: 0;
+        line-height: 1.6;
+      }
+
       main {
         position: relative;
         z-index: 1;
@@ -972,6 +1002,28 @@ const MACROS: RoleMacros[] = [
             </div>
           ))}
         </div>
+      </section>
+
+      <section class="guide-section" id="faq" aria-labelledby="faq-title">
+        <h2 id="faq-title">FAQ</h2>
+        <dl>
+          <div class="faq-item">
+            <dt>Can I take my own photos?</dt>
+            <dd>Yes. Gposers are the official photographers, but attendees are welcome to take their own screenshots as well. Attendees should send their screenshots via Aether Hunts #a-rank-and-train-discussion, Faloop #aether-hunt-chat, and Centurio Hunts #aether-chat. Alternatively, you can send your photos to Takeru (ousunomikoto at Discord). These screenshots will be archived in the website with proper credits.</dd>
+          </div>
+          <div class="faq-item">
+            <dt>What's the `/sit + jump` trick?</dt>
+            <dd>Use /sit then jump to reset your character's pose for photos. This will ensure that your character's state does not store your previous action when going into Gpose mode. Afterwards, go ahead and pick your favorite emote!</dd>
+          </div>
+          <div class="faq-item">
+            <dt>How do I volunteer or become a Gposer?</dt>
+            <dd>Reach out to the conductor before the train starts. Volunteers hand out gifts; Gposers handle photos. Both roles are welcome.</dd>
+          </div>
+          <div class="faq-item">
+            <dt>What happens if the train is delayed?</dt>
+            <dd>At T-03, the line is checked and the train may be delayed by a minute or two if needed. Do not delay any further than that unless it's really necessary (huge turnout, big lineups).</dd>
+          </div>
+        </dl>
       </section>
 
     </main>
