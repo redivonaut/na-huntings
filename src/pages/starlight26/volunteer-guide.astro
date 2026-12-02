@@ -631,6 +631,46 @@ const MACROS: RoleMacros[] = [
         margin-bottom: 0.5rem;
       }
 
+      .macro-code {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.82rem;
+        max-width: 100%;
+      }
+      .macro-code code {
+        font-family: var(--mono);
+        font-size: 0.82rem;
+        white-space: pre-wrap;
+        background: var(--surface-2);
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        padding: 0.5rem 0.75rem;
+        color: var(--text);
+        overflow-wrap: anywhere;
+        max-width: 100%;
+      }
+      .macro-code .copy-btn {
+        position: absolute;
+        top: 0.35rem;
+        right: 0.45rem;
+        display: none;
+        font-family: var(--mono);
+        font-size: 0.62rem;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        padding: 0.15rem 0.4rem;
+        border: 1px solid var(--line);
+        border-radius: 5px;
+        background: transparent;
+        color: var(--muted);
+        cursor: pointer;
+      }
+      .macro-code:hover .copy-btn { display: block; }
+      .macro-code .copy-btn:active { color: var(--accent); border-color: var(--accent); }
+
       /* ---------- Table ---------- */
       .guide-section table {
         width: 100%;
@@ -919,7 +959,12 @@ const MACROS: RoleMacros[] = [
                     <tr>
                       <td>{macro.name}</td>
                       <td class="time-cell">{macro.timing}</td>
-                      <td>{macro.text}</td>
+                      <td>
+                        <div class="macro-code">
+                          <code>{macro.text}</code>
+                          <button class="copy-btn" type="button" aria-label="Copy macro">Copy</button>
+                        </div>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -998,6 +1043,21 @@ const MACROS: RoleMacros[] = [
             });
             panels.forEach(function (p) {
               p.hidden = p.id !== target;
+            });
+          });
+        });
+      })();
+
+      (function () {
+        document.querySelectorAll('.copy-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var code = btn.previousElementSibling;
+            var text = code ? code.textContent : '';
+            if (!text) return;
+            navigator.clipboard.writeText(text).then(function () {
+              var old = btn.textContent;
+              btn.textContent = 'Copied';
+              setTimeout(function () { btn.textContent = old; }, 1200);
             });
           });
         });
