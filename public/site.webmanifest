@@ -1,0 +1,22 @@
+{
+  "name": "NA Hunts Relay Network",
+  "short_name": "NA Hunts",
+  "description": "Cross-world relay coordination for Final Fantasy XIV hunts on North American data centers.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fefae0",
+  "theme_color": "#283618",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

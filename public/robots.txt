@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://na-hunt.ing/sitemap-index.xml

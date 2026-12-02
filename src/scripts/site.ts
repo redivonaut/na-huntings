@@ -2,6 +2,7 @@
 import { chatLogs } from '../data/chat-logs';
 import { FALLBACK_STATS, dcAbbr, dcChartColor, dcKey, donutGradient, sortByDc, type DcStat, type Stats, type WorldStat } from '../data/stats';
 import { drawSankey } from './sankey';
+import { makeMatcher } from './matcher';
 import { DC_NAMES, DIRECTORY_URL, WORLDS, type DcKey } from '../data/site';
 
 (function () {
@@ -539,32 +540,6 @@ import { DC_NAMES, DIRECTORY_URL, WORLDS, type DcKey } from '../data/site';
       } catch { /* ignore malformed preferences */ }
     }
     return { q: '', dc: '', world: '' };
-  }
-
-  interface Matcher { test: (r: Relayer) => boolean; invalid: boolean }
-  // Plain text is a case-insensitive substring over name, world and DC.
-  // `/pattern/flags` is treated as a regular expression.
-  function makeMatcher(query: string): Matcher {
-    const q = query.trim();
-    if (q.length > 1 && q.startsWith('/')) {
-      const end = q.lastIndexOf('/');
-      if (end > 0) {
-        try {
-          const re = new RegExp(q.slice(1, end), q.slice(end + 1).replace(/[^imsu]/g, ''));
-          return { test: (r) => re.test(`${r.name} ${r.world} ${r.dc}`), invalid: false };
-        } catch {
-          return { test: () => false, invalid: true };
-        }
-      }
-    }
-    const lower = q.toLowerCase();
-    return {
-      test: (r) => !lower
-        || r.name.toLowerCase().includes(lower)
-        || r.world.toLowerCase().includes(lower)
-        || r.dc.toLowerCase().includes(lower),
-      invalid: false,
-    };
   }
 
   const maybeTbody = document.getElementById('relayer-tbody');
