@@ -987,20 +987,17 @@ const MACROS: RoleMacros[] = [
       })();
 
       (function () {
-        var groups = document.querySelectorAll('.tabs');
-        groups.forEach(function (group) {
-          var btns = group.querySelectorAll('.tab-btn');
-          var panels = group.querySelector('.tab-panels').querySelectorAll('.tab-panel');
-          btns.forEach(function (btn) {
-            btn.addEventListener('click', function () {
-              var target = btn.getAttribute('aria-controls');
-              btns.forEach(function (b) {
-                var active = b.getAttribute('aria-controls') === target;
-                b.setAttribute('aria-selected', String(active));
-              });
-              panels.forEach(function (p) {
-                p.hidden = p.id !== target;
-              });
+        var btns = document.querySelectorAll('.tab-btn');
+        var panels = document.querySelectorAll('.tab-panel');
+        btns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var target = btn.getAttribute('aria-controls');
+            btns.forEach(function (b) {
+              var active = b.getAttribute('aria-controls') === target;
+              b.setAttribute('aria-selected', String(active));
+            });
+            panels.forEach(function (p) {
+              p.hidden = p.id !== target;
             });
           });
         });
