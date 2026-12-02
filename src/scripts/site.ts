@@ -8,8 +8,15 @@ import { DC_NAMES, DIRECTORY_URL, WORLDS, type DcKey } from '../data/site';
   'use strict';
 
   const root = document.documentElement;
-  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const motionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  let reduceMotion = motionQuery?.matches ?? false;
+  const motionListeners: Array<(reduced: boolean) => void> = [];
   const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  motionQuery?.addEventListener('change', (event) => {
+    reduceMotion = event.matches;
+    motionListeners.forEach((listener) => listener(reduceMotion));
+  });
 
   /* ---------- Small helpers ---------- */
   const esc = (s: string) => s.replace(/[&<>"']/g, (c) =>
@@ -233,19 +240,32 @@ import { DC_NAMES, DIRECTORY_URL, WORLDS, type DcKey } from '../data/site';
       syncers.push(sync);
       sync();
 
-      if (!reduceMotion) {
-        (function tick(): void {
-          const delay = minSec + Math.floor(Math.random() * (maxSec - minSec + 1));
-          window.setTimeout(() => {
-            // Pick from the filtered pool: otherwise a world filter drops most
-            // uniform picks and the visible log looks frozen.
-            const pool = entries.filter((entry) => chatMatches(entry, filter));
-            const source = pool.length ? pool : entries;
-            push(source[Math.floor(Math.random() * source.length)]);
-            tick();
-          }, delay * 1000);
-        })();
+      let timerId: number | undefined;
+      function stopTicking(): void {
+        if (timerId !== undefined) window.clearTimeout(timerId);
+        timerId = undefined;
       }
+      function tick(): void {
+        const delay = minSec + Math.floor(Math.random() * (maxSec - minSec + 1));
+        timerId = window.setTimeout(() => {
+          // Pick from the filtered pool: otherwise a world filter drops most
+          // uniform picks and the visible log looks frozen.
+          const pool = entries.filter((entry) => chatMatches(entry, filter));
+          const source = pool.length ? pool : entries;
+          push(source[Math.floor(Math.random() * source.length)]);
+          timerId = undefined;
+          tick();
+        }, delay * 1000);
+      }
+      function startTicking(): void {
+        stopTicking();
+        if (!reduceMotion) tick();
+      }
+      motionListeners.push((reduced) => {
+        if (reduced) stopTicking();
+        else startTicking();
+      });
+      startTicking();
 
       worldSelect?.addEventListener('change', () => {
         filter.world = worldSelect.value;
@@ -307,16 +327,22 @@ import { DC_NAMES, DIRECTORY_URL, WORLDS, type DcKey } from '../data/site';
     }
     tags.forEach((tag) => worldRun.appendChild(tag));
 
-    if (!reduceMotion && tags.length) {
-      const clone = worldRun.cloneNode(true) as HTMLElement;
-      clone.classList.remove('tag-group');
-      clone.classList.add('is-clone');
-      clone.setAttribute('aria-hidden', 'true');
-      clone.querySelectorAll<HTMLButtonElement>('button').forEach((button) => { button.tabIndex = -1; });
-      worldTrack.appendChild(clone);
-      worldTrack.classList.add('is-animating');
-      worldMarquee.classList.add('is-animating');
+    function syncMarquee(): void {
+      worldTrack!.querySelector('.world-run.is-clone')?.remove();
+      const animate = !reduceMotion && tags.length > 0;
+      if (animate) {
+        const clone = worldRun!.cloneNode(true) as HTMLElement;
+        clone.classList.remove('tag-group');
+        clone.classList.add('is-clone');
+        clone.setAttribute('aria-hidden', 'true');
+        clone.querySelectorAll<HTMLButtonElement>('button').forEach((button) => { button.tabIndex = -1; });
+        worldTrack!.appendChild(clone);
+      }
+      worldTrack!.classList.toggle('is-animating', animate);
+      worldMarquee!.classList.toggle('is-animating', animate);
     }
+    syncMarquee();
+    motionListeners.push(syncMarquee);
   }
 
   /* ---------- Scroll reveals ---------- */
@@ -338,6 +364,9 @@ import { DC_NAMES, DIRECTORY_URL, WORLDS, type DcKey } from '../data/site';
     reveals.forEach((el) => observer.observe(el));
     window.setTimeout(revealAll, 2200);
   }
+  motionListeners.push((reduced) => {
+    if (reduced) revealAll();
+  });
 
   /* ---------- Shared JSON fetch ---------- */
   // A timeout keeps a stalled request from leaving the page on its loading
@@ -410,7 +439,11 @@ import { DC_NAMES, DIRECTORY_URL, WORLDS, type DcKey } from '../data/site';
       const timeString = Number.isFinite(updatedMs) ? updated!.toLocaleTimeString() : 'unknown';
       const badgeClass = isFresh ? 'live' : 'saved';
       const badgeText = isFresh ? 'Live' : 'Saved';
-      status.innerHTML = `<span class="stats-badge ${badgeClass}">${badgeText}</span> figures from the relayer directory · synced ${esc(timeString)}`;
+      const nextState = `<span class="stats-badge ${badgeClass}">${badgeText}</span> figures from the relayer directory`;
+      const messageEl = status.querySelector<HTMLElement>('#stats-status-message') ?? status;
+      if (messageEl.innerHTML !== nextState) messageEl.innerHTML = nextState;
+      const syncedEl = status.querySelector<HTMLElement>('#stats-synced');
+      if (syncedEl) syncedEl.textContent = `synced ${timeString}`;
     }
   }
 
@@ -461,10 +494,11 @@ import { DC_NAMES, DIRECTORY_URL, WORLDS, type DcKey } from '../data/site';
           }
         }
       } catch {
+        const messageEl = statusEl?.querySelector<HTMLElement>('#stats-status-message') ?? statusEl;
         if (!latestStats) {
-          if (statusEl) statusEl.innerHTML = '<span>Showing the latest saved figures; live sheet data is temporarily unavailable.</span>';
-        } else if (statusEl) {
-          statusEl.innerHTML = '<span class="stats-badge stale">Reconnecting</span> Showing the last figures · retrying automatically';
+          if (messageEl) messageEl.innerHTML = '<span>Showing the latest saved figures; live sheet data is temporarily unavailable.</span>';
+        } else if (messageEl) {
+          messageEl.innerHTML = '<span class="stats-badge stale">Reconnecting</span> Showing the last figures · retrying automatically';
         }
       }
     }
@@ -750,21 +784,33 @@ import { DC_NAMES, DIRECTORY_URL, WORLDS, type DcKey } from '../data/site';
       e.preventDefault();
       if (sending) return;
       sending = true;
-      submitButton?.setAttribute('disabled', '');
-      joinForm.setAttribute('aria-busy', 'true');
-      if (status) { status.className = 'form-status'; status.textContent = 'Sending…'; }
-      const data = Object.fromEntries(new FormData(joinForm).entries());
-      const controller = new AbortController();
-      const timer = window.setTimeout(() => controller.abort(), 10000);
+      let timer: number | undefined;
       try {
-        const res = await fetch('/api/join', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(data),
-          signal: controller.signal,
-        });
-        const result = (await res.json()) as { ok?: boolean; error?: string };
-        if (!res.ok || !result.ok) throw new Error(result.error || 'Something went wrong.');
+        submitButton?.setAttribute('disabled', '');
+        joinForm.setAttribute('aria-busy', 'true');
+        if (status) { status.className = 'form-status'; status.textContent = 'Sending…'; }
+        const data = Object.fromEntries(new FormData(joinForm).entries());
+        const controller = new AbortController();
+        timer = window.setTimeout(() => controller.abort(), 10000);
+        let res: Response;
+        try {
+          res = await fetch('/api/join', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data),
+            signal: controller.signal,
+          });
+        } catch (err) {
+          if (err instanceof DOMException && err.name === 'AbortError') throw err;
+          throw new Error('Something went wrong.');
+        }
+        let result: { ok?: boolean; error?: string } | null = null;
+        try {
+          result = (await res.json()) as { ok?: boolean; error?: string } | null;
+        } catch {
+          result = null;
+        }
+        if (!res.ok || !result?.ok) throw new Error(result?.error || 'Something went wrong.');
         if (status) {
           status.className = 'form-status success';
           status.textContent = 'Thanks — your submission has been received. A network leader will be in touch.';
@@ -776,10 +822,10 @@ import { DC_NAMES, DIRECTORY_URL, WORLDS, type DcKey } from '../data/site';
           const aborted = err instanceof DOMException && err.name === 'AbortError';
           status.textContent = aborted
             ? 'The request timed out. Please try again.'
-            : err instanceof Error ? err.message : 'Something went wrong.';
+            : err instanceof Error && err.message ? err.message : 'Something went wrong.';
         }
       } finally {
-        window.clearTimeout(timer);
+        if (timer !== undefined) window.clearTimeout(timer);
         sending = false;
         submitButton?.removeAttribute('disabled');
         joinForm.removeAttribute('aria-busy');
