@@ -8,8 +8,15 @@ import { DC_NAMES, DIRECTORY_URL, WORLDS, type DcKey } from '../data/site';
   'use strict';
 
   const root = document.documentElement;
-  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const motionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  let reduceMotion = motionQuery?.matches ?? false;
+  const motionListeners: Array<(reduced: boolean) => void> = [];
   const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  motionQuery?.addEventListener('change', (event) => {
+    reduceMotion = event.matches;
+    motionListeners.forEach((listener) => listener(reduceMotion));
+  });
 
   /* ---------- Small helpers ---------- */
   const esc = (s: string) => s.replace(/[&<>"']/g, (c) =>
@@ -175,7 +182,7 @@ import { DC_NAMES, DIRECTORY_URL, WORLDS, type DcKey } from '../data/site';
       add('log-cwl', '[CWL' + cwl + ']');
       line.appendChild(document.createTextNode(' '));
       add('log-name', '<' + (entry.name || 'Role@World') + '>');
-      line.appendChild(document.createTextNode(' ' + (entry.text || 'PLACEHOLDER')));
+      line.appendChild(document.createTextNode(' ' + (entry.text || '')));
       return line;
     }
 
@@ -233,19 +240,32 @@ import { DC_NAMES, DIRECTORY_URL, WORLDS, type DcKey } from '../data/site';
       syncers.push(sync);
       sync();
 
-      if (!reduceMotion) {
-        (function tick(): void {
-          const delay = minSec + Math.floor(Math.random() * (maxSec - minSec + 1));
-          window.setTimeout(() => {
-            // Pick from the filtered pool: otherwise a world filter drops most
-            // uniform picks and the visible log looks frozen.
-            const pool = entries.filter((entry) => chatMatches(entry, filter));
-            const source = pool.length ? pool : entries;
-            push(source[Math.floor(Math.random() * source.length)]);
-            tick();
-          }, delay * 1000);
-        })();
+      let timerId: number | undefined;
+      function stopTicking(): void {
+        if (timerId !== undefined) window.clearTimeout(timerId);
+        timerId = undefined;
       }
+      function tick(): void {
+        const delay = minSec + Math.floor(Math.random() * (maxSec - minSec + 1));
+        timerId = window.setTimeout(() => {
+          // Pick from the filtered pool: otherwise a world filter drops most
+          // uniform picks and the visible log looks frozen.
+          const pool = entries.filter((entry) => chatMatches(entry, filter));
+          const source = pool.length ? pool : entries;
+          push(source[Math.floor(Math.random() * source.length)]);
+          timerId = undefined;
+          tick();
+        }, delay * 1000);
+      }
+      function startTicking(): void {
+        stopTicking();
+        if (!reduceMotion) tick();
+      }
+      motionListeners.push((reduced) => {
+        if (reduced) stopTicking();
+        else startTicking();
+      });
+      startTicking();
 
       worldSelect?.addEventListener('change', () => {
         filter.world = worldSelect.value;
@@ -307,20 +327,27 @@ import { DC_NAMES, DIRECTORY_URL, WORLDS, type DcKey } from '../data/site';
     }
     tags.forEach((tag) => worldRun.appendChild(tag));
 
-    if (!reduceMotion && tags.length) {
-      const clone = worldRun.cloneNode(true) as HTMLElement;
-      clone.classList.remove('tag-group');
-      clone.classList.add('is-clone');
-      clone.setAttribute('aria-hidden', 'true');
-      clone.querySelectorAll<HTMLButtonElement>('button').forEach((button) => { button.tabIndex = -1; });
-      worldTrack.appendChild(clone);
-      worldTrack.classList.add('is-animating');
-      worldMarquee.classList.add('is-animating');
+    function syncMarquee(): void {
+      worldTrack!.querySelector('.world-run.is-clone')?.remove();
+      const animate = !reduceMotion && tags.length > 0;
+      if (animate) {
+        const clone = worldRun!.cloneNode(true) as HTMLElement;
+        clone.classList.remove('tag-group');
+        clone.classList.add('is-clone');
+        clone.setAttribute('aria-hidden', 'true');
+        clone.querySelectorAll<HTMLButtonElement>('button').forEach((button) => { button.tabIndex = -1; });
+        worldTrack!.appendChild(clone);
+      }
+      worldTrack!.classList.toggle('is-animating', animate);
+      worldMarquee!.classList.toggle('is-animating', animate);
     }
+    syncMarquee();
+    motionListeners.push(syncMarquee);
   }
 
   /* ---------- Scroll reveals ---------- */
   const reveals = document.querySelectorAll<HTMLElement>('.reveal');
+  root.classList.add('js-reveal');
   function revealAll() {
     reveals.forEach((el) => el.classList.add('is-visible'));
   }
@@ -338,6 +365,9 @@ import { DC_NAMES, DIRECTORY_URL, WORLDS, type DcKey } from '../data/site';
     reveals.forEach((el) => observer.observe(el));
     window.setTimeout(revealAll, 2200);
   }
+  motionListeners.push((reduced) => {
+    if (reduced) revealAll();
+  });
 
   /* ---------- Shared JSON fetch ---------- */
   // A timeout keeps a stalled request from leaving the page on its loading
@@ -372,7 +402,7 @@ import { DC_NAMES, DIRECTORY_URL, WORLDS, type DcKey } from '../data/site';
     const legend = document.getElementById('donut-legend');
     if (legend) {
       legend.innerHTML = byDc.map((d) =>
-        `<li><span class="swatch" style="background:${dcChartColor(d.dc)}"></span>${esc(d.dc)} <b>${d.relayers}</b><em>${d.percent.toFixed(1)}%</em></li>`
+        `<li aria-label="${esc(d.dc)} data center: ${d.relayers} relayers, ${d.percent.toFixed(1)}% of total"><span class="swatch" style="background:${dcChartColor(d.dc)}"></span>${esc(d.dc)} <b>${d.relayers}</b><em>${d.percent.toFixed(1)}%</em></li>`
       ).join('');
     }
 
@@ -395,7 +425,7 @@ import { DC_NAMES, DIRECTORY_URL, WORLDS, type DcKey } from '../data/site';
         const rows = data.worlds.filter((w) => w.dc === d.dc).sort((a, b) => b.relayers - a.relayers);
         return `<div class="dc-card" style="--card-color:${dcChartColor(d.dc)}">
           <h4>${esc(d.dc)} <span>${d.relayers} relayers</span></h4>
-          <table><thead><tr><th>World</th><th>#</th><th>% DC</th><th>% total</th></tr></thead><tbody>
+          <table><caption class="sr-only">Per-world relayer breakdown for ${esc(d.dc)}</caption><thead><tr><th scope="col">World</th><th scope="col">#</th><th scope="col">% DC</th><th scope="col">% total</th></tr></thead><tbody>
           ${rows.map((w) => `<tr><td>${esc(w.world)}</td><td>${w.relayers}</td><td>${w.percentDc.toFixed(1)}%</td><td>${w.percentTotal.toFixed(1)}%</td></tr>`).join('')}
           </tbody></table>
         </div>`;
@@ -410,7 +440,11 @@ import { DC_NAMES, DIRECTORY_URL, WORLDS, type DcKey } from '../data/site';
       const timeString = Number.isFinite(updatedMs) ? updated!.toLocaleTimeString() : 'unknown';
       const badgeClass = isFresh ? 'live' : 'saved';
       const badgeText = isFresh ? 'Live' : 'Saved';
-      status.innerHTML = `<span class="stats-badge ${badgeClass}">${badgeText}</span> figures from the relayer directory · synced ${esc(timeString)}`;
+      const nextState = `<span class="stats-badge ${badgeClass}">${badgeText}</span> figures from the relayer directory`;
+      const messageEl = status.querySelector<HTMLElement>('#stats-status-message') ?? status;
+      if (messageEl.innerHTML !== nextState) messageEl.innerHTML = nextState;
+      const syncedEl = status.querySelector<HTMLElement>('#stats-synced');
+      if (syncedEl) syncedEl.textContent = `synced ${timeString}`;
     }
   }
 
@@ -461,10 +495,12 @@ import { DC_NAMES, DIRECTORY_URL, WORLDS, type DcKey } from '../data/site';
           }
         }
       } catch {
-        if (!latestStats) {
-          if (statusEl) statusEl.innerHTML = '<span>Showing the latest saved figures; live sheet data is temporarily unavailable.</span>';
-        } else if (statusEl) {
-          statusEl.innerHTML = '<span class="stats-badge stale">Reconnecting</span> Showing the last figures · retrying automatically';
+        const messageEl = statusEl?.querySelector<HTMLElement>('#stats-status-message') ?? statusEl;
+        if (messageEl) {
+          const nextMessage = !latestStats
+            ? '<span>Showing the latest saved figures; live sheet data is temporarily unavailable.</span>'
+            : '<span class="stats-badge stale">Reconnecting</span> Showing the last figures · retrying automatically';
+          if (messageEl.innerHTML !== nextMessage) messageEl.innerHTML = nextMessage;
         }
       }
     }
@@ -744,18 +780,39 @@ import { DC_NAMES, DIRECTORY_URL, WORLDS, type DcKey } from '../data/site';
   const joinForm = document.getElementById('join-form') as HTMLFormElement | null;
   if (joinForm) {
     const status = document.getElementById('form-status');
+    const submitButton = document.getElementById('join-submit') as HTMLButtonElement | null;
+    let sending = false;
     joinForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (status) { status.className = 'form-status'; status.textContent = 'Sending…'; }
-      const data = Object.fromEntries(new FormData(joinForm).entries());
+      if (sending) return;
+      sending = true;
+      let timer: number | undefined;
       try {
-        const res = await fetch('/api/join', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(data),
-        });
-        const result = (await res.json()) as { ok?: boolean; error?: string };
-        if (!res.ok || !result.ok) throw new Error(result.error || 'Something went wrong.');
+        submitButton?.setAttribute('disabled', '');
+        joinForm.setAttribute('aria-busy', 'true');
+        if (status) { status.className = 'form-status'; status.textContent = 'Sending…'; }
+        const data = Object.fromEntries(new FormData(joinForm).entries());
+        const controller = new AbortController();
+        timer = window.setTimeout(() => controller.abort(), 10000);
+        let res: Response;
+        try {
+          res = await fetch('/api/join', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data),
+            signal: controller.signal,
+          });
+        } catch (err) {
+          if (err instanceof DOMException && err.name === 'AbortError') throw err;
+          throw new Error('Something went wrong.');
+        }
+        let result: { ok?: boolean; error?: string } | null = null;
+        try {
+          result = (await res.json()) as { ok?: boolean; error?: string } | null;
+        } catch {
+          result = null;
+        }
+        if (!res.ok || !result?.ok) throw new Error(result?.error || 'Something went wrong.');
         if (status) {
           status.className = 'form-status success';
           status.textContent = 'Thanks — your submission has been received. A network leader will be in touch.';
@@ -764,8 +821,16 @@ import { DC_NAMES, DIRECTORY_URL, WORLDS, type DcKey } from '../data/site';
       } catch (err) {
         if (status) {
           status.className = 'form-status error';
-          status.textContent = err instanceof Error ? err.message : 'Something went wrong.';
+          const aborted = err instanceof DOMException && err.name === 'AbortError';
+          status.textContent = aborted
+            ? 'The request timed out. Please try again.'
+            : err instanceof Error && err.message ? err.message : 'Something went wrong.';
         }
+      } finally {
+        if (timer !== undefined) window.clearTimeout(timer);
+        sending = false;
+        submitButton?.removeAttribute('disabled');
+        joinForm.removeAttribute('aria-busy');
       }
     });
   }

@@ -11,10 +11,11 @@ const rows = [
 ];
 ---
 
-<div class="sheet-preview reveal" aria-label="Preview of the relayer directory">
+<div class="sheet-preview reveal" role="group" aria-label="Preview of the relayer directory">
   <div class="sheet-preview-bar"><span class="sheet-dot"></span> Relayers <small>Google Sheets</small></div>
   <table class="sheet-table">
-    <thead><tr><th>Name</th><th>DC</th><th>World</th></tr></thead>
+    <caption class="sr-only">Anonymized relayer directory preview</caption>
+    <thead><tr><th scope="col">Name</th><th scope="col">DC</th><th scope="col">World</th></tr></thead>
     <tbody>
       {rows.map((r) => (
         <tr>
