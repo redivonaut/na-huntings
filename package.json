@@ -5,8 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && node scripts/starlight26-feed.mjs",
+    "feed": "node scripts/starlight26-feed.mjs",
     "preview": "astro preview",
+    "demo": "npm run build && node scripts/starlight26-demo.mjs",
     "check": "astro check",
     "deploy": "npm run build && wrangler pages deploy dist"
   },

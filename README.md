@@ -56,9 +56,24 @@ Useful commands:
 
 ```bash
 npm run check        # TypeScript / Astro diagnostics
-npm run build        # static output to dist/
+npm run build        # static output to dist/, including starlight26.ics
+npm run feed         # regenerate only the Starlight subscription feed
+npm run demo         # build + generate /starlight26-demo/ with a simulated clock
 npm run deploy       # build + wrangler pages deploy dist
 ```
+
+The Starlight 2026 demo at `http://localhost:4321/starlight26-demo/` freezes the
+clock at Dec 20, 2026, 12:00 AST so past days and the rolling countdown can be
+inspected. Every slot is filled with sample data (Midgardsormr / Takeru Yamato /
+Dawntrail) and marked Confirmed; the real page's `RUNS` stays empty. Run
+`npm run demo` after changes — a plain `npm run build` clears the generated demo
+page. Set `STARLIGHT_DEMO_NOW` to simulate a different instant.
+
+`npm run build` also writes `dist/starlight26.ics` from the page's slot data.
+Share `/starlight26.ics` as a calendar subscription: the Google and Outlook
+controls on the Starlight page open each provider's add-by-URL page, and
+"Copy feed URL" copies the subscription URL. Subscribers pick up schedule
+changes on their calendar app's own refresh cycle, not instantly.
 
 ## Deploy to Cloudflare Pages
 
@@ -119,9 +134,9 @@ If neither is configured the endpoint returns `503` and the form shows an honest
 Edit `src/data/chat-logs.ts`:
 
 - `minInterval` / `maxInterval` — random delay in whole seconds between new lines (timestamps use the viewer's local clock, `H:MM:SS AM/PM`)
-- `entries` — each has `cwl` (1–8), `name` (`Role@World`) and `text` (currently `PLACEHOLDER`); duplicate CWLs are intentional
+- `entries` — each has `cwl` (1–8), `name` (`Role@World`) and `text` (sample relay text); duplicate CWLs are intentional
 
-Messages render as `[Time] [CWL#] <Role@World> PLACEHOLDER`, picked at random from `entries`. Each CWL number has its own colour (eight distinct colours), applied to the whole line except the timestamp. Six lines are seeded oldest-to-newest so timestamps ascend toward the composer; new lines are appended at random intervals and older ones drop off. The same log is mirrored in the hero and Relay format section: users can type text to add a line locally (nothing is saved or sent), and the CWL1–CWL8 select to the left of the input chooses the line's colour. The card has no visible scrollbar; with reduced motion, no timer runs.
+Messages render as `[Time] [CWL#] <Role@World> sample relay text`, picked at random from `entries`. Each CWL number has its own colour (eight distinct colours), applied to the whole line except the timestamp. Six lines are seeded oldest-to-newest so timestamps ascend toward the composer; new lines are appended at random intervals and older ones drop off. The same log is mirrored in the hero and Relay format section: users can type text to add a line locally (nothing is saved or sent), and the CWL1–CWL8 select to the left of the input chooses the line's colour. The card has no visible scrollbar; with reduced motion, no timer runs.
 
 ## Design notes
 
