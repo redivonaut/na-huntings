@@ -4,10 +4,11 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
 
 jobs:
   check:
-    name: Typecheck and build
+    name: Typecheck, test, and build
     runs-on: ubuntu-latest
 
     steps:
@@ -26,8 +27,28 @@ jobs:
       - name: Typecheck
         run: npm run check
 
+      - name: Test
+        run: npm test
+
       - name: Build
         run: npm run build
 
       - name: Check diff whitespace
         run: git diff --check
+
+  production-smoke:
+    name: Production smoke checks
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    env:
+      SMOKE_BASE_URL: ${{ vars.SMOKE_BASE_URL || 'https://na-hunt.ing' }}
+      SMOKE_ACCESS_PROTECTED: '1'
+      SMOKE_IGNORE_ROOT: '1'
+      CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+      CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Run production smoke checks
+        run: npm run smoke
