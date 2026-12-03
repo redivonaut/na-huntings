@@ -1,0 +1,1014 @@
+---
+import { GPOSSES, type GPose } from '../../data/gposes';
+import { CATEGORIES } from '../../data/gposes';
+
+const pageTitle = 'Starlight Photos 2026';
+const pageDescription =
+  'Starlight Celebration 2026 gposer photos — candid shots, group photoshoots, mounts and glamour from the hunt trains.';
+---
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#0e1a13" />
+    <script is:inline>
+      (function () {
+        try {
+          var pref = localStorage.getItem('nahunts-theme-pref');
+          if (pref !== 'light' && pref !== 'dark' && pref !== 'auto') {
+            var legacy = localStorage.getItem('nahunts-theme');
+            pref = legacy === 'light' || legacy === 'dark' ? legacy : 'auto';
+          }
+          var systemDark =
+            window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = pref === 'auto' ? (systemDark ? 'dark' : 'light') : pref;
+          document.documentElement.setAttribute('data-theme', theme);
+          document.documentElement.setAttribute('data-theme-pref', pref);
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      })();
+    </script>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23e0bb66' d='M12 .8 13.8 3.4 12 6 10.2 3.4Z'/%3E%3Cpath fill='%2343855a' d='M12 5.4 9.3 10.4h5.4Z'/%3E%3Cpath fill='%2343855a' d='M12 9 7.5 14.8h9Z'/%3E%3Cpath fill='%2343855a' d='M12 12.8 5.6 20h12.8Z'/%3E%3Crect fill='%237a5230' x='10.9' y='20' width='2.2' height='2.6' rx='.5'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Lora:wght@400;500;600&amp;display=swap"
+      rel="stylesheet"
+    />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDescription} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:type" content="website" />
+    <script id="gposes-data" type="application/json" set:html={JSON.stringify(GPOSSES)}></script>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0e1a13;
+        --surface: #14241a;
+        --surface-2: #1b2f22;
+        --surface-3: #203628;
+        --text: #f4eeda;
+        --muted: #bac4ae;
+        --cream: #f7f1dd;
+        --evergreen: #1f4030;
+        --gold: #e0bb66;
+        --holly: #8f2f2f;
+        --head-text: #e8c97a;
+        --accent: #e0bb66;
+        --line: rgba(224, 187, 102, 0.18);
+        --line-strong: rgba(224, 187, 102, 0.35);
+        --separator: rgba(244, 238, 218, 0.1);
+        --shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        --shadow-lg: 0 30px 80px rgba(0, 0, 0, 0.6);
+        --head-glow: rgba(224, 187, 102, 0.08);
+        --snow: rgba(247, 241, 221, 0.6);
+        --snow-soft: rgba(232, 201, 122, 0.4);
+        --plaid-green: rgba(76, 112, 88, 0.08);
+        --plaid-red: rgba(160, 76, 66, 0.14);
+        --plaid-gold: rgba(214, 184, 128, 0.07);
+        --plaid-hair: rgba(240, 235, 220, 0.04);
+        --wrap:
+          repeating-linear-gradient(
+            0deg, transparent 0 88px, var(--plaid-hair) 88px 89px, transparent 89px 96px
+          ),
+          repeating-linear-gradient(
+            90deg, transparent 0 88px, var(--plaid-hair) 88px 89px, transparent 89px 96px
+          ),
+          repeating-linear-gradient(
+            0deg, transparent 0 80px, var(--plaid-gold) 80px 82px, transparent 82px 96px
+          ),
+          repeating-linear-gradient(
+            90deg, transparent 0 80px, var(--plaid-gold) 80px 82px, transparent 82px 96px
+          ),
+          repeating-linear-gradient(
+            0deg, transparent 0 60px, var(--plaid-red) 60px 70px, transparent 70px 96px
+          ),
+          repeating-linear-gradient(
+            90deg, transparent 0 60px, var(--plaid-red) 60px 70px, transparent 70px 96px
+          ),
+          repeating-linear-gradient(
+            0deg, transparent 0 14px, var(--plaid-green) 14px 52px, transparent 52px 96px
+          ),
+          repeating-linear-gradient(
+            90deg, transparent 0 14px, var(--plaid-green) 14px 52px, transparent 52px 96px
+          );
+        --display: 'Cormorant Garamond', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
+        --body-font: 'Lora', Georgia, 'Times New Roman', serif;
+        --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        --sky:
+          radial-gradient(1.5px 1.5px at 12% 18%, rgba(247, 241, 221, 0.35), transparent 100%),
+          radial-gradient(1px 1px at 28% 64%, rgba(224, 187, 102, 0.5), transparent 100%),
+          radial-gradient(1.5px 1.5px at 44% 9%, rgba(247, 241, 221, 0.25), transparent 100%),
+          radial-gradient(1px 1px at 61% 38%, rgba(247, 241, 221, 0.3), transparent 100%),
+          radial-gradient(1.5px 1.5px at 79% 15%, rgba(224, 187, 102, 0.4), transparent 100%),
+          radial-gradient(1px 1px at 90% 55%, rgba(247, 241, 221, 0.25), transparent 100%),
+          radial-gradient(1.5px 1.5px at 72% 82%, rgba(247, 241, 221, 0.2), transparent 100%),
+          radial-gradient(1px 1px at 34% 88%, rgba(224, 187, 102, 0.35), transparent 100%),
+          radial-gradient(70rem 46rem at 12% -12%, rgba(43, 90, 63, 0.3), transparent 60%),
+          radial-gradient(55rem 38rem at 92% -4%, rgba(224, 187, 102, 0.07), transparent 55%);
+      }
+
+      [data-theme='light'] {
+        color-scheme: light;
+        --bg: #f7f1e1;
+        --surface: #fffdf4;
+        --surface-2: #ede4cc;
+        --surface-3: #e6ddc8;
+        --text: #1e2a22;
+        --muted: #4c5b4f;
+        --cream: #fdf8ea;
+        --evergreen: #2c5038;
+        --gold: #7d5310;
+        --holly: #8f2f2f;
+        --head-text: #fbf6e7;
+        --accent: #2c5038;
+        --line: rgba(44, 80, 56, 0.18);
+        --line-strong: rgba(44, 80, 56, 0.35);
+        --separator: rgba(30, 42, 34, 0.12);
+        --shadow: 0 16px 40px rgba(44, 60, 40, 0.12);
+        --shadow-lg: 0 24px 60px rgba(44, 60, 40, 0.15);
+        --head-glow: rgba(44, 80, 56, 0.08);
+        --snow: rgba(255, 255, 255, 0.85);
+        --snow-soft: rgba(157, 121, 46, 0.25);
+        --plaid-green: rgba(52, 88, 64, 0.05);
+        --plaid-red: rgba(150, 88, 80, 0.08);
+        --plaid-gold: rgba(135, 105, 60, 0.06);
+        --plaid-hair: rgba(52, 88, 64, 0.07);
+        --sky:
+          radial-gradient(60rem 40rem at 15% -10%, rgba(44, 80, 56, 0.08), transparent 60%),
+          radial-gradient(50rem 35rem at 90% 0%, rgba(143, 47, 47, 0.05), transparent 55%);
+      }
+
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+
+      html { background: var(--bg); scroll-behavior: smooth; }
+
+      body {
+        min-height: 100vh;
+        background: var(--sky), var(--bg);
+        color: var(--text);
+        font-family: var(--body-font);
+        font-size: 1.02rem;
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body::before {
+        content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+        background-image: var(--wrap);
+      }
+
+      body::after {
+        content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+        background-image:
+          radial-gradient(2px 2px at 12% 22%, var(--snow), transparent 60%),
+          radial-gradient(1.5px 1.5px at 28% 68%, var(--snow-soft), transparent 60%),
+          radial-gradient(2px 2px at 43% 12%, var(--snow), transparent 60%),
+          radial-gradient(1px 1px at 57% 44%, var(--snow-soft), transparent 60%),
+          radial-gradient(2px 2px at 71% 78%, var(--snow), transparent 60%),
+          radial-gradient(1.5px 1.5px at 86% 31%, var(--snow-soft), transparent 60%),
+          radial-gradient(1px 1px at 93% 63%, var(--snow), transparent 60%),
+          radial-gradient(1.5px 1.5px at 8% 86%, var(--snow-soft), transparent 60%);
+        background-size: 620px 620px;
+        animation: snowfall 48s linear infinite;
+      }
+      @keyframes snowfall { from { background-position: 0 -620px; } to { background-position: 0 0; } }
+
+      .wrap { width: min(100% - 2rem, 1100px); margin-inline: auto; }
+
+      .skip-link {
+        position: fixed; left: 1rem; top: -4rem; z-index: 200;
+        background: var(--holly); color: var(--cream); padding: 0.6rem 1rem; font-weight: 700;
+      }
+      .skip-link:focus { top: 1rem; }
+
+      a:focus-visible, button:focus-visible {
+        outline: 2px solid var(--accent); outline-offset: 3px;
+      }
+
+      /* ---------- Top bar ---------- */
+      .topbar {
+        position: sticky; top: 0; z-index: 50;
+        background: var(--bg); background: color-mix(in srgb, var(--bg) 92%, transparent);
+        backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--line);
+      }
+      .topbar-inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.1rem 0; }
+      .brand {
+        display: inline-flex; align-items: baseline; color: var(--text);
+        font-family: var(--display); font-size: 1.18rem; font-weight: 600;
+        letter-spacing: 0.015em; white-space: nowrap;
+      }
+      .brand-sub { color: var(--muted); }
+      .brand-mark { width: 16px; height: 16px; flex: none; align-self: center; margin-right: 0.15rem; color: var(--gold); fill: currentColor; }
+      .icon-btn {
+        display: inline-grid; place-items: center; width: 36px; height: 36px;
+        border: 1px solid var(--line); border-radius: 9px; background: transparent; color: var(--text);
+        cursor: pointer; transition: border-color .2s ease, color .2s ease;
+      }
+      .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+      .icon-btn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s ease; }
+      .icon-btn:hover svg { transform: rotate(12deg); }
+      .icon-sun { display: none; }
+      :root:not([data-theme='light']) .icon-moon { display: none; }
+      :root:not([data-theme='light']) .icon-sun { display: block; }
+
+      /* ---------- Hero ---------- */
+      .hero { padding: 4rem 0 2rem; max-width: 42rem; margin-inline: auto; text-align: center; }
+      h1 { font-family: var(--display); font-size: clamp(2.5rem, 7.5vw, 4.1rem); font-weight: 500; line-height: 1.02; letter-spacing: -0.012em; text-wrap: balance; }
+      .year { color: var(--accent); font-style: italic; }
+      .lead { max-width: 35rem; margin: 1rem auto 0; color: var(--muted); font-size: 1.03rem; text-wrap: pretty; }
+
+      .ornament { display: flex; justify-content: center; margin-bottom: 1rem; color: var(--gold); }
+      .ornament svg { width: 168px; max-width: 100%; height: auto; fill: none; stroke: currentColor; stroke-width: 1.2; }
+      .ornament circle, .ornament .ornament-star { fill: currentColor; stroke: none; }
+
+      /* ---------- Filters ---------- */
+      .filters { display: flex; justify-content: center; gap: 0.4rem; flex-wrap: wrap; margin: 1.5rem 0 2rem; }
+      .filter-btn {
+        padding: 0.45rem 0.85rem; font-family: var(--mono); font-size: 0.68rem; font-weight: 700;
+        letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
+        background: transparent; border: 1px solid var(--line); border-radius: 20px;
+        cursor: pointer; transition: border-color .2s ease, color .2s ease, background .2s ease;
+      }
+      .filter-btn:hover { border-color: var(--accent); color: var(--accent); }
+      .filter-btn[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+
+      /* ---------- Grid ---------- */
+      .gallery-intro { max-width: 42rem; margin: 0 auto 2rem; color: var(--muted); font-size: 0.95rem; text-align: center; }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        gap: 1rem;
+        margin-bottom: 4rem;
+      }
+
+      .grid-item {
+        position: relative;
+        aspect-ratio: 1;
+        border-radius: 4px;
+        overflow: hidden;
+        background: var(--surface-2);
+        cursor: pointer;
+        transition: transform .15s ease, opacity .15s ease;
+      }
+      .grid-item:hover { transform: scale(1.005); }
+      .grid-item:active { transform: scale(0.99); }
+
+      .grid-item img {
+        width: 100%; height: 100%; object-fit: cover; display: block;
+        transition: transform .3s ease;
+      }
+      .grid-item:hover img { transform: scale(1.03); }
+
+      .grid-item-overlay {
+        position: absolute; inset: 0;
+        background: linear-gradient(180deg, transparent 40%, rgba(0,0,0,.7));
+        opacity: 0; transition: opacity .2s ease;
+        display: flex; align-items: flex-end; padding: 1rem;
+        pointer-events: none;
+      }
+      .grid-item:hover .grid-item-overlay { opacity: 1; }
+      .grid-item-overlay .meta {
+        color: var(--cream); font-family: var(--mono); font-size: 0.6rem; font-weight: 700;
+        letter-spacing: 0.1em; text-transform: uppercase; text-shadow: 0 1px 2px rgba(0,0,0,.5);
+      }
+
+      /* ---------- Modal ---------- */
+      .modal {
+        position: fixed; inset: 0; z-index: 200;
+        background: var(--bg);
+        backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+        display: grid; place-items: stretch; padding: 0;
+        opacity: 0; pointer-events: none; visibility: hidden;
+        transition: opacity .35s ease, visibility .35s ease;
+      }
+      .modal.is-open { opacity: 1; pointer-events: auto; visibility: visible; }
+      .modal.is-open .modal-content { animation: modalIn .4s cubic-bezier(.22,1,.36,1) both; }
+
+      @keyframes modalIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+      .modal-close {
+        position: absolute; top: 1rem; right: 1rem; z-index: 40;
+        width: 46px; height: 46px; border: 1px solid color-mix(in srgb, #fff 20%, transparent);
+        border-radius: 10px; background: color-mix(in srgb, #000 45%, transparent);
+        color: var(--cream); cursor: pointer; display: grid; place-items: center;
+        transition: border-color .2s ease, color .2s ease, background .2s ease, transform .2s ease;
+        box-shadow: 0 8px 24px rgba(0,0,0,.35);
+      }
+      .modal-close:hover { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, transparent); transform: translateY(-1px); }
+      .modal-close svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+      .modal-content {
+        position: fixed; inset: 0;
+        width: 100%; height: 100%;
+        max-width: none; max-height: none;
+        background: var(--surface);
+        border: none; border-radius: 0;
+        overflow: hidden;
+        display: grid;
+        grid-template-rows: 1fr auto;
+        gap: 0;
+      }
+
+      /* Image area — fills the screen */
+      .modal-image-area {
+        position: relative;
+        background: #000;
+        min-height: 0;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+      }
+
+      .modal-image-container {
+        position: relative;
+        display: inline-block;
+        overflow: hidden;
+        cursor: grab;
+        width: 100%;
+        height: 100%;
+      }
+      .modal-image-container.is-grabbing { cursor: grabbing; }
+      .modal-image-container img {
+        display: block;
+        max-width: none;
+        max-height: none;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        transform-origin: center center;
+        will-change: transform;
+      }
+
+      .modal-image-controls {
+        position: absolute;
+        top: 1rem;
+        left: 1rem;
+        z-index: 15;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        background: color-mix(in srgb, #000 55%, transparent);
+        padding: 0.5rem;
+        border-radius: 8px;
+        border: 1px solid color-mix(in srgb, #fff 15%, transparent);
+        backdrop-filter: blur(6px);
+      }
+      .modal-image-controls button {
+        width: 40px; height: 40px; border: none; border-radius: 10px;
+        background: color-mix(in srgb, #fff 14%, transparent);
+        color: var(--cream); cursor: pointer;
+        font-family: var(--mono); font-size: 0.68rem; font-weight: 700;
+        display: grid; place-items: center;
+        transition: background .2s ease, color .2s ease, box-shadow .2s ease;
+        box-shadow: 0 4px 12px rgba(0,0,0,.3);
+      }
+      .modal-image-controls button svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .modal-image-controls button:hover {
+        background: var(--accent); color: #000; box-shadow: 0 6px 16px rgba(224, 187, 102, .35);
+      }
+      .modal-image-controls button:active { transform: translateY(1px); }
+
+      .modal-actions {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        z-index: 15;
+        display: flex;
+        gap: 0.5rem;
+        background: color-mix(in srgb, #000 55%, transparent);
+        padding: 0.5rem;
+        border-radius: 10px;
+        border: 1px solid color-mix(in srgb, #fff 15%, transparent);
+        backdrop-filter: blur(6px);
+        box-shadow: 0 8px 24px rgba(0,0,0,.35);
+      }
+      .modal-actions button {
+        width: 44px; height: 44px; border: 1px solid color-mix(in srgb, #fff 35%, transparent);
+        border-radius: 10px; background: transparent; color: var(--cream);
+        cursor: pointer; display: inline-grid; place-items: center; position: relative;
+        transition: border-color .2s ease, color .2s ease, background .2s ease, transform .2s ease;
+        box-shadow: 0 4px 12px rgba(0,0,0,.3);
+      }
+      .modal-actions button svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .modal-actions button:hover {
+        border-color: var(--accent); color: var(--accent);
+        background: color-mix(in srgb, var(--accent) 20%, transparent); transform: translateY(-1px);
+      }
+      .modal-actions button:active { transform: translateY(1px); }
+
+      .icon-label {
+        position: absolute; left: -9999px; width: 1px; height: 1px;
+        padding: 0; overflow: hidden; clip: rect(0,0,0,0); border: 0;
+      }
+
+      .modal-counter {
+        position: absolute;
+        bottom: 1rem; left: 50%; transform: translateX(-50%);
+        z-index: 15;
+        font-family: var(--mono); font-size: 0.65rem; font-weight: 700;
+        letter-spacing: 0.1em; color: var(--cream);
+        text-shadow: 0 1px 2px rgba(0,0,0,.6);
+      }
+
+      /* Details area — metadata + comments */
+      .modal-details {
+        padding: 1.5rem 2rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+        overflow-y: auto;
+        min-height: 0;
+        background: var(--surface-2);
+        border-top: 1px solid var(--line);
+      }
+
+      @media (min-width: 901px) {
+        .modal-content {
+          grid-template-rows: 1fr;
+          grid-template-columns: minmax(0, 1fr) 400px;
+        }
+        .modal-image-area { min-height: 0; border-right: 1px solid var(--line); }
+        .modal-details {
+          flex-direction: column;
+          max-height: none;
+          border-top: none;
+          border-left: 1px solid var(--line);
+          padding: 2rem 2.5rem;
+        }
+      }
+
+      .modal-meta .shot {
+        font-family: var(--mono); font-size: 0.62rem; font-weight: 700;
+        letter-spacing: 0.15em; text-transform: uppercase; color: var(--gold);
+        margin-bottom: 0.5rem;
+      }
+      .modal-meta .title {
+        font-family: var(--display); font-size: 1.75rem; font-weight: 600;
+        color: var(--text); line-height: 1.2; margin-bottom: 1rem;
+      }
+      .modal-meta .note {
+        color: var(--muted); font-size: 0.95rem; line-height: 1.6; margin-bottom: 1rem;
+      }
+      .modal-meta .photographer {
+        display: flex; align-items: center; gap: 0.5rem;
+        font-family: var(--mono); font-size: 0.72rem; font-weight: 700;
+        letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
+      }
+      .modal-meta .photographer svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+      .modal-meta .photographer-name { color: var(--text); }
+
+      /* Comments section */
+      .comments-section { display: flex; flex-direction: column; gap: 1rem; }
+      .comments-section h3 {
+        font-family: var(--display); font-size: 1.1rem; font-weight: 600;
+        color: var(--text); margin-bottom: 0.25rem;
+      }
+      .comments-list {
+        display: flex; flex-direction: column; gap: 0.75rem;
+        overflow-y: auto; min-height: 0; flex: 1;
+      }
+      .comments-list:empty { display: none; }
+
+      .comment-item {
+        display: flex; gap: 0.6rem;
+        background: var(--surface-3); border-radius: 8px; padding: 0.75rem;
+        border: 1px solid var(--line);
+      }
+      .comment-item .comment-avatar {
+        width: 28px; height: 28px; border-radius: 50%; flex: none;
+        background: var(--gold); color: #000; font-family: var(--mono);
+        font-size: 0.72rem; font-weight: 700; display: grid; place-items: center;
+      }
+      .comment-item .comment-body { flex: 1; min-width: 0; }
+      .comment-item .comment-author {
+        font-family: var(--mono); font-size: 0.72rem; font-weight: 700;
+        letter-spacing: 0.08em; color: var(--muted); margin-bottom: 0.2rem;
+      }
+      .comment-item .comment-text { font-size: 0.85rem; color: var(--text); line-height: 1.5; }
+
+      .comment-form { display: flex; gap: 0.5rem; margin-top: 0.5rem; border-top: 1px solid var(--line); padding-top: 0.75rem; }
+      .comment-form input {
+        flex: 1; background: var(--surface); border: 1px solid var(--line);
+        border-radius: 8px; color: var(--text); padding: 0.55rem 0.75rem;
+        font-family: var(--body-font); font-size: 0.85rem;
+      }
+      .comment-form input:focus { outline: none; border-color: var(--accent); }
+      .comment-form button {
+        width: 36px; height: 36px; border: 1px solid var(--line);
+        border-radius: 8px; background: var(--surface); color: var(--text);
+        cursor: pointer; display: grid; place-items: center;
+        transition: border-color .2s ease, color .2s ease;
+      }
+      .comment-form button:hover { border-color: var(--accent); color: var(--accent); }
+      .comment-form button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+      .no-comments {
+        text-align: center; color: var(--muted); font-size: 0.85rem; padding: 1rem;
+      }
+
+      .modal-nav {
+        position: absolute; top: 50%; transform: translateY(-50%);
+        width: 48px; height: 48px; border: none; border-radius: 50%;
+        background: color-mix(in srgb, var(--bg) 70%, transparent);
+        color: var(--text); cursor: pointer; display: grid; place-items: center;
+        transition: background .2s ease, color .2s ease; z-index: 10;
+      }
+      .modal-nav:hover { background: color-mix(in srgb, var(--accent) 20%, var(--bg)); color: var(--accent); }
+      .modal-nav svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+      .modal-nav.prev { left: 0.5rem; }
+      .modal-nav.next { right: 0.5rem; }
+      .modal-nav:disabled { opacity: 0.3; cursor: not-allowed; }
+
+      main { position: relative; z-index: 1; padding-bottom: 4rem; }
+
+      /* ---------- Responsive ---------- */
+      @media (max-width: 900px) {
+        .modal-close { width: 40px; height: 40px; top: 0.5rem; right: 0.5rem; }
+        .modal-nav { width: 40px; height: 40px; }
+      }
+
+      @media (max-width: 620px) {
+        .wrap { width: min(100% - 1.25rem, 900px); }
+        .hero { padding: 3rem 0 1.5rem; }
+        .brand-sub { display: none; }
+        .grid { grid-template-columns: repeat(2, 1fr); gap: 0.5rem; }
+        .modal { padding: 0.5rem; }
+        .modal-details { padding: 1rem 1.25rem; }
+        .modal-meta .title { font-size: 1.3rem; }
+        main { padding-bottom: 2.5rem; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        body::after { animation: none; }
+        .grid-item, .grid-item img, .grid-item-overlay { transition: none; }
+        .modal { transition: none; }
+        .modal-content { animation: none; }
+        .modal-nav, .modal-close, .modal-actions button, .modal-image-controls button { transition: none; }
+      }
+
+      @media (forced-colors: active) {
+        body::before, body::after { display: none; }
+        .ornament, .brand-mark { color: CanvasText; fill: CanvasText; }
+        .filter-btn, .modal-close, .modal-nav, .btn { border-color: CanvasText; }
+        .grid-item { border: 1px solid CanvasText; }
+      }
+
+      @media print {
+        :root, [data-theme='light'] {
+          --bg: #fff; --surface: #fff; --surface-2: #fff; --surface-3: #fff;
+          --text: #111; --muted: #444; --cream: #fff;
+          --evergreen: #2c5038; --gold: #7d5310; --holly: #8f2f2f;
+          --head-text: #fff; --accent: #2c5038; --line: #bbb; --line-strong: #999;
+          --separator: #ddd; --shadow: none; --shadow-lg: none; --head-glow: transparent;
+          --snow: transparent; --snow-soft: transparent; --wrap: none;
+        }
+        body { background: #fff; }
+        body::before, body::after { display: none; }
+        .topbar, .skip-link, .ornament, .filters, .modal, .modal-nav, .submit-section { display: none; }
+        .grid { gap: 0.5rem; }
+        .grid-item { break-inside: avoid; box-shadow: none; border: 1px solid #ddd; }
+        .grid-item-overlay { opacity: 1; background: linear-gradient(180deg, transparent 40%, rgba(0,0,0,.5)); }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#gallery">Skip to the gallery</a>
+
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <span class="brand">
+          <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2 8.8 8h6.4Z" /><path d="M12 6.2 6.8 13h10.4Z" />
+            <path d="M12 10.6 4.8 18h14.4Z" /><rect x="10.9" y="18" width="2.2" height="3.2" rx="0.5" />
+          </svg>
+          NA Hunts&nbsp;<span class="brand-sub">Relay Network</span>
+        </span>
+        <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle theme">
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z" /></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1" /></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="wrap" id="top">
+      <section class="hero" aria-labelledby="page-title">
+        <p class="ornament" aria-hidden="true">
+          <svg viewBox="0 0 180 20" width="168" height="19">
+            <path d="M2 10h64" stroke-linecap="round" /><path d="M114 10h64" stroke-linecap="round" />
+            <circle cx="80" cy="10" r="1.4" /><circle cx="100" cy="10" r="1.4" />
+            <path class="ornament-star" d="M90 1.8l2.3 6.1 6.1 2.3-6.1 2.3L90 18.6l-2.3-6.1-6.1-2.3 6.1-2.3z" />
+          </svg>
+        </p>
+        <h1 id="page-title">Starlight Photos <span class="year">2026</span></h1>
+        <p class="lead">Gposer snapshots from the Starlight Celebration hunt trains — candid moments, group photoshoots, mounts and glamour.</p>
+        <div class="filters">
+          {CATEGORIES.map((cat) => (
+            <button class="filter-btn" type="button" role="button" aria-pressed={cat.key === 'all'} data-filter={cat.key}>{cat.label}</button>
+          ))}
+        </div>
+        <p class="gallery-intro">Click any photo to open it. Use the controls to zoom, pan, download, or leave a comment.</p>
+      </section>
+
+      <section class="grid" id="gallery" aria-label="Starlight 2026 gposer photo gallery" role="list">
+        {GPOSSES.map((photo: GPose, i) => (
+          <article class="grid-item" role="listitem" data-category={photo.category} data-index={i} tabindex="0" aria-label={`View ${photo.title} by ${photo.photographer}`}>
+            <img src={photo.src} alt={photo.title} loading="lazy" />
+            <div class="grid-item-overlay">
+              <span class="meta">{photo.shot}</span>
+            </div>
+          </article>
+        ))}
+      </section>
+
+      <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-desc">
+        <button class="modal-close" type="button" aria-label="Close modal">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12" /></svg>
+        </button>
+
+        <div class="modal-content">
+          <div class="modal-image-area">
+            <div class="modal-image-container" id="modal-image-container">
+              <img id="modal-img" src="" alt="" />
+            </div>
+
+            <button class="modal-nav prev" type="button" aria-label="Previous photo">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
+            </button>
+            <button class="modal-nav next" type="button" aria-label="Next photo">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+            </button>
+
+            <div class="modal-image-controls">
+              <button type="button" id="zoom-in" aria-label="Zoom in">
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
+              </button>
+              <button type="button" id="zoom-out" aria-label="Zoom out">
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12" /></svg>
+              </button>
+              <button type="button" id="zoom-reset" aria-label="Reset zoom">
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 4v6h6" /><path d="M23 20v-6h-6" /><path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15" /></svg>
+              </button>
+            </div>
+
+            <div class="modal-actions">
+              <button type="button" id="download-btn" aria-label="Download image">
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>
+                <span class="icon-label">Download</span>
+              </button>
+            </div>
+
+            <div class="modal-counter" id="modal-counter" aria-hidden="true"></div>
+          </div>
+
+          <div class="modal-details">
+            <div class="modal-meta" id="modal-meta">
+              <span class="shot" id="modal-shot"></span>
+              <h2 class="title" id="modal-title"></h2>
+              <p class="note" id="modal-note"></p>
+              <div class="photographer">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
+                <span class="photographer-name" id="modal-photographer"></span>
+              </div>
+            </div>
+
+            <div class="comments-section">
+              <h3 id="comments-heading">Comments</h3>
+              <div class="comments-list" id="comments-list" aria-live="polite"></div>
+              <div class="no-comments" id="no-comments" hidden>No comments yet</div>
+              <form class="comment-form" id="comment-form">
+                <input type="text" id="comment-author" placeholder="Your name" maxlength="30" required />
+                <input type="text" id="comment-text" placeholder="Write a comment…" maxlength="200" required />
+                <button type="submit" aria-label="Post comment">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13" /><path d="M22 2l-7 13.9 7 11V9L22 2z" /></svg>
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-counter" id="modal-counter-mobile" aria-hidden="true" style="display:none;"></div>
+      </div>
+
+      <section class="submit-section" id="submit" aria-labelledby="submit-title">
+        <h2 id="submit-title">Share your Starlight shot</h2>
+        <p>Took a photo during the train? Send it to Takeru (ousunomikoto on Discord) or drop it in Aether Hunts <code>#a-rank-and-train-discussion</code>, Faloop <code>#aether-hunt-chat</code> or Centurio Hunts <code>#aether-chat</code>. We'll credit you and add it to the gallery.</p>
+        <a href="/starlight26/" class="btn">Return to Schedule</a>
+      </section>
+    </main>
+
+    <script is:inline>
+      (function () {
+        var root = document.documentElement;
+        var toggle = document.getElementById('theme-toggle');
+        if (!toggle) return;
+
+        var meta = document.querySelector('meta[name="theme-color"]');
+        var THEME_KEY = 'nahunts-theme-pref';
+        var LEGACY_THEME_KEY = 'nahunts-theme';
+        var query = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+        function read(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+        function write(key, value) { try { localStorage.setItem(key, value); } catch (e) {} }
+        function normalisePref(value) { return value === 'light' || value === 'dark' || value === 'auto' ? value : 'auto'; }
+        function resolvedTheme(pref) { if (pref === 'auto') return query && query.matches ? 'dark' : 'light'; return pref; }
+        var pref = normalisePref(read(THEME_KEY) || read(LEGACY_THEME_KEY));
+
+        function applyTheme(next, persist) {
+          pref = next;
+          var theme = resolvedTheme(next);
+          root.setAttribute('data-theme', theme);
+          root.setAttribute('data-theme-pref', next);
+          if (persist) write(THEME_KEY, next);
+
+          var after = next === 'auto' ? 'light' : next === 'light' ? 'dark' : 'auto';
+          var label = after === 'auto' ? 'Follow the system theme' : after === 'light' ? 'Switch to light mode' : 'Switch to dark mode';
+          toggle.setAttribute('aria-label', 'Theme: ' + theme + '. ' + label + '.');
+          toggle.title = label;
+          if (meta) meta.setAttribute('content', theme === 'dark' ? '#0e1a13' : '#f7f1e1');
+        }
+
+        applyTheme(pref, false);
+
+        toggle.addEventListener('click', function () {
+          applyTheme(pref === 'auto' ? 'light' : pref === 'light' ? 'dark' : 'auto', true);
+        });
+
+        if (query && query.addEventListener) {
+          query.addEventListener('change', function () { if (pref === 'auto') applyTheme('auto', false); });
+        }
+      })();
+
+      (function () {
+        var btns = document.querySelectorAll('.filter-btn');
+        var items = document.querySelectorAll('.grid-item');
+        btns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var filter = btn.getAttribute('data-filter');
+            btns.forEach(function (b) {
+              var active = b.getAttribute('data-filter') === filter;
+              b.setAttribute('aria-pressed', String(active));
+            });
+            items.forEach(function (item) {
+              var show = filter === 'all' || item.getAttribute('data-category') === filter;
+              item.style.display = show ? '' : 'none';
+            });
+          });
+        });
+      })();
+
+      /* ---------- Comments (in-memory, per session) ---------- */
+      var COMMENTS_KEY = 'nahunts-gposes-comments';
+      var commentsByPhoto = {};
+
+      function loadComments() {
+        try {
+          var raw = localStorage.getItem(COMMENTS_KEY);
+          if (raw) commentsByPhoto = JSON.parse(raw);
+        } catch (e) {}
+      }
+      function saveComments() {
+        try { localStorage.setItem(COMMENTS_KEY, JSON.stringify(commentsByPhoto)); } catch (e) {}
+      }
+      function getComments(photoId) {
+        return commentsByPhoto[photoId] || [];
+      }
+      function addComment(photoId, author, text) {
+        var comment = { author: author, text: text, at: Date.now() };
+        var list = getComments(photoId);
+        list.push(comment);
+        commentsByPhoto[photoId] = list;
+        saveComments();
+        return comment;
+      }
+
+      /* ---------- Zoom / Pan state ---------- */
+      var scale = 1;
+      var tx = 0;
+      var ty = 0;
+      var minScale = 1;
+      var maxScale = 4;
+
+      /* ---------- Modal ---------- */
+      (function () {
+        var dataEl = document.getElementById('gposes-data');
+        var GPOSES = dataEl ? JSON.parse(dataEl.textContent || '[]') : [];
+
+        loadComments();
+
+        var modal = document.getElementById('modal');
+        var modalImg = document.getElementById('modal-img');
+        var modalContainer = document.getElementById('modal-image-container');
+        var modalShot = document.getElementById('modal-shot');
+        var modalTitle = document.getElementById('modal-title');
+        var modalNote = document.getElementById('modal-note');
+        var modalPhotographer = document.getElementById('modal-photographer');
+        var modalCounter = document.getElementById('modal-counter');
+        var closeBtn = modal.querySelector('.modal-close');
+        var prevBtn = modal.querySelector('.modal-nav.prev');
+        var nextBtn = modal.querySelector('.modal-nav.next');
+        var items = document.querySelectorAll('.grid-item');
+        var currentIndex = 0;
+        var focusBeforeModal = null;
+
+        var zoomInBtn = document.getElementById('zoom-in');
+        var zoomOutBtn = document.getElementById('zoom-out');
+        var zoomResetBtn = document.getElementById('zoom-reset');
+        var downloadBtn = document.getElementById('download-btn');
+
+        /* Comments UI */
+        var commentsList = document.getElementById('comments-list');
+        var noComments = document.getElementById('no-comments');
+        var commentForm = document.getElementById('comment-form');
+        var commentAuthor = document.getElementById('comment-author');
+        var commentText = document.getElementById('comment-text');
+
+        function renderComments(photoId) {
+          var list = getComments(photoId);
+          commentsList.innerHTML = '';
+          if (list.length === 0) {
+            commentsList.style.display = 'none';
+            noComments.hidden = false;
+          } else {
+            commentsList.style.display = '';
+            noComments.hidden = true;
+            list.forEach(function (c) {
+              var div = document.createElement('div');
+              div.className = 'comment-item';
+              var initial = (c.author.charAt(0) || '?').toUpperCase();
+              div.innerHTML =
+                '<span class="comment-avatar">' + escapeHtml(initial) + '</span>' +
+                '<div class="comment-body">' +
+                '<span class="comment-author">' + escapeHtml(c.author) + '</span>' +
+                '<p class="comment-text">' + escapeHtml(c.text) + '</p>' +
+                '</div>';
+              commentsList.appendChild(div);
+            });
+          }
+        }
+
+        function escapeHtml(s) {
+          var d = document.createElement('div');
+          d.textContent = s;
+          return d.innerHTML;
+        }
+
+        function applyTransform() {
+          modalImg.style.transform = 'translate(' + tx + 'px, ' + ty + 'px) scale(' + scale + ')';
+        }
+        function resetTransform() {
+          scale = 1; tx = 0; ty = 0;
+          applyTransform();
+        }
+        function clampScale(s) { return Math.min(Math.max(s, minScale), maxScale); }
+        function zoomAt(delta, clientX, clientY) {
+          var oldScale = scale;
+          var newScale = clampScale(scale * delta);
+          if (newScale === oldScale) return;
+          var rect = modalContainer.getBoundingClientRect();
+          var cx = clientX - rect.left - rect.width / 2;
+          var cy = clientY - rect.top - rect.height / 2;
+          tx = tx - cx * (newScale / oldScale - 1);
+          ty = ty - cy * (newScale / oldScale - 1);
+          scale = newScale;
+          applyTransform();
+        }
+
+        function openModal(index) {
+          if (index < 0 || index >= GPOSES.length) return;
+          currentIndex = index;
+          var photo = GPOSES[index];
+          modalImg.src = photo.src;
+          modalImg.alt = photo.title;
+          modalShot.textContent = photo.shot;
+          modalTitle.textContent = photo.title;
+          modalNote.textContent = photo.note;
+          modalPhotographer.textContent = photo.photographer;
+          modalCounter.textContent = (index + 1) + ' / ' + GPOSES.length;
+
+          prevBtn.disabled = index === 0;
+          nextBtn.disabled = index === GPOSES.length - 1;
+
+          resetTransform();
+          downloadBtn.onclick = function () {
+            var a = document.createElement('a');
+            a.href = photo.src;
+            a.download = photo.title.replace(/\s+/g, '_') + '.png';
+            a.click();
+          };
+
+          renderComments(photo.id);
+          commentForm.onsubmit = function (e) {
+            e.preventDefault();
+            var author = commentAuthor.value.trim();
+            var text = commentText.value.trim();
+            if (!author || !text) return;
+            addComment(photo.id, author, text);
+            commentAuthor.value = '';
+            commentText.value = '';
+            renderComments(photo.id);
+          };
+
+          focusBeforeModal = document.activeElement;
+          modal.classList.add('is-open');
+          document.body.style.overflow = 'hidden';
+          closeBtn.focus();
+          document.addEventListener('keydown', handleKeydown);
+        }
+
+        function closeModal() {
+          modal.classList.remove('is-open');
+          document.body.style.overflow = '';
+          document.removeEventListener('keydown', handleKeydown);
+          if (focusBeforeModal) focusBeforeModal.focus();
+          modalImg.src = '';
+          scale = 1; tx = 0; ty = 0;
+          applyTransform();
+        }
+
+        function handleKeydown(e) {
+          if (e.key === 'Escape') { closeModal(); }
+          else if (e.key === 'ArrowLeft') { openModal(currentIndex - 1); }
+          else if (e.key === 'ArrowRight') { openModal(currentIndex + 1); }
+        }
+
+        items.forEach(function (item, i) {
+          item.addEventListener('click', function () { openModal(i); });
+          item.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openModal(i); }
+          });
+        });
+
+        closeBtn.addEventListener('click', closeModal);
+        prevBtn.addEventListener('click', function () { openModal(currentIndex - 1); });
+        nextBtn.addEventListener('click', function () { openModal(currentIndex + 1); });
+
+        modal.addEventListener('click', function (e) {
+          if (e.target === modal) closeModal();
+        });
+
+        // Swipe support
+        var touchStartX = 0;
+        modal.addEventListener('touchstart', function (e) { touchStartX = e.changedTouches[0].clientX; }, { passive: true });
+        modal.addEventListener('touchend', function (e) {
+          var dx = e.changedTouches[0].clientX - touchStartX;
+          if (Math.abs(dx) > 50) { openModal(currentIndex + (dx < 0 ? 1 : -1)); }
+        }, { passive: true });
+
+        /* Zoom controls */
+        zoomInBtn.addEventListener('click', function () { zoomAt(1.4, modalContainer.getBoundingClientRect().left + modalContainer.offsetWidth/2, modalContainer.getBoundingClientRect().top + modalContainer.offsetHeight/2); });
+        zoomOutBtn.addEventListener('click', function () { zoomAt(1/1.4, modalContainer.getBoundingClientRect().left + modalContainer.offsetWidth/2, modalContainer.getBoundingClientRect().top + modalContainer.offsetHeight/2); });
+        zoomResetBtn.addEventListener('click', resetTransform);
+
+        // Wheel zoom on image container
+        modalContainer.addEventListener('wheel', function (e) {
+          if (e.ctrlKey) { e.preventDefault(); }
+          var delta = Math.sign(e.deltaY) > 0 ? 1/1.1 : 1.1;
+          zoomAt(delta, e.clientX, e.clientY);
+        }, { passive: false });
+
+        // Drag to pan
+        var isDragging = false;
+        var startX = 0, startY = 0;
+        var startTx = 0, startTy = 0;
+
+        function startDrag(e) {
+          isDragging = true;
+          modalContainer.classList.add('is-grabbing');
+          startTx = tx; startTy = ty;
+          startX = e.clientX; startY = e.clientY;
+          modalContainer.setPointerCapture(e.pointerId);
+        }
+        function moveDrag(e) {
+          if (!isDragging) return;
+          tx = startTx + (e.clientX - startX);
+          ty = startTy + (e.clientY - startY);
+          applyTransform();
+        }
+        function endDrag() {
+          isDragging = false;
+          modalContainer.classList.remove('is-grabbing');
+          modalContainer.releasePointerCapture(e && e.pointerId || 0);
+        }
+        modalContainer.addEventListener('pointerdown', startDrag);
+        window.addEventListener('pointermove', moveDrag);
+        window.addEventListener('pointerup', endDrag);
+        window.addEventListener('pointercancel', endDrag);
+
+        // Prevent image drag-default
+        modalImg.addEventListener('dragstart', function (e) { e.preventDefault(); });
+      })();
+    </script>
+  </body>
+</html>
