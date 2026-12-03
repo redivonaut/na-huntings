@@ -3,7 +3,7 @@
 // Add real photos here as volunteers submit them.
 //
 // Fields:
-//   id        — stable identifier, matches the public/gposes/<id>.png file
+//   id        — stable identifier, matches the public/gposes/<id>.<ext> file (served as .webp)
 //   title     — display title for the gallery card and lightbox
 //   category  — filter category (glamour | photoshoot | candid | mount)
 //   shot      — shot type label shown on the card overlay

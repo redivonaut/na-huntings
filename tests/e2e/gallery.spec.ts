@@ -61,7 +61,8 @@ test.describe('Starlight 2026 GPose gallery lightbox', () => {
     await expect(img).toHaveCSS('transform', /matrix\(1\.4,/);
 
     await page.evaluate(() => document.getElementById('zoom-in')!.click());
-    await expect(img).toHaveCSS('transform', /matrix\(1\.96,/);
+    // 1.4 * 1.4 = 1.9599999999999997 (floating-point); browsers may report either
+    await expect(img).toHaveCSS('transform', /matrix\(1\.9[56]/);
 
     await page.evaluate(() => document.getElementById('zoom-reset')!.click());
     await expect(img).toHaveCSS('transform', /matrix\(1,/);
