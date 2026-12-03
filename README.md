@@ -56,6 +56,9 @@ Useful commands:
 
 ```bash
 npm run check        # TypeScript / Astro diagnostics
+npm test             # unit + integration tests (Vitest)
+npm run test:e2e     # Playwright no-JS and reduced-motion checks; builds first
+npm run smoke        # production smoke checks; Cloudflare Access token supported
 npm run build        # static output to dist/, including starlight26.ics
 npm run feed         # regenerate only the Starlight subscription feed
 npm run demo         # build + generate /starlight26-demo/ with a simulated clock
@@ -87,7 +90,7 @@ Cloudflare automatically picks up the `functions/` directory and deploys `/api/*
 
 ## Live data
 
-Both GET functions fetch the published Google Sheet CSV, parse it, and cache the result in the Cloudflare Cache API and with `Cache-Control` headers for five minutes. If the sheet is unavailable they return a JSON error with a 502 status. The statistics section keeps the static fallback figures rendered by Astro and shows a notice; the relayer directory replaces its loading rows with an outage message and reports the directory as unavailable.
+Both sheet-backed GET functions fetch the published Google Sheet CSV, parse it, and cache the result in the Cloudflare Cache API and with `Cache-Control` headers for five minutes. `/api/join-status` does not fetch the sheet. If the sheet is unavailable they return a JSON error with a 502 status. The statistics section keeps the static fallback figures rendered by Astro and shows a notice; the relayer directory replaces its loading rows with an outage message and reports the directory as unavailable.
 
 - `/api/stats` returns `{ totalRelayers, coveredWorlds, activeDataCenters, byDc, worlds, updatedAt }`
 - `/api/relayers` returns `{ total, relayers: [{ name, dc, world }], updatedAt }` with the real character names from the sheet.

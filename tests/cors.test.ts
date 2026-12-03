@@ -12,10 +12,26 @@ describe('Pages Functions CORS', () => {
     expect(response.status).toBe(204);
     expect(next).not.toHaveBeenCalled();
     expect(response.headers.get('Access-Control-Allow-Origin')).toBe('*');
-    expect(response.headers.get('Access-Control-Allow-Methods')).toBe('GET, POST, OPTIONS');
+    expect(response.headers.get('Access-Control-Allow-Methods')).toBe('POST, OPTIONS');
     expect(response.headers.get('Access-Control-Allow-Headers')).toBe('Content-Type');
     expect(response.headers.get('Access-Control-Max-Age')).toBe('86400');
     expect(response.headers.get('Cache-Control')).toBe('no-store');
+  });
+
+  it('advertises only methods supported by each API route', async () => {
+    for (const [path, methods] of [
+      ['/api/join', 'POST, OPTIONS'],
+      ['/api/join-status', 'GET, OPTIONS'],
+      ['/api/relayers', 'GET, OPTIONS'],
+      ['/api/stats', 'GET, OPTIONS'],
+      ['/api/not-a-route', 'OPTIONS'],
+    ]) {
+      const response = await onRequest({
+        request: new Request(`http://localhost${path}`, { method: 'OPTIONS' }),
+        next: async () => new Response(null),
+      });
+      expect(response.headers.get('Access-Control-Allow-Methods'), path).toBe(methods);
+    }
   });
 
   it('applies CORS to API responses and errors, not static pages', async () => {

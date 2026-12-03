@@ -19,6 +19,13 @@ function isApiRequest(request?: Request): boolean {
   }
 }
 
+function allowedApiMethods(request: Request): string {
+  const pathname = new URL(request.url).pathname;
+  if (pathname === '/api/join') return 'POST, OPTIONS';
+  if (pathname === '/api/join-status' || pathname === '/api/relayers' || pathname === '/api/stats') return 'GET, OPTIONS';
+  return 'OPTIONS';
+}
+
 function protected500(): Response {
   return new Response('Internal Server Error', {
     status: 500,
@@ -49,7 +56,7 @@ export async function onRequest(context: { next: () => Promise<any>; request?: R
       status: 204,
       headers: {
         'Access-Control-Allow-Origin': '*',
-        'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+        'Access-Control-Allow-Methods': allowedApiMethods(request),
         'Access-Control-Allow-Headers': 'Content-Type',
         'Access-Control-Max-Age': '86400',
         'Cache-Control': 'no-store',
