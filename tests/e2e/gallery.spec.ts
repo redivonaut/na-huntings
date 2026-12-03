@@ -146,10 +146,16 @@ test.describe('Starlight 2026 GPose gallery lightbox', () => {
 
     const copyBtn = page.locator('#copy-btn');
 
+    // Mock clipboard API (headless browsers don't grant clipboard permissions)
+    await page.evaluate(() => {
+      (navigator as any).clipboard = { writeText: () => Promise.resolve() };
+    });
+
     await copyBtn.click();
 
-    // Check temporary "Copied!" state appears
-    await expect(copyBtn).toHaveAttribute('aria-label', 'Copied!');
+    // Check temporary toast confirmation appears
+    await expect(page.locator('#toast')).toHaveClass(/show/);
+    await expect(page.locator('#toast-message')).toHaveText('Image URL copied to clipboard');
   });
 
   /* ---------- Slideshow ---------- */
@@ -161,13 +167,15 @@ test.describe('Starlight 2026 GPose gallery lightbox', () => {
     // Start slideshow
     await slideshowBtn.click();
     await expect(slideshowBtn).toHaveClass(/is-active/);
+    await expect(slideshowBtn).toHaveAttribute('aria-label', 'Pause slideshow');
 
-    // Should auto-advance to photo 2
-    await expect(page.locator('#modal-counter')).toHaveText('2 / 5');
+    // Should auto-advance to photo 2 after 5s interval
+    await expect(page.locator('#modal-counter')).toHaveText('2 / 5', { timeout: 10000 });
 
     // Stop slideshow
     await slideshowBtn.click();
     await expect(slideshowBtn).not.toHaveClass(/is-active/);
+    await expect(slideshowBtn).toHaveAttribute('aria-label', 'Start slideshow');
 
     // Should stay on photo 2 after stopping
     await expect(page.locator('#modal-counter')).toHaveText('2 / 5');

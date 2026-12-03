@@ -2,7 +2,7 @@
 import { GPOSSES, type GPose } from '../../data/gposes';
 import { CATEGORIES } from '../../data/gposes';
 
-const pageTitle = 'Starlight Photos 2026';
+const pageTitle = 'GPose Gallery';
 const pageDescription =
   'Starlight Celebration 2026 gposer photos — Midgardsormr and Siren mounts, shots and glamour from the hunt trains.';
 ---
@@ -285,7 +285,6 @@ const pageDescription =
         background: linear-gradient(180deg, transparent 40%, rgba(0,0,0,.7));
         opacity: 0; transition: opacity .2s ease;
         display: flex; align-items: flex-end; padding: 1rem;
-        pointer-events: none;
       }
       .grid-item:hover .grid-item-overlay { opacity: 1; }
       .grid-item-overlay .meta {
@@ -369,6 +368,10 @@ const pageDescription =
         object-fit: contain;
         transform-origin: center center;
         will-change: transform;
+        transition: opacity 0.4s ease;
+      }
+      .modal-image-container img.slideshow-fade {
+        opacity: 0;
       }
 
       .modal-image-controls {
@@ -507,6 +510,7 @@ const pageDescription =
         font-family: var(--display); font-size: 1.1rem; font-weight: 600;
         color: var(--text); margin-bottom: 0.25rem;
       }
+
       .comments-list {
         display: flex; flex-direction: column; gap: 0.75rem;
         overflow-y: auto; min-height: 0; flex: 1;
@@ -515,18 +519,32 @@ const pageDescription =
 
       .comment-item {
         display: flex; gap: 0.6rem;
-        background: var(--surface-3); border-radius: 8px; padding: 0.75rem;
+        background: var(--surface-3); border-radius: 10px; padding: 0.75rem 0.85rem;
         border: 1px solid var(--line);
+        animation: commentIn .35s ease both;
+        position: relative;
       }
+      .comment-item::before {
+        content: ''; position: absolute; left: 0.85rem; top: 0.75rem; bottom: 0.75rem;
+        width: 3px; border-radius: 2px; background: var(--accent); opacity: .5;
+      }
+      @keyframes commentIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
       .comment-item .comment-avatar {
-        width: 28px; height: 28px; border-radius: 50%; flex: none;
+        width: 30px; height: 30px; border-radius: 50%; flex: none;
         background: var(--gold); color: #000; font-family: var(--mono);
-        font-size: 0.72rem; font-weight: 700; display: grid; place-items: center;
+        font-size: 0.78rem; font-weight: 700; display: grid; place-items: center;
       }
       .comment-item .comment-body { flex: 1; min-width: 0; }
+      .comment-item .comment-header {
+        display: flex; align-items: baseline; gap: 0.45rem; margin-bottom: 0.25rem;
+      }
       .comment-item .comment-author {
         font-family: var(--mono); font-size: 0.72rem; font-weight: 700;
-        letter-spacing: 0.08em; color: var(--muted); margin-bottom: 0.2rem;
+        letter-spacing: 0.08em; color: var(--accent);
+      }
+      .comment-item .comment-time {
+        font-family: var(--mono); font-size: 0.62rem; color: var(--muted); margin-left: auto;
       }
       .comment-item .comment-text { font-size: 0.85rem; color: var(--text); line-height: 1.5; }
 
@@ -535,21 +553,23 @@ const pageDescription =
         flex: 1; min-width: 0; background: var(--surface); border: 1px solid var(--line);
         border-radius: 8px; color: var(--text); padding: 0.55rem 0.75rem;
         font-family: var(--body-font); font-size: 0.85rem;
-        overflow: hidden;
       }
       .comment-form input:focus { outline: none; border-color: var(--accent); }
       .comment-form button {
         width: 36px; height: 36px; border: 1px solid var(--line);
         border-radius: 8px; background: var(--surface); color: var(--text);
         cursor: pointer; display: grid; place-items: center;
-        transition: border-color .2s ease, color .2s ease;
+        transition: border-color .2s ease, color .2s ease, background .2s ease;
       }
-      .comment-form button:hover { border-color: var(--accent); color: var(--accent); }
+      .comment-form button:hover { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
       .comment-form button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
       .no-comments {
-        text-align: center; color: var(--muted); font-size: 0.85rem; padding: 1rem;
+        display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+        color: var(--muted); font-size: 0.85rem; padding: 1.5rem 1rem;
+        font-family: var(--mono); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
       }
+      .no-comments svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; opacity: .6; }
 
       .modal-nav {
         position: absolute; top: 50%; transform: translateY(-50%);
@@ -563,6 +583,18 @@ const pageDescription =
       .modal-nav.prev { left: 0.5rem; }
       .modal-nav.next { right: 0.5rem; }
       .modal-nav:disabled { opacity: 0.3; cursor: not-allowed; }
+
+      /* Toast notification */
+      .toast {
+        position: fixed; top: 1rem; left: 50%; transform: translateX(-50%) translateY(-10px);
+        z-index: 300; display: flex; align-items: center; gap: 0.6rem;
+        background: color-mix(in srgb, #000 70%, transparent); color: var(--cream);
+        padding: 0.6rem 1rem; border-radius: 8px; border: 1px solid var(--line);
+        backdrop-filter: blur(6px); box-shadow: 0 8px 24px rgba(0,0,0,.35);
+        opacity: 0; pointer-events: none; transition: opacity .25s ease, transform .25s ease;
+      }
+      .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+      .toast svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
       main { position: relative; z-index: 1; padding-bottom: 4rem; }
 
@@ -645,7 +677,7 @@ const pageDescription =
             <path class="ornament-star" d="M90 1.8l2.3 6.1 6.1 2.3-6.1 2.3L90 18.6l-2.3-6.1-6.1-2.3 6.1-2.3z" />
           </svg>
         </p>
-        <h1 id="page-title">Starlight Photos <span class="year">2026</span></h1>
+        <h1 id="page-title">GPose Gallery</h1>
         <p class="lead">Gposer snapshots from the Starlight Celebration hunt trains — Midgardsormr and Siren mounts, glamor, and candid moments.</p>
         <div class="filters">
           {CATEGORIES.map((cat) => (
@@ -656,7 +688,7 @@ const pageDescription =
         <p class="gallery-intro">Click any photo to open it. Use the controls to zoom, pan, download, or leave a comment.</p>
       </section>
 
-      <section class="grid" id="gallery" aria-label="Starlight 2026 gposer photo gallery" role="list">
+      <section class="grid" id="gallery" aria-label="GPose Gallery photo gallery" role="list">
         {GPOSSES.map((photo: GPose, i) => (
           <article class="grid-item" role="listitem" data-category={photo.category} data-index={i} tabindex="0" aria-label={`View ${photo.title} by ${photo.photographer}`}>
             <img src={photo.src} alt={photo.title} loading="lazy" />
@@ -704,11 +736,12 @@ const pageDescription =
                 <span class="icon-label">Download</span>
               </button>
               <button type="button" id="copy-btn" aria-label="Copy image URL">
-                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12h4a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H1a2 2 0 0 1-2-2v-4zM17 8h4a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-4z" /></svg>
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2" /><rect x="5" y="5" width="13" height="13" rx="2" ry="2" /><path d="M5 5h7M5 5v7" /></svg>
                 <span class="icon-label">Copy URL</span>
               </button>
               <button type="button" id="slideshow-btn" aria-label="Start slideshow">
-                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3" /></svg>
+                <svg class="slideshow-icon-play" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3" /></svg>
+                <svg class="slideshow-icon-pause" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><rect x="6" y="4" width="4" height="16" /><rect x="14" y="4" width="4" height="16" /></svg>
                 <span class="icon-label">Slideshow</span>
               </button>
             </div>
@@ -743,6 +776,11 @@ const pageDescription =
           </div>
         </div>
 
+      </div>
+
+      <div class="toast" id="toast" role="status" aria-live="polite">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+        <span id="toast-message">Copied to clipboard</span>
       </div>
 
       <section class="submit-section" id="submit" aria-labelledby="submit-title">
@@ -927,13 +965,32 @@ const pageDescription =
 
         /* Slideshow state (inside IIFE so openModal/closeModal are accessible) */
         var slideshowTimer = null;
-        var slideshowInterval = 3000;
+        var slideshowInterval = 5000;
         var slideshowActive = false;
+
+        var toast = document.getElementById('toast');
+        var toastMessage = document.getElementById('toast-message');
+        var toastTimer = null;
+        function showToast(msg) {
+          if (!toast || !toastMessage) return;
+          toastMessage.textContent = msg;
+          toast.classList.add('show');
+          if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
+          toastTimer = setTimeout(function () {
+            toast.classList.remove('show');
+            toastTimer = null;
+          }, 2500);
+        }
 
         function startSlideshow() {
           if (slideshowActive) return;
           slideshowActive = true;
           slideshowBtn.classList.add('is-active');
+          var playIcon = slideshowBtn.querySelector('.slideshow-icon-play');
+          var pauseIcon = slideshowBtn.querySelector('.slideshow-icon-pause');
+          if (playIcon) playIcon.style.display = 'none';
+          if (pauseIcon) pauseIcon.style.display = 'block';
+          slideshowBtn.setAttribute('aria-label', 'Pause slideshow');
           slideshowTimer = setInterval(function () {
             openModal((currentIndex + 1) % GPOSES.length, true);
           }, slideshowInterval);
@@ -942,6 +999,11 @@ const pageDescription =
           if (!slideshowActive) return;
           slideshowActive = false;
           slideshowBtn.classList.remove('is-active');
+          var playIcon = slideshowBtn.querySelector('.slideshow-icon-play');
+          var pauseIcon = slideshowBtn.querySelector('.slideshow-icon-pause');
+          if (playIcon) playIcon.style.display = 'block';
+          if (pauseIcon) pauseIcon.style.display = 'none';
+          slideshowBtn.setAttribute('aria-label', 'Start slideshow');
           if (slideshowTimer) { clearInterval(slideshowTimer); slideshowTimer = null; }
         }
 
@@ -958,10 +1020,18 @@ const pageDescription =
               var div = document.createElement('div');
               div.className = 'comment-item';
               var initial = (c.author.charAt(0) || '?').toUpperCase();
+              var timeStr = '';
+              if (c.at) {
+                var d = new Date(c.at);
+                timeStr = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+              }
               div.innerHTML =
                 '<span class="comment-avatar">' + escapeHtml(initial) + '</span>' +
                 '<div class="comment-body">' +
+                '<div class="comment-header">' +
                 '<span class="comment-author">' + escapeHtml(c.author) + '</span>' +
+                '<span class="comment-time">' + escapeHtml(timeStr) + '</span>' +
+                '</div>' +
                 '<p class="comment-text">' + escapeHtml(c.text) + '</p>' +
                 '</div>';
               commentsList.appendChild(div);
@@ -1027,46 +1097,83 @@ const pageDescription =
           if (!fromSlideshow) stopSlideshow();
           currentIndex = index;
           var photo = GPOSES[index];
-          modalImg.src = photo.src;
-          modalImg.alt = photo.title;
-          modalShot.textContent = photo.shot;
-          modalTitle.textContent = photo.title;
-          modalNote.textContent = photo.note;
-          modalPhotographer.textContent = photo.photographer;
-          modalCounter.textContent = (index + 1) + ' / ' + GPOSES.length;
-          preloadAdjacent(index);
+          if (fromSlideshow) {
+            modalImg.classList.add('slideshow-fade');
+            setTimeout(function () {
+              modalImg.src = photo.src;
+              modalImg.alt = photo.title;
+              modalShot.textContent = photo.shot;
+              modalTitle.textContent = photo.title;
+              modalNote.textContent = photo.note;
+              modalPhotographer.textContent = photo.photographer;
+              modalCounter.textContent = (index + 1) + ' / ' + GPOSES.length;
+              preloadAdjacent(index);
+              prevBtn.disabled = index === 0;
+              nextBtn.disabled = index === GPOSES.length - 1;
+              resetTransform();
+              updateFavButton(modalFavBtn, photo.id);
+              renderComments(photo.id);
+              commentForm.onsubmit = function (e) {
+                e.preventDefault();
+                var author = commentAuthor.value.trim();
+                var text = commentText.value.trim();
+                if (!author || !text) return;
+                addComment(photo.id, author, text);
+                commentAuthor.value = '';
+                commentText.value = '';
+                renderComments(photo.id);
+              };
+              focusBeforeModal = document.activeElement;
+              modal.classList.add('is-open');
+              document.body.style.overflow = 'hidden';
+              if (topbar) topbar.style.display = 'none';
+              closeBtn.focus();
+              document.addEventListener('keydown', handleKeydown);
+              updateFocusableEls();
+              modalImg.classList.remove('slideshow-fade');
+            }, 400);
+          } else {
+            modalImg.src = photo.src;
+            modalImg.alt = photo.title;
+            modalShot.textContent = photo.shot;
+            modalTitle.textContent = photo.title;
+            modalNote.textContent = photo.note;
+            modalPhotographer.textContent = photo.photographer;
+            modalCounter.textContent = (index + 1) + ' / ' + GPOSES.length;
+            preloadAdjacent(index);
 
-          prevBtn.disabled = index === 0;
-          nextBtn.disabled = index === GPOSES.length - 1;
+            prevBtn.disabled = index === 0;
+            nextBtn.disabled = index === GPOSES.length - 1;
 
-          resetTransform();
-          updateFavButton(modalFavBtn, photo.id);
-
-          modalFavBtn.onclick = function () {
-            toggleFavorite(photo.id);
+            resetTransform();
             updateFavButton(modalFavBtn, photo.id);
-            updateFavButton(document.querySelector('.grid-item[data-index="' + index + '"] .fav-btn'), photo.id);
-          };
 
-          renderComments(photo.id);
-          commentForm.onsubmit = function (e) {
-            e.preventDefault();
-            var author = commentAuthor.value.trim();
-            var text = commentText.value.trim();
-            if (!author || !text) return;
-            addComment(photo.id, author, text);
-            commentAuthor.value = '';
-            commentText.value = '';
+            modalFavBtn.onclick = function () {
+              toggleFavorite(photo.id);
+              updateFavButton(modalFavBtn, photo.id);
+              updateFavButton(document.querySelector('.grid-item[data-index="' + index + '"] .fav-btn'), photo.id);
+            };
+
             renderComments(photo.id);
-          };
+            commentForm.onsubmit = function (e) {
+              e.preventDefault();
+              var author = commentAuthor.value.trim();
+              var text = commentText.value.trim();
+              if (!author || !text) return;
+              addComment(photo.id, author, text);
+              commentAuthor.value = '';
+              commentText.value = '';
+              renderComments(photo.id);
+            };
 
-          focusBeforeModal = document.activeElement;
-          modal.classList.add('is-open');
-          document.body.style.overflow = 'hidden';
-          if (topbar) topbar.style.display = 'none';
-          closeBtn.focus();
-          document.addEventListener('keydown', handleKeydown);
-          updateFocusableEls();
+            focusBeforeModal = document.activeElement;
+            modal.classList.add('is-open');
+            document.body.style.overflow = 'hidden';
+            if (topbar) topbar.style.display = 'none';
+            closeBtn.focus();
+            document.addEventListener('keydown', handleKeydown);
+            updateFocusableEls();
+          }
         }
 
         function closeModal() {
@@ -1143,19 +1250,10 @@ const pageDescription =
         copyBtn.addEventListener('click', function () {
           var photo = GPOSES[currentIndex];
           if (!photo) return;
-          var label = copyBtn.getAttribute('aria-label');
-          copyBtn.setAttribute('aria-label', 'Copied!');
-          copyBtn.title = 'Copied to clipboard';
           navigator.clipboard.writeText(photo.src).then(function () {
-            setTimeout(function () {
-              copyBtn.setAttribute('aria-label', label);
-              copyBtn.title = '';
-            }, 1500);
+            showToast('Image URL copied to clipboard');
           }).catch(function () {
-            setTimeout(function () {
-              copyBtn.setAttribute('aria-label', label);
-              copyBtn.title = '';
-            }, 1500);
+            showToast('Failed to copy image URL');
           });
         });
 
