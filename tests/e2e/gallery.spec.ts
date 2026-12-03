@@ -21,6 +21,27 @@ test.describe('Starlight 2026 GPose gallery lightbox', () => {
     await expect(page.locator('#modal-title')).not.toBeEmpty();
   });
 
+  test('preloads adjacent photos when the modal opens', async ({ page }) => {
+    const requested: string[] = [];
+    await page.route('**/gposes/*.webp', (route) => {
+      requested.push(route.request().url());
+      route.continue();
+    });
+
+    await openPhoto(page, 0);
+
+    await expect.poll(() => requested.some((u) => u.includes('off-group.webp')), {
+      message: 'expected photo 2 to be preloaded',
+    }).toBeTruthy();
+
+    await page.locator('.modal-nav.next').click();
+    await expect(page.locator('#modal-counter')).toHaveText('2 / 5');
+
+    await expect.poll(() => requested.some((u) => u.includes('okami-heaven.webp')), {
+      message: 'expected photo 3 to be preloaded',
+    }).toBeTruthy();
+  });
+
   test('navigates between photos with next/prev arrows', async ({ page }) => {
     await openPhoto(page);
 

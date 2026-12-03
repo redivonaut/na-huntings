@@ -887,6 +887,14 @@ const pageDescription =
           applyTransform();
         }
 
+        /* Preload adjacent photos into browser cache for instant navigation */
+        function preloadAdjacent(index) {
+          var prev = index - 1;
+          var next = index + 1;
+          if (prev >= 0) { new Image().src = GPOSES[prev].src; }
+          if (next < GPOSES.length) { new Image().src = GPOSES[next].src; }
+        }
+
         function openModal(index) {
           if (index < 0 || index >= GPOSES.length) return;
           currentIndex = index;
@@ -898,6 +906,7 @@ const pageDescription =
           modalNote.textContent = photo.note;
           modalPhotographer.textContent = photo.photographer;
           modalCounter.textContent = (index + 1) + ' / ' + GPOSES.length;
+          preloadAdjacent(index);
 
           prevBtn.disabled = index === 0;
           nextBtn.disabled = index === GPOSES.length - 1;
