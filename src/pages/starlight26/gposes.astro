@@ -4,7 +4,7 @@ import { CATEGORIES } from '../../data/gposes';
 
 const pageTitle = 'Starlight Photos 2026';
 const pageDescription =
-  'Starlight Celebration 2026 gposer photos — candid shots, group photoshoots, mounts and glamour from the hunt trains.';
+  'Starlight Celebration 2026 gposer photos — Midgardsormr and Siren mounts, shots and glamour from the hunt trains.';
 ---
 
 <!DOCTYPE html>
@@ -646,7 +646,7 @@ const pageDescription =
           </svg>
         </p>
         <h1 id="page-title">Starlight Photos <span class="year">2026</span></h1>
-        <p class="lead">Gposer snapshots from the Starlight Celebration hunt trains — candid moments, group photoshoots, mounts and glamour.</p>
+        <p class="lead">Gposer snapshots from the Starlight Celebration hunt trains — Midgardsormr and Siren mounts, glamor, and candid moments.</p>
         <div class="filters">
           {CATEGORIES.map((cat) => (
             <button class="filter-btn" type="button" role="button" aria-pressed={cat.key === 'all'} data-filter={cat.key}>{cat.label}</button>
@@ -1042,37 +1042,11 @@ const pageDescription =
           resetTransform();
           updateFavButton(modalFavBtn, photo.id);
 
-          downloadBtn.onclick = function () {
-            var a = document.createElement('a');
-            a.href = photo.src;
-            a.download = photo.title.replace(/\s+/g, '_') + '.webp';
-            a.click();
-          };
-
-          copyBtn.onclick = function () {
-            var label = copyBtn.getAttribute('aria-label');
-            copyBtn.setAttribute('aria-label', 'Copied!');
-            copyBtn.title = 'Copied to clipboard';
-            navigator.clipboard.writeText(photo.src).then(function () {
-              setTimeout(function () {
-                copyBtn.setAttribute('aria-label', label);
-                copyBtn.title = '';
-              }, 1500);
-            }).catch(function () {
-              setTimeout(function () {
-                copyBtn.setAttribute('aria-label', label);
-                copyBtn.title = '';
-              }, 1500);
-            });
-          };
-
           modalFavBtn.onclick = function () {
             toggleFavorite(photo.id);
             updateFavButton(modalFavBtn, photo.id);
             updateFavButton(document.querySelector('.grid-item[data-index="' + index + '"] .fav-btn'), photo.id);
           };
-
-          slideshowBtn.addEventListener('click', toggleSlideshow);
 
           renderComments(photo.id);
           commentForm.onsubmit = function (e) {
@@ -1155,6 +1129,35 @@ const pageDescription =
         closeBtn.addEventListener('click', closeModal);
         prevBtn.addEventListener('click', function () { openModal(currentIndex - 1); });
         nextBtn.addEventListener('click', function () { openModal(currentIndex + 1); });
+        slideshowBtn.addEventListener('click', toggleSlideshow);
+
+        // Persistent download/copy handlers using currentIndex (works across modal opens)
+        downloadBtn.addEventListener('click', function () {
+          var photo = GPOSES[currentIndex];
+          if (!photo) return;
+          var a = document.createElement('a');
+          a.href = photo.src;
+          a.download = photo.title.replace(/\s+/g, '_') + '.webp';
+          a.click();
+        });
+        copyBtn.addEventListener('click', function () {
+          var photo = GPOSES[currentIndex];
+          if (!photo) return;
+          var label = copyBtn.getAttribute('aria-label');
+          copyBtn.setAttribute('aria-label', 'Copied!');
+          copyBtn.title = 'Copied to clipboard';
+          navigator.clipboard.writeText(photo.src).then(function () {
+            setTimeout(function () {
+              copyBtn.setAttribute('aria-label', label);
+              copyBtn.title = '';
+            }, 1500);
+          }).catch(function () {
+            setTimeout(function () {
+              copyBtn.setAttribute('aria-label', label);
+              copyBtn.title = '';
+            }, 1500);
+          });
+        });
 
         modal.addEventListener('click', function (e) {
           if (e.target === modal) closeModal();

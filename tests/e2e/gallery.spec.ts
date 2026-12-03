@@ -229,9 +229,9 @@ test.describe('Starlight 2026 GPose gallery lightbox', () => {
   });
 
   test('category filter shows only matching photos', async ({ page }) => {
-    const candidBtn = page.locator('.filter-btn[data-filter="candid"]');
+    const midBtn = page.locator('.filter-btn[data-filter="midgardsormr"]');
 
-    await candidBtn.click();
+    await midBtn.click();
     await expect(page.locator('.grid-item:visible')).toHaveCount(2);
 
     const allBtn = page.locator('.filter-btn[data-filter="all"]');
