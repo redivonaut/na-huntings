@@ -36,7 +36,7 @@ npm run build        # Static output to dist/
 
 ```
 src/
-  components/     Astro components (ChatCard, StatsSection, NetworkDiagram, FlowMatrix, DcComparison, etc.)
+  components/     Astro components (ChatCard, StatsSection, NetworkDiagram, etc.)
   data/           Static config, fallback stats, chat logs, network diagram data
   layouts/        BaseLayout.astro (head, header, nav, footer, theme toggle)
   lib/            api.ts (typed fetchers), schemas.ts (Zod), render-stats.ts (shared), logger.ts
@@ -204,18 +204,6 @@ Edit `src/data/stats.ts` → `FALLBACK_STATS` object. Keep in sync with sheet.
 - Filters Network Diagram paths, Relay Format tags simultaneously
 - Shared state in `hunt-layers.ts` with `subscribe()` pattern
 - Persists to `localStorage`
-
-### Flow Matrix (`FlowMatrix.astro`)
-
-- World-to-world relayer flow visualization
-- Color-coded intensity (high/medium/low/minimal)
-- Updates with live stats
-
-### DC Comparison (`DcComparison.astro`)
-
-- Side-by-side data center stats & world coverage
-- Ribbon flow comparison (hub → DC relative widths)
-- Dropdown selectors for DC A/B
 
 ---
 

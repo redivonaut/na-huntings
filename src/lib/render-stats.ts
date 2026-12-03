@@ -64,7 +64,7 @@ export function renderDcCards(byDc: DcStat[], worlds: WorldStat[]): string {
 /** Render donut gradient style (conic-gradient string only) */
 export function renderDonutStyle(byDc: DcStat[]): string {
   const gradient = donutGradient(sortByDc(byDc));
-  console.debug('[render-stats] donut gradient:', gradient);
+  if (import.meta.env.DEV) console.debug('[render-stats] donut gradient:', gradient);
   return gradient;
 }
 
@@ -90,10 +90,11 @@ export function applyStatsToDOM(data: {
   const donut = document.getElementById('donut');
   if (donut) {
     const gradient = renderDonutStyle(data.byDc);
-    console.debug('[applyStatsToDOM] updating donut background:', gradient);
+    if (import.meta.env.DEV)
+      console.debug('[applyStatsToDOM] updating donut background:', gradient);
     donut.style.background = gradient;
   } else {
-    console.warn('[applyStatsToDOM] donut element not found');
+    if (import.meta.env.DEV) console.warn('[applyStatsToDOM] donut element not found');
   }
 
   const legend = document.getElementById('donut-legend');

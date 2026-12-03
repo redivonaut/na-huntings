@@ -172,10 +172,12 @@ export function drawSankey(container: HTMLElement, stats: Stats): void {
   if (tipEl) tipEl.hidden = true;
 
   // Debug: log DC data for Sankey
-  console.debug(
-    '[sankey] DC data:',
-    stats.byDc.map(d => ({ dc: d.dc, relayers: d.relayers, color: dcChartColor(d.dc) }))
-  );
+  if (import.meta.env.DEV) {
+    console.debug(
+      '[sankey] DC data:',
+      stats.byDc.map(d => ({ dc: d.dc, relayers: d.relayers, color: dcChartColor(d.dc) }))
+    );
+  }
 
   const svg = el('svg', {
     role: 'list',
