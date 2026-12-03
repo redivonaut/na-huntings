@@ -1,11 +1,12 @@
 import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
 test.describe('Starlight 2026 GPose gallery lightbox', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/starlight26/gposes/');
   });
 
-  async function openPhoto(page, index = 0) {
+  async function openPhoto(page: Page, index = 0) {
     await page.locator('.grid-item').nth(index).click();
     const modal = page.locator('.modal.is-open');
     await expect(modal).toBeVisible();
@@ -83,7 +84,7 @@ test.describe('Starlight 2026 GPose gallery lightbox', () => {
 
     await page.locator('.grid-item').first().click();
     await expect(page.locator('.modal.is-open')).toBeVisible();
-    await page.evaluate(() => document.querySelector('.modal-close')!.click());
+    await page.evaluate(() => (document.querySelector('.modal-close') as HTMLElement).click());
     await expect(page.locator('.modal.is-open')).toBeHidden();
   });
 });
