@@ -4,6 +4,10 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
 
+permissions:
+  issues: write
+  pull-requests: write
+
 jobs:
   preview:
     name: Deploy Preview
@@ -28,14 +32,14 @@ jobs:
       - name: Deploy to Cloudflare Pages Preview
         uses: cloudflare/wrangler-action@v3
         with:
-          apiToken: ${{ secrets.CF_API_TOKEN }}
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CF_ACCOUNT_ID }}
-          command: pages deploy dist --project-name=na-hunts-preview --branch=${{ github.head_ref }}
+          command: pages deploy dist --project-name=na-hunts-relay --branch=${{ github.head_ref }}
 
       - name: Post preview URL
         run: |
-          echo "Preview: https://${{ github.head_ref }}.na-hunts-preview.pages.dev" >> $GITHUB_STEP_SUMMARY
-          echo "PREVIEW_URL=https://${{ github.head_ref }}.na-hunts-preview.pages.dev" >> $GITHUB_ENV
+          echo "Preview: https://${{ github.head_ref }}.na-hunts-relay.pages.dev" >> $GITHUB_STEP_SUMMARY
+          echo "PREVIEW_URL=https://${{ github.head_ref }}.na-hunts-relay.pages.dev" >> $GITHUB_ENV
 
       - name: Comment on PR
         if: github.event_name == 'pull_request'
