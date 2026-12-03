@@ -58,7 +58,7 @@ const DAYS: Day[] = [
 // '2026-12-20': {
 //   evening: { world: 'Gilgamesh', conductor: 'Takeru Yamato', expansions: 'Dawntrail' },
 // },
-const RUNS: Partial<Record<string, Partial<Record<TimeKey, Run>>>> = {};
+const RUNS: Partial<Record<string, Partial<Record<TimeKey, Run>>>> = {}; // TODO: Populate schedule data from sheet or API
 
 const pageTitle = 'Starlight Celebration 2026 — Hunt Train Schedule';
 const pageDescription =
@@ -970,6 +970,7 @@ const pageDescription =
           trains from December 18 through Christmas Day. Come join us and receive Starlight gifts
           from our volunteers!
         </p>
+        <a href="/starlight26/gposes/" class="btn">View Starlight Photos</a>
 
         <div class="countdown">
           <p class="countdown-title">First train departs</p>
