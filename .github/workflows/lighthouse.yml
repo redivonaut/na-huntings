@@ -29,4 +29,4 @@ jobs:
       - name: Run Lighthouse CI
         run: npx lhci autorun
         env:
-          LHCI_GITHUB_TOKEN: ${{ secrets.LHCI_GITHUB_TOKEN }}
+          LHCI_GITHUB_APP_TOKEN: ${{ secrets.LHCI_GITHUB_APP_TOKEN }}
