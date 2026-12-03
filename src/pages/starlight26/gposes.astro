@@ -538,6 +538,20 @@ const pageDescription =
       .grid-item-overlay .fav-btn.is-active {
         color: var(--accent);
       }
+      .grid-item-overlay .fav-btn.is-animating svg {
+        animation: heart-pop 0.4s ease;
+      }
+      @keyframes heart-pop {
+        0% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.35);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
       .grid-item-overlay .fav-btn:hover {
         background: color-mix(in srgb, var(--accent) 18%, transparent);
         color: var(--accent);
@@ -1010,12 +1024,19 @@ const pageDescription =
 
       .comment-form {
         display: flex;
+        flex-direction: column;
         gap: 0.5rem;
         margin-top: 0.5rem;
         border-top: 1px solid var(--line);
         padding-top: 0.75rem;
       }
-      .comment-form input {
+      .comment-row {
+        display: flex;
+        gap: 0.5rem;
+        align-items: flex-start;
+      }
+      .comment-form input,
+      .comment-form textarea {
         flex: 1;
         min-width: 0;
         background: var(--surface);
@@ -1025,8 +1046,13 @@ const pageDescription =
         padding: 0.55rem 0.75rem;
         font-family: var(--body-font);
         font-size: 0.85rem;
+        resize: vertical;
       }
-      .comment-form input:focus {
+      .comment-form textarea {
+        min-height: 80px;
+      }
+      .comment-form input:focus,
+      .comment-form textarea:focus {
         outline: none;
         border-color: var(--accent);
       }
@@ -1044,6 +1070,7 @@ const pageDescription =
           border-color 0.2s ease,
           color 0.2s ease,
           background 0.2s ease;
+        flex-shrink: 0;
       }
       .comment-form button:hover {
         border-color: var(--accent);
@@ -1586,20 +1613,32 @@ const pageDescription =
               <div class="comments-list" id="comments-list" aria-live="polite"></div>
               <div class="no-comments" id="no-comments" hidden>No comments yet</div>
               <form class="comment-form" id="comment-form">
-                <input
-                  type="text"
-                  id="comment-author"
-                  placeholder="Your name"
-                  maxlength="30"
-                  required
-                />
-                <input
-                  type="text"
+                <div class="comment-row">
+                  <input
+                    type="text"
+                    id="comment-author"
+                    placeholder="Your name"
+                    maxlength="30"
+                    required
+                  />
+                  <button type="submit" aria-label="Post comment">
+                    <svg
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"><path d="M2 21l6-2 6 2L22 4l-2-6-2 6z"></path></svg
+                    >
+                  </button>
+                </div>
+                <textarea
                   id="comment-text"
                   placeholder="Write a comment…"
                   maxlength="200"
                   required
-                />
+                  rows="3"></textarea>
                 <input
                   type="text"
                   name="honeypot"
@@ -1607,11 +1646,6 @@ const pageDescription =
                   autocomplete="off"
                   style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"
                 />
-                <button type="submit" aria-label="Post comment">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"
-                    ><path d="M22 2 11 13"></path><path d="M22 2l-7 13.9 7 11V9L22 2z"></path></svg
-                  >
-                </button>
               </form>
             </div>
           </div>
@@ -2083,6 +2117,10 @@ const pageDescription =
             updateFavButton(modalFavBtn, photo.id);
 
             modalFavBtn.onclick = function () {
+              modalFavBtn.classList.add('is-animating');
+              setTimeout(function () {
+                modalFavBtn.classList.remove('is-animating');
+              }, 400);
               toggleFavorite(photo.id);
               updateFavButton(modalFavBtn, photo.id);
               updateFavButton(
@@ -2104,6 +2142,7 @@ const pageDescription =
               }
               commentAuthor.value = '';
               commentText.value = '';
+              showToast('Comment sent — awaiting approval.');
               await renderComments(photo.id);
             };
 
@@ -2189,6 +2228,10 @@ const pageDescription =
               ev.preventDefault();
               var photoId = GPOSES[i] && GPOSES[i].id;
               if (!photoId) return;
+              favBtn.classList.add('is-animating');
+              setTimeout(function () {
+                favBtn.classList.remove('is-animating');
+              }, 400);
               toggleFavorite(photoId);
               updateFavButton(favBtn, photoId);
               updateFavButton(modalFavBtn, photoId);
@@ -2204,6 +2247,10 @@ const pageDescription =
           if (!btn) return;
           ev.stopPropagation();
           ev.preventDefault();
+          btn.classList.add('is-animating');
+          setTimeout(function () {
+            btn.classList.remove('is-animating');
+          }, 400);
           var item = btn.closest('.grid-item');
           if (!item) return;
           var idx = parseInt(item.getAttribute('data-index'), 10);
