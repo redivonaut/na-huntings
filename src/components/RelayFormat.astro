@@ -32,15 +32,25 @@ const label = (w: (typeof WORLDS)[number]) => (fullNames.has(w.name) ? w.name : 
       <div class="world-marquee" data-world-marquee>
         <div class="world-track" data-world-track>
           <div class="tag-group world-run">
-            {WORLDS.map((w) => (
-              <button class={`tag-option world-${w.dc}`} type="button">{label(w)}</button>
-            ))}
+            {
+              WORLDS.map(w => (
+                <button class={`tag-option world-${w.dc}`} type="button">
+                  {label(w)}
+                </button>
+              ))
+            }
           </div>
         </div>
       </div>
     </div>
-    <div class="field"><span>&lt;flag&gt;</span><b>In-game coordinate format: Zone ( X, Y )</b></div>
-    <div class="field"><span>&lt;instance&gt;</span><b>Instance n — or Zone_n ( X, Y ) when relaying from the same instance</b></div>
+    <div class="field">
+      <span>&lt;flag&gt;</span><b>In-game coordinate format: Zone ( X, Y )</b>
+    </div>
+    <div class="field">
+      <span>&lt;instance&gt;</span><b
+        >Instance n — or Zone_n ( X, Y ) when relaying from the same instance</b
+      >
+    </div>
   </div>
   <ChatCard title="Example relays" className="format-chat" />
 </div>

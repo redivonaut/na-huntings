@@ -1,17 +1,10 @@
 import { parseCsv, num } from '../lib/csv';
 import { fetchSheetCsv, json, jsonError, GIDS } from '../lib/sheets';
+import { StatsSchema } from '../../src/lib/schemas';
+import { logger } from '../../src/lib/logger';
 
-interface DcStat {
-  dc: string;
-  relayers: number;
-  percent: number;
-}
-interface WorldStat {
-  dc: string;
-  world: string;
-  relayers: number;
-  percentDc: number;
-  percentTotal: number;
+interface Env {
+  SHEET_CACHE?: KVNamespace;
 }
 
 const DC_NAMES = new Set(['aether', 'crystal', 'dynamis', 'primal']);
@@ -20,16 +13,25 @@ function isDc(value: string): boolean {
   return DC_NAMES.has(value.trim().toLowerCase());
 }
 
-export async function onRequestGet(): Promise<Response> {
-  const csv = await fetchSheetCsv(GIDS.statistics);
-  if (!csv) return jsonError('sheet_unavailable');
+export async function onRequestGet({ env }: { env: Env }): Promise<Response> {
+  const csv = await fetchSheetCsv(GIDS.statistics, env);
+  if (!csv) {
+    logger.warn('Stats sheet unavailable');
+    return jsonError('sheet_unavailable');
+  }
 
   const rows = parseCsv(csv);
   let totalRelayers = 0;
   let coveredWorlds = 0;
   let activeDataCenters = 0;
-  const byDc: DcStat[] = [];
-  const worlds: WorldStat[] = [];
+  const byDc: { dc: string; relayers: number; percent: number }[] = [];
+  const worlds: {
+    dc: string;
+    world: string;
+    relayers: number;
+    percentDc: number;
+    percentTotal: number;
+  }[] = [];
 
   for (let i = 0; i < rows.length; i++) {
     const r = rows[i];
@@ -67,17 +69,36 @@ export async function onRequestGet(): Promise<Response> {
   }
 
   if (!totalRelayers || !byDc.length || !worlds.length) {
+    logger.warn('Stats parse failed', {
+      totalRelayers,
+      byDcCount: byDc.length,
+      worldsCount: worlds.length,
+    });
     return jsonError('parse_failed');
   }
 
   byDc.sort((a, b) => b.relayers - a.relayers);
 
-  return json({
+  const payload = {
     totalRelayers,
     coveredWorlds,
     activeDataCenters,
     byDc,
     worlds,
     updatedAt: new Date().toISOString(),
+  };
+
+  // Validate against schema before returning
+  const result = StatsSchema.safeParse(payload);
+  if (!result.success) {
+    logger.error('Stats validation failed', { error: result.error.format() });
+    return jsonError('validation_failed', 500);
+  }
+
+  logger.info('Stats fetched successfully', {
+    totalRelayers,
+    byDcCount: byDc.length,
+    worldsCount: worlds.length,
   });
+  return json(result.data);
 }

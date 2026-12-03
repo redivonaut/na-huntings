@@ -1,0 +1,65 @@
+# Dependabot configuration for automated dependency updates
+version: 2
+updates:
+  # npm dependencies
+  - package-ecosystem: 'npm'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+      day: 'monday'
+      time: '04:00'
+      timezone: 'UTC'
+    open-pull-requests-limit: 10
+    reviewers:
+      - 'redivonaut'
+    labels:
+      - 'dependencies'
+      - 'npm'
+    commit-message:
+      prefix: 'deps'
+      prefix-development: 'deps-dev'
+      include: 'scope'
+    groups:
+      playwright:
+        patterns:
+          - '@playwright/*'
+          - 'playwright'
+        update-types:
+          - 'minor'
+          - 'patch'
+      astro:
+        patterns:
+          - 'astro'
+          - '@astrojs/*'
+        update-types:
+          - 'minor'
+          - 'patch'
+      testing:
+        patterns:
+          - 'vitest'
+          - '@playwright/test'
+          - 'jsdom'
+        update-types:
+          - 'minor'
+          - 'patch'
+      typescript:
+        patterns:
+          - 'typescript'
+          - '@types/*'
+        update-types:
+          - 'minor'
+          - 'patch'
+      linting:
+        patterns:
+          - 'eslint*'
+          - 'prettier*'
+        update-types:
+          - 'minor'
+          - 'patch'
+      cloudflare:
+        patterns:
+          - 'wrangler'
+          - '@cloudflare/*'
+        update-types:
+          - 'minor'
+          - 'patch'

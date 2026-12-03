@@ -7,14 +7,20 @@ import '@fontsource/lora/500.css';
 import '@fontsource/lora/600.css';
 
 type TimeKey = 'morning' | 'afternoon' | 'evening';
+type RunStatus = 'confirmed' | 'tba' | 'cancelled';
+type RunField = 'world' | 'conductor' | 'expansions';
 
 interface TimeBlock {
   key: TimeKey;
   label: string;
   icon: keyof typeof ICONS;
+  /** Scheduled start in Atlantic time (AST, UTC-4), 24-hour clock. */
+  hour: number;
+  minute: number;
 }
 
 interface Run {
+  status?: RunStatus;
   world?: string;
   conductor?: string;
   expansions?: string;
@@ -29,18 +35,17 @@ interface Day {
 const ICONS = {
   sunrise:
     '<path d="M3 18h18"/><path d="M7 18a5 5 0 0 1 10 0"/><path d="M12 4v3M5.6 7.6 7.7 9.7M18.4 7.6 16.3 9.7"/>',
-  sun:
-    '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/>',
   moon: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/>',
 } as const;
 
 const TIMES: TimeBlock[] = [
-  { key: 'morning', label: 'Morning', icon: 'sunrise' },
-  { key: 'afternoon', label: 'Afternoon', icon: 'sun' },
-  { key: 'evening', label: 'Evening', icon: 'moon' },
+  { key: 'morning', label: 'Morning', icon: 'sunrise', hour: 9, minute: 0 },
+  { key: 'afternoon', label: 'Afternoon', icon: 'sun', hour: 16, minute: 0 },
+  { key: 'evening', label: 'Evening', icon: 'moon', hour: 23, minute: 0 },
 ];
 
-const RUN_FIELDS: (keyof Run)[] = ['world', 'conductor', 'expansions'];
+const RUN_FIELDS: RunField[] = ['world', 'conductor', 'expansions'];
 
 const DAYS: Day[] = [
   { iso: '2026-12-18', label: 'Fri, Dec 18' },
@@ -58,14 +63,39 @@ const DAYS: Day[] = [
 // '2026-12-20': {
 //   evening: { world: 'Gilgamesh', conductor: 'Takeru Yamato', expansions: 'Dawntrail' },
 // },
-const RUNS: Partial<Record<string, Partial<Record<TimeKey, Run>>>> = {}; // TODO: Populate schedule data from sheet or API
+const RUNS: Partial<Record<string, Partial<Record<TimeKey, Run>>>> = {
+  '2026-12-18': {
+    afternoon: {
+      status: 'confirmed',
+      world: 'Midgardsormr',
+      conductor: 'Takeru Yamato',
+      expansions: 'DT',
+    },
+  },
+  '2026-12-19': {
+    afternoon: { status: 'confirmed', world: 'Midgardsormr', conductor: 'Hyacinthus Verlies' },
+    evening: { status: 'confirmed', world: 'Siren', conductor: 'Revo Lockheart', expansions: 'DT' },
+  },
+};
+
+// Per-block scheduled start as **Unix seconds** (UTC epoch), following the
+// provided schedule. Slots not listed fall back to the app schedule (AST 9/14/19).
+const SCHEDULE_STARTS: Partial<Record<string, Partial<Record<TimeKey, number>>>> = {
+  '2026-12-18': { afternoon: 1797624000 }, // Dec 18 16:00 AST
+  '2026-12-19': { afternoon: 1797710400, evening: 1797735600 }, // Dec 19 16:00 / 23:00 AST
+};
+
+// Convert a Unix-seconds epoch to an ISO-8601 UTC string.
+function unixToIso(seconds: number): string {
+  return new Date(seconds * 1000).toISOString();
+}
 
 const pageTitle = 'Starlight Celebration 2026 — Hunt Train Schedule';
 const pageDescription =
   'Starlight Celebration 2026 hunt trains with Midgardsormr and Siren, running morning, afternoon and evening from December 18 through Christmas Day.';
 ---
 
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -123,7 +153,7 @@ const pageDescription =
         --snow: rgba(247, 241, 221, 0.6);
         --snow-soft: rgba(232, 201, 122, 0.45);
         --plaid-green: rgba(76, 112, 88, 0.09);
-        --plaid-red: rgba(160, 76, 66, 0.16);
+        --plaid-red: rgba(180, 60, 60, 0.24);
         --plaid-gold: rgba(214, 184, 128, 0.08);
         --plaid-hair: rgba(240, 235, 220, 0.05);
         --wrap:
@@ -187,8 +217,9 @@ const pageDescription =
           radial-gradient(1px 1px at 90% 55%, rgba(247, 241, 221, 0.3), transparent 100%),
           radial-gradient(1.5px 1.5px at 72% 82%, rgba(247, 241, 221, 0.25), transparent 100%),
           radial-gradient(1px 1px at 34% 88%, rgba(224, 187, 102, 0.4), transparent 100%),
-          radial-gradient(70rem 46rem at 12% -12%, rgba(43, 90, 63, 0.34), transparent 60%),
-          radial-gradient(55rem 38rem at 92% -4%, rgba(224, 187, 102, 0.08), transparent 55%);
+          radial-gradient(65rem 42rem at 10% -10%, rgba(143, 47, 47, 0.4), transparent 60%),
+          radial-gradient(55rem 38rem at 90% -5%, rgba(31, 64, 48, 0.32), transparent 55%),
+          radial-gradient(50rem 35rem at 50% 50%, rgba(224, 187, 102, 0.08), transparent 55%);
       }
 
       [data-theme='light'] {
@@ -214,12 +245,18 @@ const pageDescription =
         --snow: rgba(255, 255, 255, 0.85);
         --snow-soft: rgba(157, 121, 46, 0.28);
         --plaid-green: rgba(52, 88, 64, 0.06);
-        --plaid-red: rgba(150, 88, 80, 0.1);
+        --plaid-red: rgba(165, 72, 72, 0.16);
         --plaid-gold: rgba(135, 105, 60, 0.07);
         --plaid-hair: rgba(52, 88, 64, 0.08);
         --sky:
-          radial-gradient(60rem 40rem at 15% -10%, rgba(44, 80, 56, 0.1), transparent 60%),
-          radial-gradient(50rem 35rem at 90% 0%, rgba(143, 47, 47, 0.06), transparent 55%);
+          radial-gradient(60rem 40rem at 15% -10%, rgba(143, 47, 47, 0.18), transparent 60%),
+          radial-gradient(50rem 35rem at 90% 0%, rgba(44, 80, 56, 0.09), transparent 55%);
+      }
+
+      .board,
+      .info-section,
+      .countdown {
+        border-top: 2px solid color-mix(in srgb, var(--holly) 75%, var(--accent));
       }
 
       * {
@@ -399,6 +436,160 @@ const pageDescription =
         display: block;
       }
 
+      .topbar-actions {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+      }
+      .guide-link {
+        display: inline-flex;
+        align-items: center;
+        height: 36px;
+        padding: 0 0.85rem;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: transparent;
+        color: var(--text);
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+        transition:
+          border-color 0.2s ease,
+          color 0.2s ease;
+      }
+      .guide-link:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.4rem;
+        padding: 0.5rem 0.85rem;
+        font-family: var(--mono);
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        text-decoration: none;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: var(--surface);
+        color: var(--text);
+        cursor: pointer;
+        transition:
+          border-color 0.2s ease,
+          color 0.2s ease,
+          background 0.2s ease;
+      }
+      .btn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .btn-secondary {
+        border-color: var(--line);
+        color: var(--muted);
+      }
+      .btn-secondary:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      .status-pill {
+        display: inline-block;
+        padding: 0.12rem 0.5rem;
+        font-size: 0.6rem;
+        font-family: var(--mono);
+        font-weight: 700;
+        border-radius: 999px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        margin-left: 0.4rem;
+        vertical-align: middle;
+      }
+      .status-pill.confirmed {
+        background: var(--evergreen);
+        color: var(--cream);
+        border: 1px solid var(--accent);
+      }
+      .status-pill.tba {
+        background: var(--surface-2);
+        color: var(--muted);
+        border: 1px solid var(--line);
+      }
+      .status-pill.cancelled {
+        background: var(--holly);
+        color: var(--cream);
+        border: 1px solid var(--holly);
+      }
+
+      .info-section {
+        margin-top: 3rem;
+        padding: 2rem;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: var(--surface);
+        box-shadow: var(--shadow);
+      }
+      .info-section h3 {
+        font-family: var(--display);
+        font-size: 1.5rem;
+        color: var(--accent);
+        margin-bottom: 0.8rem;
+      }
+      .info-section p {
+        color: var(--muted);
+        margin-bottom: 1rem;
+        font-size: 0.96rem;
+      }
+
+      .board-tally {
+        font-family: var(--mono);
+        font-size: 0.65rem;
+        color: var(--muted);
+        background: var(--surface);
+        padding: 0.2rem 0.6rem;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+      }
+      .action-btns {
+        display: inline-flex;
+        gap: 0.35rem;
+        align-items: center;
+      }
+      .action-btn {
+        display: inline-grid;
+        place-items: center;
+        width: 32px;
+        height: 32px;
+        background: transparent;
+        border: 1px solid var(--line);
+        color: var(--muted);
+        border-radius: 7px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+      .action-btn svg {
+        width: 15px;
+        height: 15px;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        fill: none;
+      }
+      .action-btn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .action-btn.attended {
+        background: var(--evergreen);
+        color: var(--cream);
+        border-color: var(--accent);
+      }
+
       /* ---------- Hero ---------- */
       .hero {
         padding: 4.5rem 0 2.5rem;
@@ -470,9 +661,7 @@ const pageDescription =
         padding: 1rem 1.15rem 1.1rem;
         border: 1px solid var(--line-strong);
         border-radius: 14px;
-        background:
-          linear-gradient(120deg, var(--head-glow), transparent 70%),
-          var(--surface);
+        background: linear-gradient(120deg, var(--head-glow), transparent 70%), var(--surface);
         text-align: center;
       }
       .countdown-title {
@@ -487,6 +676,10 @@ const pageDescription =
         margin-top: 0.15rem;
         color: var(--muted);
         font-size: 0.82rem;
+      }
+      /* Hide scheduled time; show only converted local time (matches per-train). */
+      .countdown-when {
+        display: none;
       }
       .countdown-local {
         margin-top: 0.2rem;
@@ -558,9 +751,7 @@ const pageDescription =
         padding: 1.05rem 1.25rem;
         border-bottom: 1px solid var(--line);
         border-radius: 14px 14px 0 0;
-        background:
-          linear-gradient(120deg, var(--head-glow), transparent 65%),
-          var(--surface-2);
+        background: linear-gradient(120deg, var(--head-glow), transparent 65%), var(--surface-2);
       }
       .board-head h2 {
         display: flex;
@@ -577,6 +768,44 @@ const pageDescription =
         height: 11px;
         flex: none;
         fill: var(--gold);
+      }
+      .filter-chip {
+        background: transparent;
+        border: 1px solid var(--line);
+        color: var(--muted);
+        padding: 0.2rem 0.55rem;
+        border-radius: 999px;
+        font-size: 0.62rem;
+        cursor: pointer;
+        font-family: var(--mono);
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        transition: all 0.2s ease;
+      }
+      .filter-chip:hover,
+      .filter-chip.active {
+        background: var(--evergreen);
+        color: var(--cream);
+        border-color: var(--accent);
+      }
+      .board-filters {
+        display: flex;
+        gap: 0.35rem;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .countdown-actions {
+        display: flex;
+        gap: 0.5rem;
+        margin-top: 1.1rem;
+        flex-wrap: wrap;
+      }
+      .countdown-action-btn {
+        flex: 1;
+        min-width: 130px;
+        font-size: 0.68rem;
+        padding: 0.45rem 0.6rem;
       }
 
       table {
@@ -648,6 +877,8 @@ const pageDescription =
         border-radius: 0 0 14px 14px;
         overflow: hidden;
       }
+      /* NOTE: whole-day dimming removed; only individual past trains are dimmed.
+         `.day--past` is kept as a logic hook for reorder + FINISHED. */
       @keyframes unfold {
         from {
           opacity: 0;
@@ -699,12 +930,33 @@ const pageDescription =
         font-size: 0.65rem;
         letter-spacing: 0.12em;
       }
+      .day-tag[hidden] {
+        display: none;
+      }
+      .day-tag.tag-today {
+        background: var(--accent);
+        color: var(--bg);
+      }
+      /* FINISHED tag: non-red (Christmas tags use --holly red). */
+      .day-tag.tag-finished {
+        background: var(--evergreen);
+        border-color: var(--evergreen);
+        color: var(--cream);
+      }
+      /* Finished days: dim the header row itself. */
+      .day.day--past .date-row {
+        opacity: 0.55;
+      }
 
       .slot th,
       .slot td {
         padding: 0.7rem 1.1rem;
         border-bottom: 1px solid var(--separator);
         transition: background 0.15s ease;
+      }
+      /* Dim individual trains whose departure time has passed. */
+      .slot.slot--past {
+        opacity: 0.5;
       }
       .slot:hover th,
       .slot:hover td {
@@ -724,6 +976,36 @@ const pageDescription =
         text-transform: uppercase;
         white-space: nowrap;
         text-align: left;
+      }
+      /* Per-train clock time: scheduled Atlantic time + converted local time. */
+      .slot-times {
+        display: block;
+        margin-top: 0.25rem;
+        white-space: normal;
+        text-transform: none;
+        letter-spacing: normal;
+      }
+      .slot-when-ast,
+      .slot-when-local {
+        display: block;
+        color: var(--muted);
+        font-size: 0.62rem;
+        font-weight: 500;
+        letter-spacing: 0.04em;
+      }
+      .slot-when-local {
+        color: var(--accent);
+      }
+      /* Hide scheduled time; show only converted local time. */
+      .slot-when-ast {
+        display: none;
+      }
+      .slot-when-local::before {
+        content: 'Your time: ';
+        color: var(--muted);
+      }
+      .slot-when-local[hidden] {
+        display: none;
       }
       .time svg {
         width: 14px;
@@ -853,6 +1135,11 @@ const pageDescription =
         thead th {
           border-color: CanvasText;
         }
+        .day.day--past,
+        .day.day--past .date-row,
+        .slot.slot--past {
+          opacity: 1;
+        }
       }
 
       @media print {
@@ -897,6 +1184,11 @@ const pageDescription =
         .done {
           display: none;
         }
+        .day.day--past,
+        .day.day--past .date-row,
+        .slot.slot--past {
+          opacity: 1;
+        }
         thead th {
           color: #111;
           background: none;
@@ -918,6 +1210,10 @@ const pageDescription =
         .chevron {
           display: none;
         }
+        thead th:nth-child(5),
+        tbody td:nth-child(5) {
+          display: none;
+        }
       }
     </style>
   </head>
@@ -928,28 +1224,34 @@ const pageDescription =
       <div class="wrap topbar-inner">
         <span class="brand">
           <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 2 8.8 8h6.4Z" />
-            <path d="M12 6.2 6.8 13h10.4Z" />
-            <path d="M12 10.6 4.8 18h14.4Z" />
-            <rect x="10.9" y="18" width="2.2" height="3.2" rx="0.5" />
+            <path d="M12 2 8.8 8h6.4Z"></path>
+            <path d="M12 6.2 6.8 13h10.4Z"></path>
+            <path d="M12 10.6 4.8 18h14.4Z"></path>
+            <rect x="10.9" y="18" width="2.2" height="3.2" rx="0.5"></rect>
           </svg>
           NA Hunts&nbsp;<span class="brand-sub">Relay Network</span>
         </span>
-        <button
-          class="icon-btn theme-toggle"
-          id="theme-toggle"
-          type="button"
-          aria-label="Toggle color theme"
-          title="Toggle theme"
-        >
-          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z" />
-          </svg>
-          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="12" cy="12" r="4" />
-            <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1" />
-          </svg>
-        </button>
+        <span class="topbar-actions">
+          <a class="guide-link" href="/starlight26/gposes/">GPose Gallery</a>
+          <a class="guide-link" href="/starlight26/volunteer-guide/">Volunteer Guide</a>
+          <button
+            class="icon-btn theme-toggle"
+            id="theme-toggle"
+            type="button"
+            aria-label="Toggle color theme"
+            title="Toggle theme"
+          >
+            <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"></path>
+            </svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path
+                d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"
+              ></path>
+            </svg>
+          </button>
+        </span>
       </div>
     </header>
 
@@ -957,11 +1259,13 @@ const pageDescription =
       <section class="hero" aria-labelledby="page-title">
         <p class="ornament" aria-hidden="true">
           <svg viewBox="0 0 180 20" width="168" height="19">
-            <path d="M2 10h64" stroke-linecap="round" />
-            <path d="M114 10h64" stroke-linecap="round" />
-            <circle cx="80" cy="10" r="1.4" />
-            <circle cx="100" cy="10" r="1.4" />
-            <path class="ornament-star" d="M90 1.8l2.3 6.1 6.1 2.3-6.1 2.3L90 18.6l-2.3-6.1-6.1-2.3 6.1-2.3z" />
+            <path d="M2 10h64" stroke-linecap="round"></path>
+            <path d="M114 10h64" stroke-linecap="round"></path>
+            <circle cx="80" cy="10" r="1.4"></circle>
+            <circle cx="100" cy="10" r="1.4"></circle>
+            <path
+              class="ornament-star"
+              d="M90 1.8l2.3 6.1 6.1 2.3-6.1 2.3L90 18.6l-2.3-6.1-6.1-2.3 6.1-2.3z"></path>
           </svg>
         </p>
         <h1 id="page-title">Starlight Celebration <span class="year">2026</span></h1>
@@ -970,15 +1274,14 @@ const pageDescription =
           trains from December 18 through Christmas Day. Come join us and receive Starlight gifts
           from our volunteers!
         </p>
-        <a href="/starlight26/gposes/" class="btn">View Starlight Photos</a>
 
         <div class="countdown">
-          <p class="countdown-title">First train departs</p>
+          <p class="countdown-title">Countdown</p>
           <p class="countdown-when">
             <time datetime="2026-12-18T09:00:00-04:00">Fri, Dec 18 · 9:00 AM AST</time>
           </p>
           <p class="countdown-local" data-countdown-local hidden>
-            Your time: <span data-countdown-local-time>—</span>
+            Next train: <span data-countdown-local-time>—</span>
           </p>
           <div class="clock" data-countdown="2026-12-18T09:00:00-04:00" aria-hidden="true">
             <span class="unit">
@@ -1004,9 +1307,14 @@ const pageDescription =
           <p class="sr-only" data-countdown-note>
             The first train departs Friday, December 18 at 9:00 AM Atlantic time.
           </p>
-          <a href="/starlight26/schedule.ics" class="btn btn-outline" download style="margin-top: 1rem; display: inline-block;">
-            Download Calendar
-          </a>
+          <div class="countdown-actions">
+            <a href="/starlight26/schedule.ics" class="btn countdown-action-btn" download>
+              Download Calendar
+            </a>
+            <button class="btn btn-secondary countdown-action-btn" type="button" id="remind-btn">
+              Enable Reminders
+            </button>
+          </div>
         </div>
       </section>
 
@@ -1014,73 +1322,164 @@ const pageDescription =
         <div class="board-head">
           <h2 id="board-title">
             <svg class="board-star" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z" />
+              <path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"></path>
             </svg>
             Departure board
           </h2>
+          <div class="board-filters">
+            <button class="filter-chip active" type="button" data-board-filter="all">All</button>
+            <button class="filter-chip" type="button" data-board-filter="confirmed"
+              >Confirmed</button
+            >
+            <button class="filter-chip" type="button" data-board-filter="Midgardsormr"
+              >Midgardsormr</button
+            >
+            <button class="filter-chip" type="button" data-board-filter="Siren">Siren</button>
+          </div>
+          <span class="board-tally" data-attendance-tally>Attended: 0 / 24</span>
         </div>
 
-        {DAYS.map((day) => (
-          <details class="day" open>
-            <summary class="date-row">
-              <span class="date-inner">
-                <span class="date-main">
-                  <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="m9 6 6 6-6 6" />
-                  </svg>
-                  <time datetime={day.iso}>{day.label}</time>
+        {
+          DAYS.map(day => (
+            <details class="day" open>
+              <summary class="date-row">
+                <span class="date-inner">
+                  <span class="date-main">
+                    <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="m9 6 6 6-6 6" />
+                    </svg>
+                    <time datetime={day.iso}>{day.label}</time>
+                  </span>
+                  {day.tag && <span class="day-tag">{day.tag}</span>}
+                  <span class="day-tag tag-today" data-tag-today hidden>
+                    TODAY
+                  </span>
+                  <span class="day-tag tag-finished" data-tag-finished hidden>
+                    FINISHED
+                  </span>
                 </span>
-                {day.tag && <span class="day-tag">{day.tag}</span>}
-              </span>
-            </summary>
-            <table>
-              <caption class="sr-only">{day.label} hunt train runs</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Time</th>
-                  <th scope="col">World</th>
-                  <th scope="col">Conductor</th>
-                  <th scope="col">Expansions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {TIMES.map((time) => {
-                  const run = RUNS[day.iso]?.[time.key];
-                  return (
-                    <tr class="slot">
-                      <th class="time" scope="row">
-                        <svg viewBox="0 0 24 24" aria-hidden="true" set:html={ICONS[time.icon]} />
-                        {time.label}
-                      </th>
-                      {RUN_FIELDS.map((field) => {
-                        const value = run?.[field];
-                        return (
-                          <td class={value ? undefined : 'empty'}>
-                            {value ? (
-                              value
-                            ) : (
-                              <>
-                                <span class="dash" aria-hidden="true">
-                                  —
-                                </span>
-                                <span class="sr-only">To be announced</span>
-                              </>
-                            )}
-                          </td>
-                        );
-                      })}
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </details>
-        ))}
+              </summary>
+              <table>
+                <caption class="sr-only">{day.label} hunt train runs</caption>
+                <thead>
+                  <tr>
+                    <th scope="col" style="width: 22%;">
+                      Time
+                    </th>
+                    <th scope="col" style="width: 26%;">
+                      World
+                    </th>
+                    <th scope="col" style="width: 26%;">
+                      Conductor
+                    </th>
+                    <th scope="col" style="width: 14%;">
+                      Expansions
+                    </th>
+                    <th scope="col" style="width: 12%;">
+                      Action
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {TIMES.map(time => {
+                    const run = RUNS[day.iso]?.[time.key];
+                    const scheduledUnix = SCHEDULE_STARTS[day.iso]?.[time.key];
+                    // file Unix time when present; otherwise block fallback (9 AM / 4 PM / 11 PM AST)
+                    const fallbackStartISO = `${day.iso}T${time.hour.toString().padStart(2, '0')}:${time.minute.toString().padStart(2, '0')}:00-04:00`;
+                    const startISO =
+                      scheduledUnix !== undefined ? unixToIso(scheduledUnix) : fallbackStartISO;
+                    const whenLabel = time.label;
+                    return (
+                      <tr
+                        class="slot"
+                        data-slot={`${day.iso}-${time.key}`}
+                        data-start={startISO}
+                        data-status={run?.status || 'tba'}
+                        data-world={run?.world || ''}
+                        data-conductor={run?.conductor || ''}
+                        data-expansions={run?.expansions || ''}
+                        data-when={whenLabel}
+                      >
+                        <th class="time" scope="row">
+                          <svg viewBox="0 0 24 24" aria-hidden="true" set:html={ICONS[time.icon]} />
+                          {time.label}
+                          <span class={`status-pill ${run?.status || 'tba'}`}>
+                            {run?.status === 'confirmed'
+                              ? 'Confirmed'
+                              : run?.status === 'cancelled'
+                                ? 'Cancelled'
+                                : 'TBA'}
+                          </span>
+                          <span class="slot-times">
+                            <span class="slot-when-ast">
+                              {time.hour.toString().padStart(2, '0')}:
+                              {time.minute.toString().padStart(2, '0')} AST
+                            </span>
+                            <span class="slot-when-local" data-local-time hidden />
+                          </span>
+                        </th>
+                        {RUN_FIELDS.map(field => {
+                          const value = run?.[field];
+                          return (
+                            <td class={value ? undefined : 'empty'}>
+                              {value ? (
+                                value
+                              ) : (
+                                <>
+                                  <span class="dash" aria-hidden="true">
+                                    —
+                                  </span>
+                                  <span class="sr-only">To be announced</span>
+                                </>
+                              )}
+                            </td>
+                          );
+                        })}
+                        <td>
+                          <div class="action-btns">
+                            <button
+                              class="action-btn attend-btn"
+                              type="button"
+                              title="Mark train as attended"
+                              data-attend-slot
+                            >
+                              <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <polyline points="20 6 9 17 4 12" />
+                              </svg>
+                              <span class="sr-only">Mark as attended</span>
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </details>
+          ))
+        }
+      </section>
+
+      <section class="info-section" aria-labelledby="info-title">
+        <h3 id="info-title">What to Expect</h3>
+        <p>
+          Welcome to the Starlight Celebration 2026 Hunt Train event! Our dedicated volunteer teams
+          on Midgardsormr and Siren will be leading trains morning, afternoon, and evening through
+          Christmas Day.
+        </p>
+        <p>
+          <strong>Gifts &amp; Photos:</strong> Free Starlight gifts will be distributed by our volunteers
+          before and after each train, alongside group GPose sessions and fun giveaways. Make sure to
+          check the <a href="/starlight26/volunteer-guide/" style="color: var(--accent);"
+            >Volunteer Guide</a
+          > for full details!
+        </p>
       </section>
 
       <script is:inline>
-        // Progressive enhancement: every day ships open so print and no-JS
-        // visitors get the full schedule; collapse all but the first here.
+        // Auto-expand: every day ships open so print and no-JS visitors get the
+        // full schedule. With JS, collapse all but the first as a baseline; the
+        // countdown then re-opens the day holding the next upcoming train.
         (function () {
           var days = document.querySelectorAll('details.day');
           for (var i = 1; i < days.length; i += 1) {
@@ -1163,27 +1562,10 @@ const pageDescription =
         if (!clock) return;
 
         var target = new Date(clock.getAttribute('data-countdown')).getTime();
-        var eventDate = new Date(target);
         var local = document.querySelector('[data-countdown-local]');
         var localTime = document.querySelector('[data-countdown-local-time]');
-        // Hide the converted line when the visitor's clock already matches Atlantic time.
-        if (local && localTime && eventDate.getTimezoneOffset() !== 240) {
-          try {
-            var localDate = new Intl.DateTimeFormat(undefined, {
-              weekday: 'short',
-              month: 'short',
-              day: 'numeric',
-            }).format(eventDate);
-            var localClock = new Intl.DateTimeFormat(undefined, {
-              hour: 'numeric',
-              minute: '2-digit',
-            }).format(eventDate);
-            localTime.textContent = localDate + ' · ' + localClock;
-            local.hidden = false;
-          } catch (e) {}
-        }
+        var whenEl = document.querySelector('.countdown-when');
         var done = document.querySelector('[data-countdown-done]');
-        var doneMessage = done ? done.textContent.trim() : '';
         var note = document.querySelector('[data-countdown-note]');
         if (done) done.textContent = '';
         var parts = {
@@ -1193,24 +1575,250 @@ const pageDescription =
           secs: clock.querySelector('[data-unit="secs"]'),
         };
         var timer = 0;
+        var futureSlots = [];
+        var futureSlotIndex = -1;
+        var dayNames = ['Morning', 'Afternoon', 'Evening'];
 
         function pad(value) {
           return String(value).padStart(2, '0');
         }
 
+        // Format the Atlantic-time calendar date of an ISO slot, e.g. "Sat, Dec 20".
+        // Uses the date part verbatim (not local time) so it never shifts a day.
+        function formatAstDate(iso) {
+          var datePart = iso.substring(0, 10).split('-'); // [year, month, day]
+          var dt = new Date(Date.UTC(+datePart[0], +datePart[1] - 1, +datePart[2]));
+          try {
+            return new Intl.DateTimeFormat(undefined, {
+              weekday: 'short',
+              month: 'short',
+              day: 'numeric',
+              timeZone: 'UTC',
+            }).format(dt);
+          } catch (e) {
+            return datePart[0] + '-' + datePart[1] + '-' + datePart[2];
+          }
+        }
+
+        // 24-hour "HH:MM" scheduled time in Atlantic time from an ISO slot.
+        function astTimeStr(iso) {
+          var idx = iso.lastIndexOf('T') + 1;
+          return iso.substring(idx, idx + 5);
+        }
+
+        // Morning / Afternoon / Evening derived from the actual scheduled hour.
+        function slotDayName(iso) {
+          var hour = parseInt(
+            iso.substring(iso.lastIndexOf('T') + 1, iso.lastIndexOf('T') + 3),
+            10
+          );
+          if (isNaN(hour)) return dayNames[0];
+          return hour < 12 ? dayNames[0] : hour < 17 ? dayNames[1] : dayNames[2];
+        }
+
+        // Converted local time for the current next train; hidden when already Atlantic.
+        function updateLocal() {
+          if (!local || !localTime) return;
+          var slot = futureSlots[futureSlotIndex];
+          var ev = slot ? new Date(slot.iso) : new Date(target);
+          // Always show converted local time (matches per-train display; not hidden for Atlantic users).
+          try {
+            var localDate = new Intl.DateTimeFormat(undefined, {
+              weekday: 'short',
+              month: 'short',
+              day: 'numeric',
+            }).format(ev);
+            var localClock = new Intl.DateTimeFormat(undefined, {
+              hour: 'numeric',
+              minute: '2-digit',
+            }).format(ev);
+            localTime.textContent = localDate + ' · ' + localClock;
+            local.hidden = false;
+          } catch (e) {
+            local.hidden = true;
+          }
+        }
+
+        // Date + time line for the current next train, with Atlantic time stated.
+        function updateWhen() {
+          if (!whenEl) return;
+          var slot = futureSlots[futureSlotIndex];
+          if (!slot) return;
+          var dateStr = formatAstDate(slot.iso);
+          var timeStr = astTimeStr(slot.iso);
+          var dayName = slotDayName(slot.iso);
+          var message =
+            'Next train departs: ' + dayName + ' on ' + dateStr + ' at ' + timeStr + ' AST';
+          whenEl.textContent = message;
+          if (note) note.textContent = message + '.';
+        }
+
+        // Auto-expand: open the day that holds the next upcoming train; collapse the rest.
+        function autoExpandDay() {
+          var days = document.querySelectorAll('details.day');
+          if (!days.length) return;
+          var slot = futureSlots[futureSlotIndex];
+          var active = null;
+          if (slot && slot.element && slot.element.closest) {
+            active = slot.element.closest('details.day');
+          }
+          var anyActive = !!active;
+          for (var i = 0; i < days.length; i++) {
+            days[i].open = days[i] === active;
+          }
+          if (!anyActive) days[0].open = true;
+        }
+
+        // Dim days whose last train has already departed (a full day past).
+        function markPastDays() {
+          var days = document.querySelectorAll('details.day');
+          var now = Date.now();
+          var slotDurationMs = 60 * 60000; // trains run ~1h; AST times in data-start
+          for (var i = 0; i < days.length; i++) {
+            var day = days[i];
+            var rows = day.querySelectorAll('tr.slot[data-start]');
+            var lastStart = 0;
+            for (var j = 0; j < rows.length; j++) {
+              var row = rows[j];
+              var t = Date.parse(row.getAttribute('data-start'));
+              if (!isNaN(t) && t > lastStart) lastStart = t;
+              // Dim individual trains whose departure time has passed.
+              var slotPast = !isNaN(t) && t + slotDurationMs <= now;
+              if (slotPast) {
+                row.classList.add('slot--past');
+              } else {
+                row.classList.remove('slot--past');
+              }
+              row.setAttribute('data-past', slotPast ? 'true' : 'false');
+            }
+            var past = lastStart > 0 && lastStart + slotDurationMs <= now;
+            if (past) {
+              day.classList.add('day--past');
+            } else {
+              day.classList.remove('day--past');
+            }
+            day.setAttribute('data-past', past ? 'true' : 'false');
+            // Dynamic tags: FINISHED on dimmed past days, TODAY on today.
+            var timeEl = day.querySelector('time[datetime]');
+            var dayIso = timeEl ? timeEl.getAttribute('datetime') : '';
+            var isToday = dayIso && dayIso === todayKeyAst();
+            if (isToday) {
+              day.classList.add('day--today');
+            } else {
+              day.classList.remove('day--today');
+            }
+            var tagToday = day.querySelector('[data-tag-today]');
+            var tagFinished = day.querySelector('[data-tag-finished]');
+            if (tagToday) tagToday.hidden = !isToday;
+            if (tagFinished) tagFinished.hidden = !past;
+          }
+          reorderPast();
+        }
+
+        // Today's calendar date (YYYY-MM-DD) in Atlantic time (event tz, fixed AST UTC-4).
+        function todayKeyAst() {
+          var now = new Date();
+          try {
+            var parts = new Intl.DateTimeFormat('en-CA', {
+              timeZone: 'America/Halifax',
+              year: 'numeric',
+              month: '2-digit',
+              day: '2-digit',
+            }).formatToParts(now);
+            var o = {};
+            for (var i = 0; i < parts.length; i++) o[parts[i].type] = parts[i].value;
+            if (o.year && o.month && o.day) return o.year + '-' + o.month + '-' + o.day;
+          } catch (e) {}
+          var d = new Date(now.getTime() - 4 * 3600000); // AST fallback (UTC-4, no DST in event window)
+          return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate());
+        }
+
+        // Reorder ONLY when a whole entire day is done: move `.day--past` to bottom of board.
+        // Individual past trains are NOT reordered; nothing is hidden.
+        function reorderPast() {
+          var board = document.querySelector('.board');
+          if (!board) return;
+          var pastDays = document.querySelectorAll('details.day.day--past');
+          for (var k = 0; k < pastDays.length; k++) {
+            // keep past days at bottom, before any trailing inline <script> inside board
+            var script = board.querySelector('script');
+            if (script) {
+              board.insertBefore(pastDays[k], script);
+            } else {
+              board.appendChild(pastDays[k]);
+            }
+          }
+        }
+
+        // Convert each train's scheduled time to the viewer's own timezone
+        // (client-side via Intl; nothing hardcoded). Scheduled AST stays shown.
+        function localizeSchedule() {
+          var rows = document.querySelectorAll('tr.slot[data-start]');
+          var timeFmt, dayFmt;
+          try {
+            timeFmt = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
+            dayFmt = new Intl.DateTimeFormat(undefined, { weekday: 'short' });
+          } catch (e) {
+            return; // no Intl support -> scheduled AST remains
+          }
+          for (var i = 0; i < rows.length; i++) {
+            var out = rows[i].querySelector('[data-local-time]');
+            if (!out) continue;
+            var iso = rows[i].getAttribute('data-start');
+            var ev = new Date(iso);
+            if (isNaN(ev.getTime())) continue;
+            var text = timeFmt.format(ev);
+            var astDate = iso.substring(0, 10); // Atlantic calendar date
+            var localDay =
+              ev.getFullYear() + '-' + pad(ev.getMonth() + 1) + '-' + pad(ev.getDate());
+            // Note the local day when the viewer's calendar date differs from AST.
+            if (localDay !== astDate) text += ' ' + dayFmt.format(ev);
+            out.textContent = text;
+            out.hidden = false;
+          }
+        }
+
+        function updateDisplays() {
+          updateWhen();
+          updateLocal();
+          autoExpandDay();
+          markPastDays();
+        }
+
         function tick() {
           var left = target - Date.now();
           if (left <= 0) {
-            clock.hidden = true;
-            if (done) {
-              done.hidden = false;
-              done.textContent = doneMessage;
+            // Advance to next future slot
+            var foundNext = false;
+            for (var i = 0; i < futureSlots.length; i++) {
+              var testIdx = (futureSlotIndex + 1 + i) % futureSlots.length;
+              var testSlot = futureSlots[testIdx];
+              var testDate = new Date(testSlot.iso).getTime();
+              if (testDate > Date.now()) {
+                target = testDate;
+                futureSlotIndex = testIdx;
+                foundNext = true;
+                break;
+              }
             }
-            if (note) {
-              note.textContent =
-                'The first train departed Friday, December 18 at 9:00 AM Atlantic time.';
+            if (!foundNext) {
+              // No more future slots - finished
+              clock.hidden = true;
+              if (done) {
+                done.hidden = false;
+                done.textContent = "That's all trains — thanks for joining!";
+              }
+              if (note) {
+                note.textContent = '';
+              }
+              markPastDays();
+              window.clearInterval(timer);
+              return;
             }
-            window.clearInterval(timer);
+            // Keep the clock visible and restart tick with new target
+            clock.hidden = false;
+            tick();
+            updateDisplays();
             return;
           }
           var seconds = Math.floor(left / 1000);
@@ -1220,13 +1828,167 @@ const pageDescription =
           parts.secs.textContent = pad(seconds % 60);
         }
 
-        tick();
-        if (target > Date.now()) {
-          timer = window.setInterval(tick, 1000);
-        }
+        // Initialize: find first future slot from the data attributes
+        (function () {
+          var slots = [];
+          document.querySelectorAll('tr.slot').forEach(function (row) {
+            var start = row.getAttribute('data-start');
+            var status = row.getAttribute('data-status');
+            if (start && status !== 'cancelled') {
+              slots.push({ iso: start, status: status, element: row });
+            }
+          });
+          var now = new Date().getTime();
+          // Sort chronologically so countdown order doesn't depend on DOM order
+          // (we reorder past items to the bottom).
+          slots.sort(function (a, b) {
+            return Date.parse(a.iso) - Date.parse(b.iso);
+          });
+          futureSlots = slots;
+          futureSlotIndex = -1;
+          for (var i = 0; i < slots.length; i++) {
+            if (new Date(slots[i].iso).getTime() > now) {
+              futureSlotIndex = i;
+              break;
+            }
+          }
+          if (futureSlotIndex === -1) {
+            // No future slots
+            clock.hidden = true;
+            if (done) {
+              done.hidden = false;
+              done.textContent = "That's all trains — thanks for joining!";
+            }
+            if (note) {
+              note.textContent = '';
+            }
+            markPastDays();
+            return;
+          }
+          target = new Date(futureSlots[futureSlotIndex].iso).getTime();
+          tick();
+          if (target > Date.now()) {
+            timer = window.setInterval(tick, 1000);
+          }
+          // Update when + timezone + auto-expand displays
+          updateDisplays();
+          // Convert every train's scheduled time to the viewer's local timezone
+          localizeSchedule();
+        })();
       })();
 
       var printOpenState = null;
+
+      // Attendance tracker, Copy share links & Remind Me
+      (function () {
+        var ATTEND_KEY = 'nahunts-starlight26-attendance';
+        function getAttended() {
+          try {
+            var raw = localStorage.getItem(ATTEND_KEY);
+            var parsed = raw ? JSON.parse(raw) : [];
+            return Array.isArray(parsed) ? parsed : [];
+          } catch (e) {
+            return [];
+          }
+        }
+        function saveAttended(list) {
+          try {
+            localStorage.setItem(ATTEND_KEY, JSON.stringify(list));
+          } catch (e) {}
+        }
+
+        var attended = getAttended();
+        var totalSlots = document.querySelectorAll('tr.slot').length;
+        var tallyEl = document.querySelector('[data-attendance-tally]');
+
+        function updateTally() {
+          if (!tallyEl) return;
+          var count = attended.length;
+          tallyEl.textContent = 'Attended: ' + count + ' / ' + totalSlots;
+        }
+
+        document.querySelectorAll('tr.slot').forEach(function (row) {
+          var slotKey = row.getAttribute('data-slot');
+          var attendBtn = row.querySelector('[data-attend-slot]');
+          if (!slotKey) return;
+
+          var isAttended = attended.indexOf(slotKey) !== -1;
+          if (attendBtn && isAttended) {
+            attendBtn.classList.add('attended');
+            attendBtn.title = 'Attended (Click to unmark)';
+          }
+
+          if (attendBtn) {
+            attendBtn.addEventListener('click', function () {
+              var idx = attended.indexOf(slotKey);
+              if (idx === -1) {
+                attended.push(slotKey);
+                attendBtn.classList.add('attended');
+                attendBtn.title = 'Attended (Click to unmark)';
+              } else {
+                attended.splice(idx, 1);
+                attendBtn.classList.remove('attended');
+                attendBtn.title = 'Mark train as attended';
+              }
+              saveAttended(attended);
+              updateTally();
+            });
+          }
+        });
+
+        updateTally();
+
+        var boardChips = document.querySelectorAll('[data-board-filter]');
+        if (boardChips.length) {
+          boardChips.forEach(function (chip) {
+            chip.addEventListener('click', function () {
+              boardChips.forEach(function (c) {
+                c.classList.remove('active');
+              });
+              chip.classList.add('active');
+              var filter = chip.getAttribute('data-board-filter');
+              var slots = document.querySelectorAll('tr.slot');
+              slots.forEach(function (slot) {
+                if (filter === 'all') {
+                  slot.style.display = '';
+                } else if (filter === 'confirmed') {
+                  var st = slot.getAttribute('data-status');
+                  slot.style.display = st === 'confirmed' ? '' : 'none';
+                } else {
+                  var w = slot.getAttribute('data-world') || '';
+                  slot.style.display =
+                    w.toLowerCase().indexOf(filter.toLowerCase()) !== -1 ? '' : 'none';
+                }
+              });
+              document.querySelectorAll('details.day').forEach(function (day) {
+                var visibleSlots = day.querySelectorAll('tr.slot:not([style*="display: none"])');
+                day.style.display = visibleSlots.length > 0 ? '' : 'none';
+              });
+            });
+          });
+        }
+
+        var remindBtn = document.getElementById('remind-btn');
+        if (remindBtn) {
+          if (!('Notification' in window)) {
+            remindBtn.style.display = 'none';
+          } else if (Notification.permission === 'granted') {
+            remindBtn.textContent = 'Reminders Enabled ✓';
+          }
+          remindBtn.addEventListener('click', function () {
+            Notification.requestPermission().then(function (perm) {
+              if (perm === 'granted') {
+                remindBtn.textContent = 'Reminders Enabled ✓';
+                new Notification('Starlight 2026 Reminders', {
+                  body: 'You will receive notifications before each Starlight hunt train!',
+                });
+              } else {
+                remindBtn.textContent = 'Permission Denied';
+              }
+            });
+          });
+        }
+      })();
 
       window.addEventListener('beforeprint', function () {
         var days = document.querySelectorAll('details.day');

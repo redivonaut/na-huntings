@@ -35,7 +35,13 @@ function fail(message: string, status = 400): Response {
   });
 }
 
-export async function onRequestPost({ request, env }: { request: Request; env: Env }): Promise<Response> {
+export async function onRequestPost({
+  request,
+  env,
+}: {
+  request: Request;
+  env: Env;
+}): Promise<Response> {
   let body: Payload;
   try {
     const parsed: unknown = await request.json();
@@ -98,10 +104,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
 
   if (env.JOIN_SUBMISSIONS) {
     try {
-      await env.JOIN_SUBMISSIONS.put(
-        `submission:${submission.id}`,
-        JSON.stringify(submission),
-      );
+      await env.JOIN_SUBMISSIONS.put(`submission:${submission.id}`, JSON.stringify(submission));
       return new Response(JSON.stringify({ ok: true, delivered: 'kv' }), {
         headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
       });
@@ -112,6 +115,6 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
 
   return fail(
     'Form delivery is not configured yet. Please contact the network directly (see the footer).',
-    503,
+    503
   );
 }

@@ -12,80 +12,126 @@ function textY(node: GraphNode, index: number) {
 ---
 
 <div class="diagram-scroll">
-  <svg class="network-diagram" id="network-diagram" viewBox="0 0 1100 620" role="img" aria-label="Directed network: S ranks, hunt trains, Boss FATEs, Discord and Faloop feed the central NA Relay Network, which fans relays out through four data centers to worlds and their local channels">
+  <svg
+    class="network-diagram"
+    id="network-diagram"
+    viewBox="0 0 1100 620"
+    role="img"
+    aria-label="Directed network: S ranks, hunt trains, Boss FATEs, Discord and Faloop feed the central NA Relay Network, which fans relays out through four data centers to worlds and their local channels"
+  >
     <defs>
       <pattern id="net-dots" width="26" height="26" patternUnits="userSpaceOnUse">
-        <circle class="net-dot" cx="2" cy="2" r="1"/>
+        <circle class="net-dot" cx="2" cy="2" r="1"></circle>
       </pattern>
-      <marker id="arrow-in" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-        <path class="arrow-in-head" d="M0 0 L10 5 L0 10 Z"/>
+      <marker
+        id="arrow-in"
+        viewBox="0 0 10 10"
+        refX="9"
+        refY="5"
+        markerWidth="7"
+        markerHeight="7"
+        orient="auto"
+      >
+        <path class="arrow-in-head" d="M0 0 L10 5 L0 10 Z"></path>
       </marker>
-      <marker id="arrow-ext" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-        <path class="arrow-ext-head" d="M0 0 L10 5 L0 10 Z"/>
+      <marker
+        id="arrow-ext"
+        viewBox="0 0 10 10"
+        refX="9"
+        refY="5"
+        markerWidth="7"
+        markerHeight="7"
+        orient="auto"
+      >
+        <path class="arrow-ext-head" d="M0 0 L10 5 L0 10 Z"></path>
       </marker>
-      <marker id="arrow-out" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-        <path class="arrow-out-head" d="M0 0 L10 5 L0 10 Z"/>
+      <marker
+        id="arrow-out"
+        viewBox="0 0 10 10"
+        refX="9"
+        refY="5"
+        markerWidth="7"
+        markerHeight="7"
+        orient="auto"
+      >
+        <path class="arrow-out-head" d="M0 0 L10 5 L0 10 Z"></path>
       </marker>
       <filter id="hub-glow" x="-60%" y="-60%" width="220%" height="220%">
-        <feGaussianBlur stdDeviation="8" result="blur" />
+        <feGaussianBlur stdDeviation="8" result="blur"></feGaussianBlur>
         <feMerge>
-          <feMergeNode in="blur" />
-          <feMergeNode in="SourceGraphic" />
+          <feMergeNode in="blur"></feMergeNode>
+          <feMergeNode in="SourceGraphic"></feMergeNode>
         </feMerge>
       </filter>
       <filter id="node-depth" x="-40%" y="-40%" width="180%" height="180%">
-        <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity="0.35" />
+        <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity="0.35"
+        ></feDropShadow>
       </filter>
       <linearGradient id="grad-in" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0" stop-color="#bc6c25" />
-        <stop offset="1" stop-color="#dda15e" />
+        <stop offset="0" stop-color="#bc6c25"></stop>
+        <stop offset="1" stop-color="#dda15e"></stop>
       </linearGradient>
       <linearGradient id="grad-out" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0" stop-color="#606c38" />
-        <stop offset="1" stop-color="#dda15e" />
+        <stop offset="0" stop-color="#606c38"></stop>
+        <stop offset="1" stop-color="#dda15e"></stop>
       </linearGradient>
       <linearGradient id="grad-ext" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0" stop-color="#7a5c78" />
-        <stop offset="1" stop-color="#bc6c25" />
+        <stop offset="0" stop-color="#7a5c78"></stop>
+        <stop offset="1" stop-color="#bc6c25"></stop>
       </linearGradient>
     </defs>
 
-    <rect class="net-background" x="0" y="0" width="1100" height="620" fill="url(#net-dots)"/>
-    <circle class="hub-ambient" cx={530} cy={310} r="150"/>
+    <rect class="net-background" x="0" y="0" width="1100" height="620" fill="url(#net-dots)"></rect>
+    <circle class="hub-ambient" cx={530} cy={310} r="150"></circle>
 
     <g class="links">
-      {links.map((link) => (
-        <path
-          class:list={['link', link.dir, link.sub && 'sub']}
-          d={link.d}
-          marker-end={markerFor(link.dir)}
-          data-from={link.from}
-          data-to={link.to}
-        />
-      ))}
+      {
+        links.map(link => (
+          <path
+            class:list={['link', link.dir, link.sub && 'sub']}
+            d={link.d}
+            marker-end={markerFor(link.dir)}
+            data-from={link.from}
+            data-to={link.to}
+          />
+        ))
+      }
     </g>
 
     <g class="nodes">
-      {NODES.map((node) => (
-        <g class:list={['node', node.kind]} aria-label={node.note}>
-          {node.kind === 'hub' && (
-            <>
-              <circle class="hub-ring ring-1" cx={node.x} cy={node.y} r="105"/>
-              <circle class="hub-ring ring-2" cx={node.x} cy={node.y} r="92"/>
-            </>
-          )}
-          <circle class={node.kind === 'hub' ? 'hub-core' : undefined} cx={node.x} cy={node.y} r={node.r} filter={node.kind === 'hub' ? 'url(#hub-glow)' : 'url(#node-depth)'}/>
-          {node.lines.map((line, i) => (
-            <text x={node.x} y={textY(node, i)}>{line}</text>
-          ))}
-        </g>
-      ))}
+      {
+        NODES.map(node => (
+          <g class:list={['node', node.kind]} aria-label={node.note}>
+            {node.kind === 'hub' && (
+              <>
+                <circle class="hub-ring ring-1" cx={node.x} cy={node.y} r="105" />
+                <circle class="hub-ring ring-2" cx={node.x} cy={node.y} r="92" />
+              </>
+            )}
+            <circle
+              class={node.kind === 'hub' ? 'hub-core' : undefined}
+              cx={node.x}
+              cy={node.y}
+              r={node.r}
+              filter={node.kind === 'hub' ? 'url(#hub-glow)' : 'url(#node-depth)'}
+            />
+            {node.lines.map((line, i) => (
+              <text x={node.x} y={textY(node, i)}>
+                {line}
+              </text>
+            ))}
+          </g>
+        ))
+      }
     </g>
 
     <g class="net-legend mono">
-      <path class="link in" d="M40 600 L74 600"/><text x="84" y="604">INBOUND REPORT</text>
-      <path class="link external" d="M270 600 L304 600"/><text x="314" y="604">EXTERNAL SOURCE</text>
-      <path class="link out" d="M520 600 L554 600"/><text x="564" y="604">OUTBOUND RELAY</text>
+      <path class="link in" d="M40 600 L74 600"></path><text x="84" y="604">INBOUND REPORT</text>
+      <path class="link external" d="M270 600 L304 600"></path><text x="314" y="604"
+        >EXTERNAL SOURCE</text
+      >
+      <path class="link out" d="M520 600 L554 600"></path><text x="564" y="604">OUTBOUND RELAY</text
+      >
     </g>
   </svg>
 </div>

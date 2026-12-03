@@ -14,35 +14,63 @@ const worlds = [...WORLDS].sort((a, b) => a.name.localeCompare(b.name));
     <header class="page-head reveal">
       <span class="mono kicker">04 / Join</span>
       <h1>Join the network</h1>
-      <p>Relayers are volunteers who cover a world and pass hunt reports between their local channels and the network. Tell us a little about yourself and we'll get in touch.</p>
+      <p>
+        Relayers are volunteers who cover a world and pass hunt reports between their local channels
+        and the network. Tell us a little about yourself and we'll get in touch.
+      </p>
     </header>
 
     <section class="section" style="border-top:0;padding-top:1rem">
       <div class="form-layout">
         <form class="form-card reveal" id="join-form">
           <h2>Sign-up / contact</h2>
-          <p>All fields are required. Please be honest about where you play and how you'd like to help.</p>
+          <p>
+            All fields are required. Please be honest about where you play and how you'd like to
+            help.
+          </p>
 
           <div class="field-row">
             <label for="join-name">Character name <span class="req">*</span></label>
-            <input id="join-name" name="name" type="text" maxlength="80" required autocomplete="nickname" placeholder="Your FFXIV character name" />
+            <input
+              id="join-name"
+              name="name"
+              type="text"
+              maxlength="80"
+              required
+              autocomplete="nickname"
+              placeholder="Your FFXIV character name"
+            />
           </div>
 
           <div class="field-row">
             <label for="join-world">Home world <span class="req">*</span></label>
             <select id="join-world" name="world" required>
               <option value="">Select a world…</option>
-              {Object.entries(DC_NAMES).map(([dcKey, dcName]) => (
-                <optgroup label={dcName}>
-                  {worlds.filter((w) => w.dc === dcKey).map((w) => <option value={w.name}>{w.name}</option>)}
-                </optgroup>
-              ))}
+              {
+                Object.entries(DC_NAMES).map(([dcKey, dcName]) => (
+                  <optgroup label={dcName}>
+                    {worlds
+                      .filter(w => w.dc === dcKey)
+                      .map(w => (
+                        <option value={w.name}>{w.name}</option>
+                      ))}
+                  </optgroup>
+                ))
+              }
             </select>
           </div>
 
           <div class="field-row">
             <label for="join-contact">Discord or email <span class="req">*</span></label>
-            <input id="join-contact" name="contact" type="text" maxlength="200" required autocomplete="off" placeholder="Discord username or email" />
+            <input
+              id="join-contact"
+              name="contact"
+              type="text"
+              maxlength="200"
+              required
+              autocomplete="off"
+              placeholder="Discord username or email"
+            />
           </div>
 
           <div class="field-row">
@@ -57,7 +85,14 @@ const worlds = [...WORLDS].sort((a, b) => a.name.localeCompare(b.name));
 
           <div class="field-row">
             <label for="join-message">Message <span class="req">*</span></label>
-            <textarea id="join-message" name="message" maxlength="2000" minlength="10" required placeholder="Tell us which channels you're in, what you can relay, and anything else we should know."></textarea>
+            <textarea
+              id="join-message"
+              name="message"
+              maxlength="2000"
+              minlength="10"
+              required
+              placeholder="Tell us which channels you're in, what you can relay, and anything else we should know."
+            ></textarea>
           </div>
 
           <div class="honeypot" aria-hidden="true">
@@ -73,19 +108,29 @@ const worlds = [...WORLDS].sort((a, b) => a.name.localeCompare(b.name));
         <aside class="form-side reveal">
           <div class="panel">
             <h3 class="mono">What happens next</h3>
-            <p>A linkshell leader reviews submissions and reaches out with an invite or an answer to your question. Faloop permissions are not required.</p>
+            <p>
+              A linkshell leader reviews submissions and reaches out with an invite or an answer to
+              your question. Faloop permissions are not required.
+            </p>
           </div>
           <div class="panel">
             <h3 class="mono">Before you apply</h3>
             <ul>
-              <li>Read the <a href="/#guidelines" style="color:var(--accent);text-decoration:underline">relay guidelines</a> so you know what is and isn't relayed.</li>
-              <li>Make sure you can relay from your home world, even if you spend time elsewhere.</li>
+              <li>
+                Read the <a
+                  href="/#guidelines"
+                  style="color:var(--accent);text-decoration:underline">relay guidelines</a
+                > so you know what is and isn't relayed.
+              </li>
+              <li>
+                Make sure you can relay from your home world, even if you spend time elsewhere.
+              </li>
               <li>Referrals are welcome if the person is active in their own hunt community.</li>
             </ul>
           </div>
           <div class="panel">
             <h3 class="mono">Direct contact</h3>
-            <p>Takeru Yamato (Midgardsormr)<br>Discord: ousunomikoto</p>
+            <p>Takeru Yamato (Midgardsormr)<br />Discord: ousunomikoto</p>
           </div>
         </aside>
       </div>

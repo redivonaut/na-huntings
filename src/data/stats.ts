@@ -100,7 +100,7 @@ export function sortByDc(byDc: DcStat[]): DcStat[] {
 // Conic-gradient stops for the donut, in the legend's order.
 export function donutGradient(byDc: DcStat[]): string {
   let cumulative = 0;
-  const stops = byDc.map((d) => {
+  const stops = byDc.map(d => {
     const start = cumulative;
     cumulative += d.percent;
     return `${dcChartColor(d.dc)} ${start}% ${cumulative}%`;

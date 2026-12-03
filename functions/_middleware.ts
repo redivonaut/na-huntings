@@ -5,7 +5,8 @@ const SECURITY_HEADERS = {
   'Cross-Origin-Resource-Policy': 'cross-origin',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
   'X-Frame-Options': 'DENY',
-  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), accelerometer=(), gyroscope=(), magnetometer=(), interest-cohort=()',
+  'Permissions-Policy':
+    'camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), accelerometer=(), gyroscope=(), magnetometer=(), interest-cohort=()',
   'Cross-Origin-Opener-Policy': 'same-origin',
   'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
 } as const;
@@ -22,7 +23,8 @@ function isApiRequest(request?: Request): boolean {
 function allowedApiMethods(request: Request): string {
   const pathname = new URL(request.url).pathname;
   if (pathname === '/api/join') return 'POST, OPTIONS';
-  if (pathname === '/api/join-status' || pathname === '/api/relayers' || pathname === '/api/stats') return 'GET, OPTIONS';
+  if (pathname === '/api/join-status' || pathname === '/api/relayers' || pathname === '/api/stats')
+    return 'GET, OPTIONS';
   if (pathname === '/api/comments') return 'GET, POST, OPTIONS';
   if (pathname === '/api/comments/status') return 'GET, OPTIONS';
   if (pathname.startsWith('/api/comments/')) return 'PATCH, OPTIONS';
@@ -52,20 +54,26 @@ function addSecurityHeaders(response: Response, request?: Request): Response {
   return output;
 }
 
-export async function onRequest(context: { next: () => Promise<any>; request?: Request }): Promise<Response> {
+export async function onRequest(context: {
+  next: () => Promise<any>;
+  request?: Request;
+}): Promise<Response> {
   const { request } = context;
 
   if (request?.method === 'OPTIONS' && isApiRequest(request)) {
-    return addSecurityHeaders(new Response(null, {
-      status: 204,
-      headers: {
-        'Access-Control-Allow-Origin': '*',
-        'Access-Control-Allow-Methods': allowedApiMethods(request),
-        'Access-Control-Allow-Headers': 'Content-Type',
-        'Access-Control-Max-Age': '86400',
-        'Cache-Control': 'no-store',
-      },
-    }), request);
+    return addSecurityHeaders(
+      new Response(null, {
+        status: 204,
+        headers: {
+          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Allow-Methods': allowedApiMethods(request),
+          'Access-Control-Allow-Headers': 'Content-Type',
+          'Access-Control-Max-Age': '86400',
+          'Cache-Control': 'no-store',
+        },
+      }),
+      request
+    );
   }
 
   let response: any;

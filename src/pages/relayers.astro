@@ -12,40 +12,89 @@ import { DIRECTORY_URL, DC_NAMES } from '../data/site';
     <header class="page-head reveal">
       <span class="mono kicker">03 / Relayers</span>
       <h1>Relayer directory</h1>
-      <p>The volunteers who relay hunts across North American worlds, straight from the network sheet. Search by name or world, or filter by data center.</p>
+      <p>
+        The volunteers who relay hunts across North American worlds, straight from the network
+        sheet. Search by name or world, or filter by data center.
+      </p>
     </header>
 
     <section class="section" style="border-top:0;padding-top:1rem">
-      <div class="notice js-only" id="relayer-status" role="status" aria-live="polite"><span>Loading the live directory…</span></div>
-      <noscript><p class="notice">The live directory needs JavaScript. <a href={DIRECTORY_URL} target="_blank" rel="noopener noreferrer">Open the full network Google Sheet ↗</a></p></noscript>
+      <div class="notice js-only" id="relayer-status" role="status" aria-live="polite">
+        <span>Loading the live directory…</span>
+      </div>
+      <noscript
+        ><p class="notice">
+          The live directory needs JavaScript. <a
+            href={DIRECTORY_URL}
+            target="_blank"
+            rel="noopener noreferrer">Open the full network Google Sheet ↗</a
+          >
+        </p></noscript
+      >
       <div class="relayer-tools reveal js-only">
-        <input class="search-input" id="relayer-search" type="search" placeholder="Search name, world or DC — /regex/ too" aria-label="Search relayers" aria-describedby="relayer-search-help" />
+        <input
+          class="search-input"
+          id="relayer-search"
+          type="search"
+          placeholder="Search name, world or DC — /regex/ too"
+          aria-label="Search relayers"
+          aria-describedby="relayer-search-help"
+        />
         <select class="filter-select" id="relayer-dc" aria-label="Filter by data center">
           <option value="">All data centers</option>
-          {Object.values(DC_NAMES).map((name) => <option value={name}>{name}</option>)}
+          {Object.values(DC_NAMES).map(name => <option value={name}>{name}</option>)}
         </select>
         <select class="filter-select" id="relayer-world" aria-label="Filter by world">
           <option value="">All worlds</option>
         </select>
         <button class="btn btn-sm btn-line" id="relayer-clear" type="button">Reset</button>
-        <span class="relayer-count" id="relayer-count" role="status" aria-live="polite" aria-atomic="true">Loading…</span>
+        <span
+          class="relayer-count"
+          id="relayer-count"
+          role="status"
+          aria-live="polite"
+          aria-atomic="true">Loading…</span
+        >
       </div>
-      <p class="search-help" id="relayer-search-help">Matches names, worlds and data centers. Wrap a pattern in slashes for a regular expression, e.g. <code>/siren|faerie/i</code>. Filters are remembered on this device.</p>
+      <p class="search-help" id="relayer-search-help">
+        Matches names, worlds and data centers. Wrap a pattern in slashes for a regular expression,
+        e.g. <code>/siren|faerie/i</code>. Filters are remembered on this device.
+      </p>
       <div class="relayer-table-wrap reveal js-only">
         <table class="relayer-table">
           <caption class="sr-only">Relayer directory</caption>
-          <thead><tr><th scope="col">Name</th><th scope="col">Data center</th><th scope="col">World</th></tr></thead>
+          <thead
+            ><tr
+              ><th scope="col">Name</th><th scope="col">Data center</th><th scope="col">World</th
+              ></tr
+            ></thead
+          >
           <tbody id="relayer-tbody">
             <tr><td colspan="3" class="empty-state">Loading relayers…</td></tr>
           </tbody>
         </table>
       </div>
-      <div class="pagination reveal js-only" id="relayer-pagination" role="navigation" aria-label="Relayer directory pagination">
+      <div
+        class="pagination reveal js-only"
+        id="relayer-pagination"
+        role="navigation"
+        aria-label="Relayer directory pagination"
+      >
         <button class="btn btn-sm btn-line" id="relayer-prev" type="button" disabled>← Prev</button>
         <span class="relayer-count" id="relayer-page">Page 1</span>
         <button class="btn btn-sm btn-line" id="relayer-next" type="button">Next →</button>
       </div>
-      <div class="notice reveal"><span>The source of truth is the <a href={DIRECTORY_URL} target="_blank" rel="noopener noreferrer" title="Open the network Google Sheet in a new tab" style="color:var(--accent);text-decoration:underline">network Google Sheet ↗</a>. This view refreshes automatically from it.</span></div>
+      <div class="notice reveal">
+        <span
+          >The source of truth is the <a
+            href={DIRECTORY_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            title="Open the network Google Sheet in a new tab"
+            style="color:var(--accent);text-decoration:underline">network Google Sheet ↗</a
+          >. This view refreshes automatically from it.</span
+        >
+      </div>
     </section>
   </div>
 </BaseLayout>

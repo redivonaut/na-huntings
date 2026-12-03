@@ -18,7 +18,14 @@ const BAR_W = 13;
 const LABEL_GAP = 8;
 const MIN_WORLD = 5;
 
-interface Band { name: string; v: number; color: string; dc?: string; y?: number; h?: number }
+interface Band {
+  name: string;
+  v: number;
+  color: string;
+  dc?: string;
+  y?: number;
+  h?: number;
+}
 
 interface WorldBand extends Band {
   count: number;
@@ -35,8 +42,10 @@ function el(name: string, attrs: Record<string, string | number>): SVGElement {
 }
 
 function escapeHtml(value: string): string {
-  return value.replace(/[&<>"']/g, (c) =>
-    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] || c);
+  return value.replace(
+    /[&<>"']/g,
+    c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] || c
+  );
 }
 
 // A single tooltip node, reused across redraws and positioned in viewport
@@ -66,9 +75,17 @@ function bindTip(node: SVGElement, text: string, detail: string): void {
     tip.style.left = `${Math.round(x)}px`;
     tip.style.top = `${Math.round(y)}px`;
   };
-  const hide = () => { tooltipEl().hidden = true; };
-  node.addEventListener('mouseenter', (event) => { const e = event as MouseEvent; show(e.clientX, e.clientY); });
-  node.addEventListener('mousemove', (event) => { const e = event as MouseEvent; show(e.clientX, e.clientY); });
+  const hide = () => {
+    tooltipEl().hidden = true;
+  };
+  node.addEventListener('mouseenter', event => {
+    const e = event as MouseEvent;
+    show(e.clientX, e.clientY);
+  });
+  node.addEventListener('mousemove', event => {
+    const e = event as MouseEvent;
+    show(e.clientX, e.clientY);
+  });
   node.addEventListener('mouseleave', hide);
   node.addEventListener('focus', () => {
     const rect = node.getBoundingClientRect();
@@ -81,7 +98,7 @@ function layout(nodes: Band[], gap: number, height: number): Band[] {
   const total = nodes.reduce((sum, n) => sum + n.v, 0) || 1;
   const usable = height - TOP - BOTTOM - gap * Math.max(0, nodes.length - 1);
   let y = TOP;
-  nodes.forEach((n) => {
+  nodes.forEach(n => {
     n.h = (usable * n.v) / total;
     n.y = y;
     y += n.h + gap;
@@ -89,7 +106,15 @@ function layout(nodes: Band[], gap: number, height: number): Band[] {
   return nodes;
 }
 
-function ribbon(x1: number, s: number, h1: number, x2: number, t: number, h2: number, color: string) {
+function ribbon(
+  x1: number,
+  s: number,
+  h1: number,
+  x2: number,
+  t: number,
+  h2: number,
+  color: string
+) {
   const mid = (x1 + x2) / 2;
   return el('path', {
     d: `M${x1} ${s} C${mid} ${s} ${mid} ${t} ${x2} ${t} L${x2} ${t + h2} C${mid} ${t + h2} ${mid} ${s + h1} ${x1} ${s + h1} Z`,
@@ -103,7 +128,14 @@ function ribbon(x1: number, s: number, h1: number, x2: number, t: number, h2: nu
 }
 
 function bar(x: number, band: Band) {
-  return el('rect', { x, y: band.y!, width: BAR_W, height: Math.max(2, band.h!), fill: band.color, rx: 1 });
+  return el('rect', {
+    x,
+    y: band.y!,
+    width: BAR_W,
+    height: Math.max(2, band.h!),
+    fill: band.color,
+    rx: 1,
+  });
 }
 
 function label(x: number, y: number, text: string, cls: string, anchor = 'start') {
@@ -119,7 +151,7 @@ function label(x: number, y: number, text: string, cls: string, anchor = 'start'
 function placeText(worlds: WorldBand[]): number {
   let last = -Infinity;
   let bottom = 0;
-  worlds.forEach((w) => {
+  worlds.forEach(w => {
     const wanted = w.y! + w.h! / 2 + 3;
     const baseline = Math.max(wanted, last + 14);
     // The folded band always keeps its label; a regular world label pushed far
@@ -141,7 +173,8 @@ export function drawSankey(container: HTMLElement, stats: Stats): void {
 
   const svg = el('svg', {
     role: 'list',
-    'aria-label': 'Sankey diagram of relayer coverage from the NA Relay Network through data centers to worlds',
+    'aria-label':
+      'Sankey diagram of relayer coverage from the NA Relay Network through data centers to worlds',
   });
   svg.setAttribute('class', 'sankey-svg');
 
@@ -149,33 +182,53 @@ export function drawSankey(container: HTMLElement, stats: Stats): void {
   // ribbons stay grouped, then run largest-first within each group.
   const dcsBase = [...stats.byDc]
     .sort((a, b) => b.relayers - a.relayers)
-    .map((d) => ({ name: d.dc, v: d.relayers, color: dcChartColor(d.dc), dc: dcKey(d.dc) }));
+    .map(d => ({ name: d.dc, v: d.relayers, color: dcChartColor(d.dc), dc: dcKey(d.dc) }));
 
-  const populated = stats.worlds.filter((w) => w.relayers > 0);
-  const groups = dcsBase.map((dc) => {
-    const mine = populated.filter((w) => dcKey(w.dc) === dc.dc);
-    const large = mine.filter((w) => w.relayers >= MIN_WORLD).sort((a, b) => b.relayers - a.relayers);
-    const small = mine.filter((w) => w.relayers < MIN_WORLD).sort((a, b) => b.relayers - a.relayers);
+  const populated = stats.worlds.filter(w => w.relayers > 0);
+  const groups = dcsBase.map(dc => {
+    const mine = populated.filter(w => dcKey(w.dc) === dc.dc);
+    const large = mine.filter(w => w.relayers >= MIN_WORLD).sort((a, b) => b.relayers - a.relayers);
+    const small = mine.filter(w => w.relayers < MIN_WORLD).sort((a, b) => b.relayers - a.relayers);
     return { dc, large, small, otherTotal: small.reduce((sum, w) => sum + w.relayers, 0) };
   });
   // A world whose data center has no summary row would otherwise vanish; keep
   // it in the world column (without an incoming ribbon) rather than drop it.
-  const known = new Set(dcsBase.map((dc) => dc.dc));
+  const known = new Set(dcsBase.map(dc => dc.dc));
   const leftovers = populated
-    .filter((w) => !known.has(dcKey(w.dc)))
+    .filter(w => !known.has(dcKey(w.dc)))
     .sort((a, b) => b.relayers - a.relayers);
 
   const bands: WorldBand[] = [
     ...groups.flatMap(({ dc, large, small, otherTotal }) => [
-      ...large.map((w) => ({
-        name: w.world, v: w.relayers, color: dcChartColor(w.dc), dc: dc.dc, count: w.relayers, dcName: dc.name,
+      ...large.map(w => ({
+        name: w.world,
+        v: w.relayers,
+        color: dcChartColor(w.dc),
+        dc: dc.dc,
+        count: w.relayers,
+        dcName: dc.name,
       })),
       ...(otherTotal
-        ? [{ name: 'Other worlds', v: otherTotal, color: dc.color, dc: dc.dc, count: otherTotal, dcName: dc.name, small }]
+        ? [
+            {
+              name: 'Other worlds',
+              v: otherTotal,
+              color: dc.color,
+              dc: dc.dc,
+              count: otherTotal,
+              dcName: dc.name,
+              small,
+            },
+          ]
         : []),
     ]),
-    ...leftovers.map((w) => ({
-      name: w.world, v: w.relayers, color: dcChartColor(w.dc), dc: dcKey(w.dc), count: w.relayers, dcName: w.dc,
+    ...leftovers.map(w => ({
+      name: w.world,
+      v: w.relayers,
+      color: dcChartColor(w.dc),
+      dc: dcKey(w.dc),
+      count: w.relayers,
+      dcName: w.dc,
     })),
   ];
 
@@ -203,37 +256,55 @@ export function drawSankey(container: HTMLElement, stats: Stats): void {
 
   // Hub -> data centers.
   let hubOffset = TOP;
-  dcs.forEach((dc) => {
+  dcs.forEach(dc => {
     const share = (hubHeight * dc.v) / dcTotal;
-    svg.appendChild(ribbon(
-      HUB_X + BAR_W, hubOffset + 1, Math.max(1, share - 2),
-      DC_X, dc.y! + 1, Math.max(1, dc.h! - 2),
-      dc.color,
-    ));
+    svg.appendChild(
+      ribbon(
+        HUB_X + BAR_W,
+        hubOffset + 1,
+        Math.max(1, share - 2),
+        DC_X,
+        dc.y! + 1,
+        Math.max(1, dc.h! - 2),
+        dc.color
+      )
+    );
     hubOffset += share;
   });
 
   // Data centers -> their worlds, in the same order as the world bands so the
   // folded band stays inside its data center's slice.
-  dcs.forEach((dc) => {
-    const members = worlds.filter((w) => w.dc === dc.dc);
+  dcs.forEach(dc => {
+    const members = worlds.filter(w => w.dc === dc.dc);
     // Normalise against the worlds' own total so a stale data-center summary
     // row can never push the last ribbon into the next group.
     const memberTotal = members.reduce((sum, w) => sum + w.v, 0) || dc.v || 1;
     let offset = dc.y!;
-    members.forEach((w) => {
+    members.forEach(w => {
       const share = Math.min((dc.h! * w.v) / memberTotal, dc.y! + dc.h! - offset);
-      svg.appendChild(ribbon(
-        DC_X + BAR_W, offset + 1, Math.max(1, share - 2),
-        WORLD_X, w.y! + 1, Math.max(1, w.h! - 2),
-        dc.color,
-      ));
+      svg.appendChild(
+        ribbon(
+          DC_X + BAR_W,
+          offset + 1,
+          Math.max(1, share - 2),
+          WORLD_X,
+          w.y! + 1,
+          Math.max(1, w.h! - 2),
+          dc.color
+        )
+      );
       offset += Math.max(0, share);
     });
   });
 
   // Hub bar with its rotated name.
-  const hubBar = bar(HUB_X, { name: 'NA Relay Network', v: dcTotal, color: 'var(--accent)', y: TOP, h: hubHeight });
+  const hubBar = bar(HUB_X, {
+    name: 'NA Relay Network',
+    v: dcTotal,
+    color: 'var(--accent)',
+    y: TOP,
+    h: hubHeight,
+  });
   bindTip(hubBar, 'NA Relay Network', `${networkTotal} relayers across ${dcs.length} data centers`);
   svg.appendChild(hubBar);
   const hubCenter = TOP + hubHeight / 2;
@@ -241,16 +312,22 @@ export function drawSankey(container: HTMLElement, stats: Stats): void {
   hubText.setAttribute('transform', `rotate(-90 ${HUB_X - LABEL_GAP} ${hubCenter})`);
   svg.appendChild(hubText);
 
-  dcs.forEach((dc) => {
+  dcs.forEach(dc => {
     const dcBar = bar(DC_X, dc);
     const share = networkTotal ? (dc.v / networkTotal) * 100 : 0;
-    bindTip(dcBar, `${dc.name} data center`, `${dc.v} relayer${dc.v === 1 ? '' : 's'} · ${share.toFixed(1)}% of network`);
+    bindTip(
+      dcBar,
+      `${dc.name} data center`,
+      `${dc.v} relayer${dc.v === 1 ? '' : 's'} · ${share.toFixed(1)}% of network`
+    );
     svg.appendChild(dcBar);
-    svg.appendChild(label(DC_X + BAR_W + LABEL_GAP, dc.y! + dc.h! / 2 + 3, `${dc.name}  ${dc.v}`, 'sankey-label'));
+    svg.appendChild(
+      label(DC_X + BAR_W + LABEL_GAP, dc.y! + dc.h! / 2 + 3, `${dc.name}  ${dc.v}`, 'sankey-label')
+    );
   });
 
   // World bands. Worlds too thin to label still render as a visible hairline.
-  worlds.forEach((w) => {
+  worlds.forEach(w => {
     const rect = bar(WORLD_X, w);
     const detail = w.small
       ? `${w.count} relayers across ${w.small.length} worlds`
@@ -259,7 +336,7 @@ export function drawSankey(container: HTMLElement, stats: Stats): void {
     svg.appendChild(rect);
   });
 
-  worlds.forEach((w) => {
+  worlds.forEach(w => {
     if (!w.showLabel) return;
     const text = w.small ? 'Other' : `${w.name}  ${w.count}`;
     svg.appendChild(label(WORLD_X + BAR_W + LABEL_GAP, w.first!, text, 'sankey-small'));

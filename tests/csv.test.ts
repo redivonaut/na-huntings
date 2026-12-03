@@ -3,7 +3,11 @@ import { num, parseCsv } from '../functions/lib/csv';
 
 describe('CSV parsing', () => {
   it('handles quoted fields, escaped quotes, commas, newlines, CRLF, and BOM', () => {
-    expect(parseCsv('\uFEFFname,note\r\n"Faerie","a,b"\r\n"Seraph","say ""hi"""\r\n"Lamia","line 1\nline 2"\n')).toEqual([
+    expect(
+      parseCsv(
+        '\uFEFFname,note\r\n"Faerie","a,b"\r\n"Seraph","say ""hi"""\r\n"Lamia","line 1\nline 2"\n'
+      )
+    ).toEqual([
       ['name', 'note'],
       ['Faerie', 'a,b'],
       ['Seraph', 'say "hi"'],

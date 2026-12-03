@@ -10,11 +10,11 @@ The site for [na-hunt.ing](https://na-hunt.ing/), built with **Astro** and deplo
 
 ## Pages
 
-| Route | Content |
-| --- | --- |
-| `/` | Hero + in-game chat log, About + network diagram, relay format, statistics, guidelines, anonymized sheet preview |
-| `/relayers` | Live relayer directory with real names, search/filters and pagination |
-| `/join` | Sign-up / contact form |
+| Route       | Content                                                                                                          |
+| ----------- | ---------------------------------------------------------------------------------------------------------------- |
+| `/`         | Hero + in-game chat log, About + network diagram, relay format, statistics, guidelines, anonymized sheet preview |
+| `/relayers` | Live relayer directory with real names, search/filters and pagination                                            |
+| `/join`     | Sign-up / contact form                                                                                           |
 
 The About and Guidelines content lives in sections on the landing page rather than separate pages.
 
@@ -26,15 +26,24 @@ src/
   layouts/    BaseLayout.astro — shared head, header, nav, footer, theme toggle
   components/ ChatCard, CoverageSankey, NetworkDiagram, RelayFormat,
               StatsSection, GuidelinesContent, DirectoryPreview
-  pages/      index, relayers, join, 404 (.astro)
-  scripts/    site.ts — theme, menu, chat, tag selection, reveals, live data, form
-              sankey.ts — coverage Sankey diagram for the statistics section
+  pages/      index, relayers, join, 404, starlight26 (.astro)
+  scripts/
+    features/   chat.ts, directory.ts, form.ts, marquee.ts, reveals.ts,
+                stats.ts, theme.ts, download-diagram.ts
+    utils/      fetch.ts, storage.ts
+    site.ts     — main entry point, initializes all features
+    sankey.ts   — coverage Sankey diagram
   styles/     global.css — all styling and both themes
+  lib/        schemas.ts — Zod schemas for API validation
 functions/api/
   stats.ts        GET /api/stats       — live figures from the Statistics sheet
   relayers.ts     GET /api/relayers    — live relayer list with real names
   join.ts         POST /api/join       — validates and delivers form submissions
   join-status.ts  GET /api/join-status — reports whether form delivery is configured
+  health.ts       GET /api/health      — health check endpoint for monitoring
+functions/lib/
+  csv.ts      — minimal CSV parser for Google Sheet exports
+  sheets.ts   — shared helpers for fetching/caching sheet CSV
 ```
 
 ## Local development
@@ -49,7 +58,7 @@ To exercise the Pages Functions locally, build first and use Wrangler:
 ```bash
 npm run build
 npx wrangler pages dev dist --port 8788
-# site: http://localhost:8788   APIs: /api/stats, /api/relayers, /api/join
+# site: http://localhost:8788   APIs: /api/stats, /api/relayers, /api/join, /api/health
 ```
 
 Useful commands:
@@ -78,11 +87,28 @@ controls on the Starlight page open each provider's add-by-URL page, and
 "Copy feed URL" copies the subscription URL. Subscribers pick up schedule
 changes on their calendar app's own refresh cycle, not instantly.
 
+## CI/CD Pipeline
+
+**GitHub Actions** (`.github/workflows/`):
+
+| Workflow      | Trigger          | Purpose                                                                   |
+| ------------- | ---------------- | ------------------------------------------------------------------------- |
+| `ci.yml`      | PR, push to main | Parallel CI: lint/typecheck + unit tests → build → e2e (artifact sharing) |
+| `preview.yml` | PR opened/synced | Deploys preview to Cloudflare Pages, comments PR with preview URL         |
+
+**CI jobs run in parallel** for faster feedback:
+
+1. `lint-and-typecheck` + `unit-tests` run together
+2. `build` depends on both, uploads `dist` artifact
+3. `e2e` downloads artifact, caches Playwright browsers, runs accessibility tests
+
+**Preview deployments:** Every PR gets a live preview URL like `https://<branch>.na-hunts-relay.pages.dev` posted as a comment.
+
 ## Deploy to Cloudflare Pages
 
 `wrangler.toml` sets `pages_build_output_dir = "dist"` with a compatibility date of `2026-11-30`.
 
-**Git-connected deploy:** connect the repo in Cloudflare Dashboard → Workers & Pages → Create → Pages, set the build command to `npm run build` and the output directory to `dist`, then add the custom domain `na-hunt.ing`.
+**Git-connected deploy (recommended):** Connect the repo in Cloudflare Dashboard → Workers & Pages → Create → Pages, set build command to `npm run build`, output directory to `dist`, add custom domain `na-hunt.ing`. Enable "Preview deployments" for automatic PR previews.
 
 **Wrangler deploy:** `npm run deploy` (requires `npx wrangler login` once).
 
@@ -90,14 +116,17 @@ Cloudflare automatically picks up the `functions/` directory and deploys `/api/*
 
 ## Live data
 
-Both sheet-backed GET functions fetch the published Google Sheet CSV, parse it, and cache the result in the Cloudflare Cache API and with `Cache-Control` headers for five minutes. `/api/join-status` does not fetch the sheet. If the sheet is unavailable they return a JSON error with a 502 status. The statistics section keeps the static fallback figures rendered by Astro and shows a notice; the relayer directory replaces its loading rows with an outage message and reports the directory as unavailable.
+Both sheet-backed GET functions fetch the published Google Sheet CSV, parse it, and cache the result in the Cloudflare Cache API and with `Cache-Control` headers for five minutes. `/api/join-status` and `/api/health` do not fetch the sheet. If the sheet is unavailable they return a JSON error with a 502 status. The statistics section keeps the static fallback figures rendered by Astro and shows a notice; the relayer directory replaces its loading rows with an outage message and reports the directory as unavailable.
 
 - `/api/stats` returns `{ totalRelayers, coveredWorlds, activeDataCenters, byDc, worlds, updatedAt }`
 - `/api/relayers` returns `{ total, relayers: [{ name, dc, world }], updatedAt }` with the real character names from the sheet.
+- `/api/health` returns `{ ok: true, timestamp, version }` for monitoring.
 
 The statistics section re-fetches `/api/stats` every 60 seconds while the tab is visible (and again when it regains focus). The Sankey and cards only redraw when the payload actually changes; a failed refresh after the first successful load keeps the last figures on screen and marks the badge `Reconnecting` instead of resetting to the static fallback.
 
 The relayer sheet stores rows in five repeating `Name / DC / World` column groups; the function reads each group and de-duplicates by name + world. Only the small preview on the landing page is anonymized.
+
+**Response validation:** All API responses are validated against Zod schemas (`src/lib/schemas.ts`) before returning; schema failures return 500.
 
 ## Directory search and saved filters
 
@@ -151,6 +180,18 @@ The diagram is generated from `src/data/network.ts` — nodes and link paths liv
 
 The Statistics section has summary figures, a donut chart with a top-five world leaderboard, an always-visible per-world breakdown and a Sankey diagram. The Sankey's band widths come from the live relayer counts: the NA Relay Network splits into the four data centers, and each one feeds every world it covers. Within each data center, worlds with fewer than five relayers fold into one band labelled "Other" (the tooltip keeps the breakdown), so ribbons never cross between groups. Hovering or focusing any bar shows a pointer tooltip with its count and share of the network; the diagram grows only as far as its labels need. The breakdown holds four cards — one per data center — with worlds sorted by relayer count, fading in opacity as the list descends, and each card coloured by its data center. The Directory preview has a narrow Google Sheets-style table with fixed-width DC and World columns containing colour-matched tags and anonymized names. The page uses scroll reveals, hover shadows and animated charts. Reduced-motion preferences are respected.
 
+## Accessibility & Progressive Enhancement
+
+- **No-JS support:** All content renders statically; JS enhances with live data, filters, animations
+- **Reduced motion:** Respects `prefers-reduced-motion` — disables animations, transitions, marquee cloning
+- **ARIA live regions:** Stats updates announce to screen readers
+- **Keyboard navigation:** All interactive elements reachable and operable
+- **Focus management:** Visible focus rings, proper tab order
+
+## Service Worker
+
+`public/sw.js` caches static assets for offline viewing. Registers automatically in `BaseLayout.astro`. Caches HTML, JS, CSS, SVG, PNG, ICO on first visit.
+
 ## Content sources
 
 All facts and copy come from the published Google Sheet ("NA Hunts Relay Network"):
@@ -161,3 +202,5 @@ All facts and copy come from the published Google Sheet ("NA Hunts Relay Network
 - [Statistics](https://docs.google.com/spreadsheets/d/e/2PACX-1vSv5FGJ6eijIRDTAgx8pOTiQY0qFCrVx395rsYTYqzYxaHraJ-Ndc47XQel7afLnpH8G-mpqEO5Qg4w/pubhtml#gid=2028220328) (gid 2028220328)
 
 The original sheet has placeholder text for a sign-up form and an About diagram; this site uses a working form and a custom diagram instead.
+
+**Project documentation and roadmap are tracked in GitHub Issues.** Roadmap.md has been removed as the roadmap content was consolidated into issues.

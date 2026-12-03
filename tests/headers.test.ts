@@ -27,7 +27,16 @@ describe('_headers and middleware header sources', () => {
   });
 
   it('keeps required security headers available', () => {
-    for (const header of ['X-Content-Type-Options', 'X-DNS-Prefetch-Control', 'X-Permitted-Cross-Domain-Policies', 'Referrer-Policy', 'X-Frame-Options', 'Permissions-Policy', 'Cross-Origin-Opener-Policy', 'Strict-Transport-Security']) {
+    for (const header of [
+      'X-Content-Type-Options',
+      'X-DNS-Prefetch-Control',
+      'X-Permitted-Cross-Domain-Policies',
+      'Referrer-Policy',
+      'X-Frame-Options',
+      'Permissions-Policy',
+      'Cross-Origin-Opener-Policy',
+      'Strict-Transport-Security',
+    ]) {
       expect(headers).toContain(header);
       expect(middleware).toContain(header);
     }
