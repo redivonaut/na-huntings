@@ -498,6 +498,41 @@ const pageDescription =
         font-size: 0.96rem;
       }
 
+      .board-tally {
+        font-family: var(--mono);
+        font-size: 0.65rem;
+        color: var(--muted);
+        background: var(--surface);
+        padding: 0.2rem 0.6rem;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+      }
+      .action-btns {
+        display: inline-flex;
+        gap: 0.35rem;
+        align-items: center;
+      }
+      .action-btn {
+        background: transparent;
+        border: 1px solid var(--line);
+        color: var(--muted);
+        padding: 0.2rem 0.45rem;
+        border-radius: 6px;
+        font-size: 0.68rem;
+        cursor: pointer;
+        font-family: var(--mono);
+        transition: all 0.2s ease;
+      }
+      .action-btn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .action-btn.attended {
+        background: var(--evergreen);
+        color: var(--cream);
+        border-color: var(--accent);
+      }
+
       /* ---------- Hero ---------- */
       .hero {
         padding: 4.5rem 0 2.5rem;
@@ -1188,6 +1223,7 @@ const pageDescription =
             </svg>
             Departure board
           </h2>
+          <span class="board-tally" data-attendance-tally>Attended: 0 / 24</span>
         </div>
 
         {DAYS.map((day) => (
@@ -1209,10 +1245,11 @@ const pageDescription =
               <caption class="sr-only">{day.label} hunt train runs</caption>
               <thead>
                 <tr>
-                  <th scope="col">Time</th>
-                  <th scope="col">World</th>
-                  <th scope="col">Conductor</th>
-                  <th scope="col">Expansions</th>
+                  <th scope="col" style="width: 22%;">Time</th>
+                  <th scope="col" style="width: 26%;">World</th>
+                  <th scope="col" style="width: 26%;">Conductor</th>
+                  <th scope="col" style="width: 14%;">Expansions</th>
+                  <th scope="col" style="width: 12%;">Action</th>
                 </tr>
               </thead>
               <tbody>
@@ -1263,6 +1300,12 @@ const pageDescription =
                           </td>
                         );
                       })}
+                      <td>
+                        <div class="action-btns">
+                          <button class="action-btn copy-btn" type="button" title="Copy train details for Discord" data-copy-slot>Copy</button>
+                          <button class="action-btn attend-btn" type="button" title="Mark train as attended" data-attend-slot>Attend</button>
+                        </div>
+                      </td>
                     </tr>
                   );
                 })}
@@ -1677,6 +1720,88 @@ const pageDescription =
       })();
 
       var printOpenState = null;
+
+      // Attendance tracker & Copy share links
+      (function () {
+        var ATTEND_KEY = 'nahunts-starlight26-attendance';
+        function getAttended() {
+          try {
+            var raw = localStorage.getItem(ATTEND_KEY);
+            return raw ? JSON.parse(raw) : [];
+          } catch (e) {
+            return [];
+          }
+        }
+        function saveAttended(list) {
+          try {
+            localStorage.setItem(ATTEND_KEY, JSON.stringify(list));
+          } catch (e) {}
+        }
+
+        var attended = getAttended();
+        var totalSlots = document.querySelectorAll('tr.slot').length;
+        var tallyEl = document.querySelector('[data-attendance-tally]');
+
+        function updateTally() {
+          if (!tallyEl) return;
+          var count = attended.length;
+          tallyEl.textContent = 'Attended: ' + count + ' / ' + totalSlots;
+        }
+
+        document.querySelectorAll('tr.slot').forEach(function(row) {
+          var slotKey = row.getAttribute('data-slot');
+          var attendBtn = row.querySelector('[data-attend-slot]');
+          var copyBtn = row.querySelector('[data-copy-slot]');
+          if (!slotKey) return;
+
+          var isAttended = attended.indexOf(slotKey) !== -1;
+          if (attendBtn && isAttended) {
+            attendBtn.classList.add('attended');
+            attendBtn.textContent = 'Attended';
+          }
+
+          if (attendBtn) {
+            attendBtn.addEventListener('click', function() {
+              var idx = attended.indexOf(slotKey);
+              if (idx === -1) {
+                attended.push(slotKey);
+                attendBtn.classList.add('attended');
+                attendBtn.textContent = 'Attended';
+              } else {
+                attended.splice(idx, 1);
+                attendBtn.classList.remove('attended');
+                attendBtn.textContent = 'Attend';
+              }
+              saveAttended(attended);
+              updateTally();
+            });
+          }
+
+          if (copyBtn) {
+            copyBtn.addEventListener('click', function() {
+              var dayRow = row.closest('details.day');
+              var timeEl = dayRow ? dayRow.querySelector('time[datetime]') : null;
+              var dayLabel = timeEl ? timeEl.textContent : '';
+              var when = row.getAttribute('data-when') || '';
+              var world = row.getAttribute('data-world') || 'TBA';
+              var conductor = row.getAttribute('data-conductor') || 'TBA';
+              var expansions = row.getAttribute('data-expansions') || 'TBA';
+              var text = '🎄 Starlight 2026 Train: ' + dayLabel + ' (' + when + ') | World: ' + world + ' | Conductor: ' + conductor + ' | Expansions: ' + expansions;
+              
+              navigator.clipboard.writeText(text).then(function() {
+                copyBtn.textContent = 'Copied!';
+                window.setTimeout(function() {
+                  copyBtn.textContent = 'Copy';
+                }, 2000);
+              }).catch(function() {
+                copyBtn.textContent = 'Error';
+              });
+            });
+          }
+        });
+
+        updateTally();
+      })();
 
       window.addEventListener('beforeprint', function () {
         var days = document.querySelectorAll('details.day');
