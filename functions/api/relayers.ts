@@ -1,15 +1,23 @@
 import { parseCsv } from '../lib/csv';
 import { fetchSheetCsv, json, jsonError, GIDS } from '../lib/sheets';
 import { RelayersResponseSchema } from '../../src/lib/schemas';
+import { logger } from '../../src/lib/logger';
+
+interface Env {
+  SHEET_CACHE?: KVNamespace;
+}
 
 function titleCase(value: string): string {
   const v = value.trim();
   return v.charAt(0).toUpperCase() + v.slice(1).toLowerCase();
 }
 
-export async function onRequestGet(): Promise<Response> {
-  const csv = await fetchSheetCsv(GIDS.relayers);
-  if (!csv) return jsonError('sheet_unavailable');
+export async function onRequestGet({ env }: { env: Env }): Promise<Response> {
+  const csv = await fetchSheetCsv(GIDS.relayers, env);
+  if (!csv) {
+    logger.warn('Relayers sheet unavailable');
+    return jsonError('sheet_unavailable');
+  }
 
   const rows = parseCsv(csv);
   const seen = new Set<string>();
@@ -37,7 +45,10 @@ export async function onRequestGet(): Promise<Response> {
     }
   }
 
-  if (!relayers.length) return jsonError('parse_failed');
+  if (!relayers.length) {
+    logger.warn('Relayers parse failed - no relayers found');
+    return jsonError('parse_failed');
+  }
 
   const payload = {
     total: relayers.length,
@@ -48,9 +59,10 @@ export async function onRequestGet(): Promise<Response> {
   // Validate against schema before returning
   const result = RelayersResponseSchema.safeParse(payload);
   if (!result.success) {
-    console.error('Relayers validation failed:', result.error.format());
+    logger.error('Relayers validation failed', { error: result.error.format() });
     return jsonError('validation_failed', 500);
   }
 
+  logger.info('Relayers fetched successfully', { count: relayers.length });
   return json(result.data);
 }

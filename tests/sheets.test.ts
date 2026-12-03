@@ -17,7 +17,7 @@ describe('fetchSheetCsv caching', () => {
       },
     });
 
-    await expect(fetchSheetCsv('0')).resolves.toBe('fresh');
+    await expect(fetchSheetCsv('0', {})).resolves.toBe('fresh');
     expect(fetchMock).toHaveBeenCalledOnce();
   });
 
@@ -30,6 +30,6 @@ describe('fetchSheetCsv caching', () => {
       },
     });
 
-    await expect(fetchSheetCsv('0')).resolves.toBe('a,b\n1,2\n');
+    await expect(fetchSheetCsv('0', {})).resolves.toBe('a,b\n1,2\n');
   });
 });

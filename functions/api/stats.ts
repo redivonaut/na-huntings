@@ -1,6 +1,11 @@
 import { parseCsv, num } from '../lib/csv';
 import { fetchSheetCsv, json, jsonError, GIDS } from '../lib/sheets';
 import { StatsSchema } from '../../src/lib/schemas';
+import { logger } from '../../src/lib/logger';
+
+interface Env {
+  SHEET_CACHE?: KVNamespace;
+}
 
 const DC_NAMES = new Set(['aether', 'crystal', 'dynamis', 'primal']);
 
@@ -8,9 +13,12 @@ function isDc(value: string): boolean {
   return DC_NAMES.has(value.trim().toLowerCase());
 }
 
-export async function onRequestGet(): Promise<Response> {
-  const csv = await fetchSheetCsv(GIDS.statistics);
-  if (!csv) return jsonError('sheet_unavailable');
+export async function onRequestGet({ env }: { env: Env }): Promise<Response> {
+  const csv = await fetchSheetCsv(GIDS.statistics, env);
+  if (!csv) {
+    logger.warn('Stats sheet unavailable');
+    return jsonError('sheet_unavailable');
+  }
 
   const rows = parseCsv(csv);
   let totalRelayers = 0;
@@ -55,6 +63,7 @@ export async function onRequestGet(): Promise<Response> {
   }
 
   if (!totalRelayers || !byDc.length || !worlds.length) {
+    logger.warn('Stats parse failed', { totalRelayers, byDcCount: byDc.length, worldsCount: worlds.length });
     return jsonError('parse_failed');
   }
 
@@ -72,9 +81,10 @@ export async function onRequestGet(): Promise<Response> {
   // Validate against schema before returning
   const result = StatsSchema.safeParse(payload);
   if (!result.success) {
-    console.error('Stats validation failed:', result.error.format());
+    logger.error('Stats validation failed', { error: result.error.format() });
     return jsonError('validation_failed', 500);
   }
 
+  logger.info('Stats fetched successfully', { totalRelayers, byDcCount: byDc.length, worldsCount: worlds.length });
   return json(result.data);
 }

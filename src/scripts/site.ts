@@ -7,6 +7,7 @@ import { initForm } from './features/form';
 import { initReveals } from './features/reveals';
 import { initMarquee } from './features/marquee';
 import { downloadDiagram } from './features/download-diagram';
+import { registerSW } from './features/sw-register';
 
 // Initialize theme first (also runs inline in BaseLayout for no-flash)
 initTheme();
@@ -19,6 +20,7 @@ initForm();
 initReveals();
 initMarquee();
 downloadDiagram();
+registerSW();
 
 /* Relay format tag selection (simple, no separate module needed) */
 document.querySelectorAll<HTMLElement>('.tag-group').forEach((group) => {

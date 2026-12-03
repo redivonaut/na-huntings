@@ -1,24 +1,17 @@
 ---
-import { FALLBACK_STATS, dcAbbr, dcChartColor, donutGradient, sortByDc } from '../data/stats';
+import { FALLBACK_STATS, sortByDc } from '../data/stats';
 import { SHEET_GIDS, sheetHtmlUrl } from '../data/site';
+import { renderDonutLegend, renderLeaderboard, renderDcCards, renderDonutStyle } from '../lib/render-stats';
 import CoverageSankey from './CoverageSankey.astro';
 
 const stats = FALLBACK_STATS;
 
 // One ordering for the donut, its legend and the cards.
 const byDc = sortByDc(stats.byDc);
-const gradient = donutGradient(byDc);
-
-// Top five worlds by relayer count.
-const leaders = [...stats.worlds]
-  .filter((w) => w.relayers > 0)
-  .sort((a, b) => b.relayers - a.relayers)
-  .slice(0, 5);
 
 // Cards in DC order, each with worlds sorted descending.
 const cards = byDc.map((d) => ({
   ...d,
-  color: dcChartColor(d.dc),
   rows: stats.worlds
     .filter((w) => w.dc === d.dc)
     .sort((a, b) => b.relayers - a.relayers),
@@ -32,7 +25,7 @@ const cards = byDc.map((d) => ({
   <div class="summary"><strong id="stat-dcs">{stats.activeDataCenters}</strong><span class="mono">Active data centers</span></div>
 </div>
 
-<div class="notice js-only" id="stats-status" role="status" aria-live="polite">
+<div class="notice js-only" id="stats-status" role="status" aria-live="polite" aria-atomic="true">
   <span id="stats-status-message">Figures from the relayer directory. Checking for live sheet data…</span>
   <span id="stats-synced" aria-live="off">synced unknown</span>
 </div>
@@ -41,28 +34,16 @@ const cards = byDc.map((d) => ({
 <div class="distribution reveal">
   <h3>Relayer distribution by data center</h3>
   <div class="donut-row">
-    <div class="donut" id="donut" role="img" aria-label="Relayer distribution by data center" style={`background:${gradient}`}>
+    <div class="donut" id="donut" role="img" aria-label="Relayer distribution by data center" style={`background:${renderDonutStyle(stats.byDc)}`}>
       <div class="donut-center"><strong id="donut-total">{stats.totalRelayers}</strong><span>relayers</span></div>
     </div>
     <ul class="legend" id="donut-legend" aria-label="Relayer distribution by data center">
-      {byDc.map((d) => (
-        <li aria-label={`${d.dc} data center: ${d.relayers} relayers, ${d.percent.toFixed(1)}% of total`}>
-          <span class="swatch" style={`background:${dcChartColor(d.dc)}`}></span>
-          {d.dc} <b>{d.relayers}</b><em>{d.percent.toFixed(1)}%</em>
-        </li>
-      ))}
+      {renderDonutLegend(stats.byDc)}
     </ul>
     <div class="leaderboard">
       <h4>Leaderboard</h4>
       <ol class="leader-list" id="leader-list">
-        {leaders.map((w, i) => (
-          <li>
-            <span class="rank">{i + 1}</span>
-            <span class="leader-world">{w.world}</span>
-            <span class="leader-dc"><span class="swatch" style={`background:${dcChartColor(w.dc)}`}></span>{dcAbbr(w.dc)}</span>
-            <b>{w.relayers}</b>
-          </li>
-        ))}
+        {renderLeaderboard(stats.worlds)}
       </ol>
     </div>
   </div>
@@ -71,20 +52,7 @@ const cards = byDc.map((d) => ({
 <div class="breakdown reveal">
   <h3>Per-world breakdown</h3>
   <div class="dc-cards" id="dc-cards">
-    {cards.map((card) => (
-      <div class="dc-card" style={`--card-color:${card.color}`}>
-        <h4>{card.dc} <span>{card.relayers} relayers</span></h4>
-        <table>
-          <caption class="sr-only">Per-world relayer breakdown for {card.dc}</caption>
-          <thead><tr><th scope="col">World</th><th scope="col">#</th><th scope="col">% DC</th><th scope="col">% total</th></tr></thead>
-          <tbody>
-            {card.rows.map((w) => (
-              <tr><td>{w.world}</td><td>{w.relayers}</td><td>{w.percentDc.toFixed(1)}%</td><td>{w.percentTotal.toFixed(1)}%</td></tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    ))}
+    {renderDcCards(stats.byDc, stats.worlds)}
   </div>
 </div>
 

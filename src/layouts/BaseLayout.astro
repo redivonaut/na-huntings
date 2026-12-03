@@ -109,12 +109,5 @@ const socialImageUrl = new URL('/social-image.png', Astro.site ?? 'https://na-hu
   <script type="module">
     import '../scripts/site';
   </script>
-  <script is:inline>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js').catch(() => {});
-      });
-    }
-  </script>
 </body>
 </html>
