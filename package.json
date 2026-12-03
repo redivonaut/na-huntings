@@ -5,9 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && node src/scripts/starlight26-calendar.mjs",
     "preview": "astro preview",
     "check": "astro check",
+    "build:ics": "node src/scripts/starlight26-calendar.mjs",
     "deploy": "npm run build && wrangler pages deploy dist"
   },
   "dependencies": {
