@@ -161,3 +161,5 @@ All facts and copy come from the published Google Sheet ("NA Hunts Relay Network
 - [Statistics](https://docs.google.com/spreadsheets/d/e/2PACX-1vSv5FGJ6eijIRDTAgx8pOTiQY0qFCrVx395rsYTYqzYxaHraJ-Ndc47XQel7afLnpH8G-mpqEO5Qg4w/pubhtml#gid=2028220328) (gid 2028220328)
 
 The original sheet has placeholder text for a sign-up form and an About diagram; this site uses a working form and a custom diagram instead.
+
+**Project documentation and roadmap are tracked in GitHub Issues.** Roadmap.md has been removed as the roadmap content was consolidated into issues.
