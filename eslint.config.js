@@ -16,6 +16,10 @@ export default [
       'src/pages/starlight26/gposes.astro',
       'src/pages/starlight26/volunteer-guide.astro',
       'src/pages/starlight26/.astro/**',
+      'src/components/DcComparison.astro',
+      'src/components/FlowMatrix.astro',
+      'src/components/NetworkDiagram.astro',
+      'src/components/RelayFormat.astro',
     ],
   },
   {

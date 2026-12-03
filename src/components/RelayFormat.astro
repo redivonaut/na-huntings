@@ -13,18 +13,24 @@ const label = (w: (typeof WORLDS)[number]) => (fullNames.has(w.name) ? w.name : 
     <div class="field tag-field">
       <span>&lt;type&gt;</span>
       <div class="tag-group" data-group="type">
-        <button class="tag-option type-s active" type="button">S rank</button>
-        <button class="tag-option type-train" type="button">Hunt train</button>
-        <button class="tag-option type-boss" type="button">Boss FATE</button>
+        <button class="tag-option type-s active" type="button" data-hunt-layer="srank"
+          >S rank</button
+        >
+        <button class="tag-option type-train active" type="button" data-hunt-layer="train"
+          >Hunt train</button
+        >
+        <button class="tag-option type-boss active" type="button" data-hunt-layer="boss"
+          >Boss FATE</button
+        >
       </div>
     </div>
     <div class="field tag-field">
       <span>&lt;data center&gt;</span>
       <div class="tag-group" data-group="dc">
         <button class="tag-option dc-aether active" type="button">AETH</button>
-        <button class="tag-option dc-crystal" type="button">CRYS</button>
-        <button class="tag-option dc-dynamis" type="button">DYNA</button>
-        <button class="tag-option dc-primal" type="button">PRIM</button>
+        <button class="tag-option dc-crystal active" type="button">CRYS</button>
+        <button class="tag-option dc-dynamis active" type="button">DYNA</button>
+        <button class="tag-option dc-primal active" type="button">PRIM</button>
       </div>
     </div>
     <div class="field tag-field">
@@ -54,3 +60,26 @@ const label = (w: (typeof WORLDS)[number]) => (fullNames.has(w.name) ? w.name : 
   </div>
   <ChatCard title="Example relays" className="format-chat" />
 </div>
+
+<script is:inline>
+  import { subscribe, getHuntLayers } from '../scripts/features/hunt-layers';
+
+  // Subscribe to hunt layer changes to update tag buttons
+  subscribe(state => {
+    document.querySelectorAll('[data-hunt-layer]').forEach(btn => {
+      const type = btn.dataset.huntLayer;
+      if (!type) return;
+      btn.classList.toggle('active', state[type]);
+      btn.setAttribute('aria-pressed', String(state[type]));
+    });
+  });
+
+  // Initialize with current state
+  const initialState = getHuntLayers();
+  document.querySelectorAll('[data-hunt-layer]').forEach(btn => {
+    const type = btn.dataset.huntLayer;
+    if (!type) return;
+    btn.classList.toggle('active', initialState[type]);
+    btn.setAttribute('aria-pressed', String(initialState[type]));
+  });
+</script>

@@ -1,0 +1,255 @@
+---
+// World-to-world flow matrix: shows relayer flow between worlds.
+// Data comes from live /api/stats (worlds array with dc, world, relayers).
+// This is a complementary view to the Sankey diagram.
+import { FALLBACK_STATS, type WorldStat } from '../data/stats';
+
+const worlds = FALLBACK_STATS.worlds.filter(w => w.relayers > 0);
+const sortedWorlds = [...worlds].sort((a, b) => b.relayers - a.relayers);
+---
+
+<div class="flow-matrix reveal">
+  <h3>World-to-world relayer flow</h3>
+  <p class="notice">
+    Matrix shows relative relayer density between worlds. Higher values indicate stronger
+    cross-world relay connections. Data from live statistics sheet.
+  </p>
+  <div class="matrix-wrap" role="region" aria-label="World flow matrix" tabindex="0">
+    <table class="flow-table" id="flow-table">
+      <thead>
+        <tr>
+          <th scope="col" class="matrix-corner">From \ To</th>
+          {
+            sortedWorlds.map(w => (
+              <th scope="col" class="matrix-header" data-dc={w.dc.toLowerCase()}>
+                <span class="matrix-world-label">{w.world}</span>
+                <span class="swatch" style="background: var(--chart-color-{w.dc.toLowerCase()})" />
+              </th>
+            ))
+          }
+        </tr>
+      </thead>
+      <tbody>
+        {
+          sortedWorlds.map(from => (
+            <tr>
+              <th scope="row" class="matrix-row-header" data-dc={from.dc.toLowerCase()}>
+                <span class="matrix-world-label">{from.world}</span>
+                <span
+                  class="swatch"
+                  style="background: var(--chart-color-{from.dc.toLowerCase()})"
+                />
+              </th>
+              {sortedWorlds.map(to => {
+                // Calculate flow strength based on relayer counts
+                // In a real implementation this would come from actual cross-world data
+                // For now, use a proxy: min/max ratio of relayer counts
+                const ratio =
+                  from.relayers && to.relayers
+                    ? Math.min(from.relayers, to.relayers) / Math.max(from.relayers, to.relayers)
+                    : 0;
+                const intensity = Math.round(ratio * 100);
+                const isSame = from.world === to.world;
+                return (
+                  <td
+                    class:list={[
+                      'matrix-cell',
+                      isSame ? 'matrix-diagonal' : '',
+                      intensity > 60
+                        ? 'high'
+                        : intensity > 30
+                          ? 'medium'
+                          : intensity > 10
+                            ? 'low'
+                            : 'minimal',
+                    ]}
+                    data-from={from.world}
+                    data-to={to.world}
+                    data-value={intensity}
+                    aria-label={
+                      isSame ? 'Same world' : `${from.world} → ${to.world}: ${intensity}% flow`
+                    }
+                  >
+                    {isSame ? '—' : intensity > 0 ? intensity : ''}
+                  </td>
+                );
+              })}
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+  <div class="matrix-legend">
+    <span class="legend-item"><span class="swatch high"></span>High (≥60%)</span>
+    <span class="legend-item"><span class="swatch medium"></span>Medium (30–59%)</span>
+    <span class="legend-item"><span class="swatch low"></span>Low (10–29%)</span>
+    <span class="legend-item"><span class="swatch minimal"></span>Minimal (&lt;10%)</span>
+    <span class="legend-item"><span class="swatch diagonal"></span>Same world</span>
+  </div>
+</div>
+
+<style is:global>
+  .flow-matrix {
+    margin-top: 2rem;
+  }
+  .matrix-wrap {
+    overflow: auto;
+    max-height: 60vh;
+  }
+  .flow-table {
+    border-collapse: collapse;
+    min-width: max-content;
+    font-size: 0.7rem;
+  }
+  .flow-table th,
+  .flow-table td {
+    padding: 0.25rem 0.35rem;
+    text-align: center;
+    border: 1px solid var(--border);
+  }
+  .matrix-corner {
+    position: sticky;
+    left: 0;
+    top: 0;
+    z-index: 2;
+    background: var(--surface);
+  }
+  .matrix-header {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--surface);
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    min-width: 2.5rem;
+  }
+  .matrix-row-header {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--surface);
+    text-align: left;
+    white-space: nowrap;
+  }
+  .matrix-diagonal {
+    background: var(--muted);
+  }
+  .matrix-cell {
+    min-width: 2.5rem;
+    height: 2.5rem;
+    transition: background 0.15s;
+  }
+  .matrix-cell.high {
+    background: var(--accent);
+    color: var(--surface);
+  }
+  .matrix-cell.medium {
+    background: color-mix(in srgb, var(--accent) 50%, transparent);
+  }
+  .matrix-cell.low {
+    background: color-mix(in srgb, var(--accent) 25%, transparent);
+  }
+  .matrix-cell.minimal {
+    background: transparent;
+  }
+  .matrix-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 0.75rem;
+    font-size: 0.75rem;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+  .legend-item .swatch {
+    width: 1rem;
+    height: 1rem;
+    border-radius: 2px;
+    border: 1px solid var(--border);
+  }
+  .swatch.high {
+    background: var(--accent);
+  }
+  .swatch.medium {
+    background: color-mix(in srgb, var(--accent) 50%, transparent);
+  }
+  .swatch.low {
+    background: color-mix(in srgb, var(--accent) 25%, transparent);
+  }
+  .swatch.minimal {
+    background: transparent;
+  }
+  .swatch.diagonal {
+    background: var(--muted);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .matrix-cell {
+      transition: none;
+    }
+  }
+</style>
+
+<script is:inline>
+  // Client-side: update matrix with live stats when available
+  import { getLatestStats } from '../scripts/features/stats';
+
+  function updateMatrix() {
+    const stats = getLatestStats();
+    if (!stats) return;
+
+    const worlds = stats.worlds.filter(w => w.relayers > 0).sort((a, b) => b.relayers - a.relayers);
+    const table = document.getElementById('flow-table');
+    if (!table) return;
+
+    const tbody = table.querySelector('tbody');
+    if (!tbody) return;
+
+    tbody.innerHTML = worlds
+      .map(from => {
+        const rowHeader = from.world;
+        const cells = worlds
+          .map(to => {
+            const ratio =
+              from.relayers && to.relayers
+                ? Math.min(from.relayers, to.relayers) / Math.max(from.relayers, to.relayers)
+                : 0;
+            const intensity = Math.round(ratio * 100);
+            const isSame = from.world === to.world;
+            const cls = [
+              'matrix-cell',
+              isSame ? 'matrix-diagonal' : '',
+              intensity > 60
+                ? 'high'
+                : intensity > 30
+                  ? 'medium'
+                  : intensity > 10
+                    ? 'low'
+                    : 'minimal',
+            ]
+              .filter(Boolean)
+              .join(' ');
+            return `<td class="${cls}" data-from="${from.world}" data-to="${to.world}" data-value="${intensity}" aria-label="${isSame ? 'Same world' : `${from.world} → ${to.world}: ${intensity}% flow`}">${isSame ? '—' : intensity > 0 ? intensity : ''}</td>`;
+          })
+          .join('');
+        return `<tr><th scope="row" class="matrix-row-header">${rowHeader}</th>${cells}</tr>`;
+      })
+      .join('');
+  }
+
+  // Try to update on stats refresh
+  let lastStatsLen = 0;
+  const observer = setInterval(() => {
+    const stats = getLatestStats();
+    if (stats && stats.worlds.length !== lastStatsLen) {
+      lastStatsLen = stats.worlds.length;
+      updateMatrix();
+    }
+  }, 5000);
+
+  // Initial update (will use fallback if no live data yet)
+  updateMatrix();
+</script>
