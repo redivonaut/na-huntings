@@ -3,9 +3,9 @@ const motionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)') ?? n
 let reduceMotion = motionQuery?.matches ?? false;
 const motionListeners: Array<(reduced: boolean) => void> = [];
 
-motionQuery?.addEventListener('change', (event) => {
+motionQuery?.addEventListener('change', event => {
   reduceMotion = event.matches;
-  motionListeners.forEach((listener) => listener(reduceMotion));
+  motionListeners.forEach(listener => listener(reduceMotion));
 });
 
 export function initMarquee(): void {
@@ -20,7 +20,7 @@ export function initMarquee(): void {
     const j = Math.floor(Math.random() * (i + 1));
     [tags[i], tags[j]] = [tags[j], tags[i]];
   }
-  tags.forEach((tag) => worldRun.appendChild(tag));
+  tags.forEach(tag => worldRun.appendChild(tag));
 
   function syncMarquee(): void {
     // TypeScript doesn't narrow types from early return in outer function,
@@ -28,7 +28,7 @@ export function initMarquee(): void {
     const track = worldTrack!;
     const run = worldRun!;
     const marquee = worldMarquee!;
-    
+
     track.querySelector('.world-run.is-clone')?.remove();
     const animate = !reduceMotion && tags.length > 0;
     if (animate) {
@@ -36,7 +36,9 @@ export function initMarquee(): void {
       clone.classList.remove('tag-group');
       clone.classList.add('is-clone');
       clone.setAttribute('aria-hidden', 'true');
-      clone.querySelectorAll<HTMLButtonElement>('button').forEach((button) => { button.tabIndex = -1; });
+      clone.querySelectorAll<HTMLButtonElement>('button').forEach(button => {
+        button.tabIndex = -1;
+      });
       track.appendChild(clone);
     }
     track.classList.toggle('is-animating', animate);

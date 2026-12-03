@@ -3,7 +3,7 @@ import { onRequestGet } from '../functions/api/stats';
 import { fetchSheetCsv } from '../functions/lib/sheets';
 import { FALLBACK_STATS, donutGradient } from '../src/data/stats';
 
-vi.mock('../functions/lib/sheets', async (importOriginal) => {
+vi.mock('../functions/lib/sheets', async importOriginal => {
   const actual = await importOriginal<typeof import('../functions/lib/sheets')>();
   return { ...actual, fetchSheetCsv: vi.fn() };
 });

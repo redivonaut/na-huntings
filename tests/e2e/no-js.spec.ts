@@ -4,7 +4,9 @@ test.use({ javaScriptEnabled: false });
 
 test('no-JS keeps content visible and reveals JS-only fallbacks', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'NA Hunts Relay Network', level: 1 })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'NA Hunts Relay Network', level: 1 })
+  ).toBeVisible();
   await expect(page.locator('.reveal').first()).toHaveCSS('opacity', '1');
   await expect(page.locator('html')).not.toHaveClass(/js-reveal/);
   await expect(page.locator('noscript').first()).not.toBeEmpty();

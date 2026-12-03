@@ -39,9 +39,7 @@ async function main() {
     totalIn += stats.size;
 
     const outPath = path.join(SRC_DIR, `${id}.webp`);
-    await sharp(inPath)
-      .webp({ quality: QUALITY, effort: 6, nearLossless: false })
-      .toFile(outPath);
+    await sharp(inPath).webp({ quality: QUALITY, effort: 6, nearLossless: false }).toFile(outPath);
 
     const outStats = fs.statSync(outPath);
     totalOut += outStats.size;
@@ -51,18 +49,20 @@ async function main() {
     const pct = (100 * saved) / stats.size;
     console.log(
       `${id}: ${formatBytes(stats.size)} -> ${formatBytes(outStats.size)} ` +
-      `(${pct.toFixed(1)}% smaller)`
+        `(${pct.toFixed(1)}% smaller)`
     );
   }
 
   console.log('---');
   console.log(`Processed ${processed} image(s).`);
   console.log(`Total: ${formatBytes(totalIn)} -> ${formatBytes(totalOut)}`);
-  console.log(`Saved: ${formatBytes(totalIn - totalOut)} ` +
-    `(${((100 * (totalIn - totalOut)) / totalIn).toFixed(1)}% smaller)`);
+  console.log(
+    `Saved: ${formatBytes(totalIn - totalOut)} ` +
+      `(${((100 * (totalIn - totalOut)) / totalIn).toFixed(1)}% smaller)`
+  );
 }
 
-main().catch((err) => {
+main().catch(err => {
   console.error(`optimize-gposes failed: ${err.message}`);
   process.exit(1);
 });

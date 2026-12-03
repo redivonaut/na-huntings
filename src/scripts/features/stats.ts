@@ -22,16 +22,27 @@ function isDcStat(value: unknown): value is DcStat {
 function isWorldStat(value: unknown): value is WorldStat {
   if (!value || typeof value !== 'object') return false;
   const w = value as Partial<WorldStat>;
-  return typeof w.dc === 'string' && typeof w.world === 'string'
-    && isNum(w.relayers) && isNum(w.percentDc) && isNum(w.percentTotal);
+  return (
+    typeof w.dc === 'string' &&
+    typeof w.world === 'string' &&
+    isNum(w.relayers) &&
+    isNum(w.percentDc) &&
+    isNum(w.percentTotal)
+  );
 }
 
 function isStats(value: unknown): value is Stats {
   if (!value || typeof value !== 'object') return false;
   const v = value as Partial<Stats>;
-  return isNum(v.totalRelayers) && isNum(v.coveredWorlds) && isNum(v.activeDataCenters)
-    && Array.isArray(v.byDc) && v.byDc.every(isDcStat)
-    && Array.isArray(v.worlds) && v.worlds.every(isWorldStat);
+  return (
+    isNum(v.totalRelayers) &&
+    isNum(v.coveredWorlds) &&
+    isNum(v.activeDataCenters) &&
+    Array.isArray(v.byDc) &&
+    v.byDc.every(isDcStat) &&
+    Array.isArray(v.worlds) &&
+    v.worlds.every(isWorldStat)
+  );
 }
 
 async function loadStats(): Promise<void> {

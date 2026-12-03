@@ -21,10 +21,25 @@ describe('/api/join', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it('rejects invalid JSON, null, arrays, scalars, and missing required fields', async () => {
-    for (const value of ['not json', null, [], [{ name: 'Aeryn' }], 'hello', 123, true, false, '']) {
-      expect((await onRequestPost({ request: request(value), env: {} })).status, String(value)).toBe(400);
+    for (const value of [
+      'not json',
+      null,
+      [],
+      [{ name: 'Aeryn' }],
+      'hello',
+      123,
+      true,
+      false,
+      '',
+    ]) {
+      expect(
+        (await onRequestPost({ request: request(value), env: {} })).status,
+        String(value)
+      ).toBe(400);
     }
-    expect((await onRequestPost({ request: request({ ...valid, message: '' }), env: {} })).status).toBe(400);
+    expect(
+      (await onRequestPost({ request: request({ ...valid, message: '' }), env: {} })).status
+    ).toBe(400);
   });
 
   it('rejects messages shorter than 10 characters', async () => {

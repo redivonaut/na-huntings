@@ -10,7 +10,11 @@ interface LogEntry {
 
 const isDev = typeof import.meta !== 'undefined' && import.meta.env ? import.meta.env.DEV : false;
 
-function formatEntry(level: LogLevel, message: string, context?: Record<string, unknown>): LogEntry {
+function formatEntry(
+  level: LogLevel,
+  message: string,
+  context?: Record<string, unknown>
+): LogEntry {
   return {
     level,
     message,
@@ -21,7 +25,7 @@ function formatEntry(level: LogLevel, message: string, context?: Record<string, 
 
 function log(level: LogLevel, message: string, context?: Record<string, unknown>): void {
   const entry = formatEntry(level, message, context);
-  
+
   if (isDev) {
     // Pretty console output in dev
     const prefix = {

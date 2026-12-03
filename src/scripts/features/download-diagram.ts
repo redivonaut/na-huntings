@@ -2,7 +2,9 @@
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
 export function downloadDiagram(): void {
-  const downloadDiagramBtn = document.getElementById('download-diagram') as HTMLButtonElement | null;
+  const downloadDiagramBtn = document.getElementById(
+    'download-diagram'
+  ) as HTMLButtonElement | null;
   if (!downloadDiagramBtn) return;
 
   downloadDiagramBtn.addEventListener('click', () => {
@@ -17,7 +19,9 @@ export function downloadDiagram(): void {
     for (const sheet of Array.from(document.styleSheets)) {
       try {
         for (const rule of Array.from(sheet.cssRules)) css += rule.cssText + '\n';
-      } catch { /* cross-origin stylesheet: skip */ }
+      } catch {
+        /* cross-origin stylesheet: skip */
+      }
     }
     if (css) {
       const style = document.createElementNS(SVG_NS, 'style');
@@ -34,7 +38,9 @@ export function downloadDiagram(): void {
     clone.insertBefore(backdrop, clone.firstChild);
 
     const source = new XMLSerializer().serializeToString(clone);
-    const blob = new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n' + source], { type: 'image/svg+xml;charset=utf-8' });
+    const blob = new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n' + source], {
+      type: 'image/svg+xml;charset=utf-8',
+    });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;

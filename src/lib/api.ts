@@ -1,6 +1,13 @@
 /* Type-safe API client with Zod validation. */
 import { fetchJson } from '../scripts/utils/fetch';
-import { StatsSchema, RelayersResponseSchema, JoinStatusSchema, type Stats, type RelayersResponse, type JoinStatus } from './schemas';
+import {
+  StatsSchema,
+  RelayersResponseSchema,
+  JoinStatusSchema,
+  type Stats,
+  type RelayersResponse,
+  type JoinStatus,
+} from './schemas';
 
 const BASE = '/api';
 
@@ -41,13 +48,18 @@ export async function fetchHealth(): Promise<{ ok: boolean; timestamp: string; v
 }
 
 /** Submit join form. */
-export async function submitJoinForm(data: Record<string, string>): Promise<{ ok: boolean; error?: string }> {
+export async function submitJoinForm(
+  data: Record<string, string>
+): Promise<{ ok: boolean; error?: string }> {
   const res = await fetch(`${BASE}/join`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data),
   });
-  const result = await res.json().catch(() => ({ ok: false, error: 'Invalid response' })) as { ok?: boolean; error?: string };
+  const result = (await res.json().catch(() => ({ ok: false, error: 'Invalid response' }))) as {
+    ok?: boolean;
+    error?: string;
+  };
   if (!res.ok || !result.ok) {
     throw new Error(result.error || 'Submission failed');
   }

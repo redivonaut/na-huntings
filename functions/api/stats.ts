@@ -25,7 +25,13 @@ export async function onRequestGet({ env }: { env: Env }): Promise<Response> {
   let coveredWorlds = 0;
   let activeDataCenters = 0;
   const byDc: { dc: string; relayers: number; percent: number }[] = [];
-  const worlds: { dc: string; world: string; relayers: number; percentDc: number; percentTotal: number }[] = [];
+  const worlds: {
+    dc: string;
+    world: string;
+    relayers: number;
+    percentDc: number;
+    percentTotal: number;
+  }[] = [];
 
   for (let i = 0; i < rows.length; i++) {
     const r = rows[i];
@@ -63,7 +69,11 @@ export async function onRequestGet({ env }: { env: Env }): Promise<Response> {
   }
 
   if (!totalRelayers || !byDc.length || !worlds.length) {
-    logger.warn('Stats parse failed', { totalRelayers, byDcCount: byDc.length, worldsCount: worlds.length });
+    logger.warn('Stats parse failed', {
+      totalRelayers,
+      byDcCount: byDc.length,
+      worldsCount: worlds.length,
+    });
     return jsonError('parse_failed');
   }
 
@@ -85,6 +95,10 @@ export async function onRequestGet({ env }: { env: Env }): Promise<Response> {
     return jsonError('validation_failed', 500);
   }
 
-  logger.info('Stats fetched successfully', { totalRelayers, byDcCount: byDc.length, worldsCount: worlds.length });
+  logger.info('Stats fetched successfully', {
+    totalRelayers,
+    byDcCount: byDc.length,
+    worldsCount: worlds.length,
+  });
   return json(result.data);
 }

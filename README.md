@@ -10,11 +10,11 @@ The site for [na-hunt.ing](https://na-hunt.ing/), built with **Astro** and deplo
 
 ## Pages
 
-| Route | Content |
-| --- | --- |
-| `/` | Hero + in-game chat log, About + network diagram, relay format, statistics, guidelines, anonymized sheet preview |
-| `/relayers` | Live relayer directory with real names, search/filters and pagination |
-| `/join` | Sign-up / contact form |
+| Route       | Content                                                                                                          |
+| ----------- | ---------------------------------------------------------------------------------------------------------------- |
+| `/`         | Hero + in-game chat log, About + network diagram, relay format, statistics, guidelines, anonymized sheet preview |
+| `/relayers` | Live relayer directory with real names, search/filters and pagination                                            |
+| `/join`     | Sign-up / contact form                                                                                           |
 
 The About and Guidelines content lives in sections on the landing page rather than separate pages.
 
@@ -91,12 +91,13 @@ changes on their calendar app's own refresh cycle, not instantly.
 
 **GitHub Actions** (`.github/workflows/`):
 
-| Workflow | Trigger | Purpose |
-| --- | --- | --- |
-| `ci.yml` | PR, push to main | Parallel CI: lint/typecheck + unit tests → build → e2e (artifact sharing) |
-| `preview.yml` | PR opened/synced | Deploys preview to Cloudflare Pages, comments PR with preview URL |
+| Workflow      | Trigger          | Purpose                                                                   |
+| ------------- | ---------------- | ------------------------------------------------------------------------- |
+| `ci.yml`      | PR, push to main | Parallel CI: lint/typecheck + unit tests → build → e2e (artifact sharing) |
+| `preview.yml` | PR opened/synced | Deploys preview to Cloudflare Pages, comments PR with preview URL         |
 
 **CI jobs run in parallel** for faster feedback:
+
 1. `lint-and-typecheck` + `unit-tests` run together
 2. `build` depends on both, uploads `dist` artifact
 3. `e2e` downloads artifact, caches Playwright browsers, runs accessibility tests

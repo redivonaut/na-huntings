@@ -15,6 +15,7 @@ This document outlines optimizations for the development workflow when working w
 ## 1. CI/CD Pipeline Optimizations
 
 ### Current Issues
+
 - **Sequential jobs**: `check` runs everything linearly (typecheck → test → audit → build → e2e)
 - **No caching strategy** for Playwright browser install
 - **No parallelization** of independent test suites
@@ -201,9 +202,9 @@ Add a simple SW for static assets:
 // public/sw.js
 const CACHE = 'nahunts-v1';
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll([
-    '/', '/relayers/', '/join/', '/favicon.svg'
-  ])));
+  e.waitUntil(
+    caches.open(CACHE).then(c => c.addAll(['/', '/relayers/', '/join/', '/favicon.svg']))
+  );
 });
 self.addEventListener('fetch', e => {
   e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)));
@@ -222,16 +223,16 @@ Current: 5-min cache, client polls every 60s.
 // functions/lib/sheets.ts - enhanced
 export async function fetchSheetCsv(gid: string, env: Env): Promise<string | null> {
   const cacheKey = `sheet:${gid}`;
-  
+
   // Check KV first (15 min TTL)
   if (env.SHEET_CACHE) {
     const cached = await env.SHEET_CACHE.get(cacheKey);
     if (cached) return cached;
   }
-  
+
   // Fallback to Cache API + network
   // ... existing logic
-  
+
   // Store in KV
   if (env.SHEET_CACHE && text) {
     await env.SHEET_CACHE.put(cacheKey, text, { expirationTtl: 900 });
@@ -260,8 +261,9 @@ Then both Astro (build-time) and client (live) use the same functions.
 ### B. Consolidate Theme Logic
 
 Theme logic exists in 3 places:
+
 1. `BaseLayout.astro` (inline script)
-2. `starlight26.astro` (inline script) 
+2. `starlight26.astro` (inline script)
 3. `site.ts` (full implementation)
 
 **Create single source**: `src/scripts/theme.ts` with `initTheme()` exported, imported everywhere.
@@ -309,8 +311,8 @@ it('returns valid stats shape', async () => {
   expect(stats).toMatchObject({
     totalRelayers: expect.any(Number),
     byDc: expect.arrayContaining([
-      expect.objectContaining({ dc: expect.any(String), relayers: expect.any(Number) })
-    ])
+      expect.objectContaining({ dc: expect.any(String), relayers: expect.any(Number) }),
+    ]),
   });
 });
 ```
@@ -357,11 +359,14 @@ Add `/api/health` for monitoring:
 ```typescript
 // functions/api/health.ts
 export async function onRequestGet(): Promise<Response> {
-  return new Response(JSON.stringify({ 
-    ok: true, 
-    timestamp: new Date().toISOString(),
-    version: '1.0.0' 
-  }), { headers: { 'Content-Type': 'application/json' }});
+  return new Response(
+    JSON.stringify({
+      ok: true,
+      timestamp: new Date().toISOString(),
+      version: '1.0.0',
+    }),
+    { headers: { 'Content-Type': 'application/json' } }
+  );
 }
 ```
 
@@ -372,8 +377,19 @@ Replace `console.log` with structured logger:
 ```typescript
 // src/lib/logger.ts
 export const logger = {
-  info: (msg: string, meta?: object) => console.log(JSON.stringify({ level: 'info', msg, ...meta, ts: Date.now() })),
-  error: (msg: string, err?: Error, meta?: object) => console.error(JSON.stringify({ level: 'error', msg, err: err?.message, stack: err?.stack, ...meta, ts: Date.now() })),
+  info: (msg: string, meta?: object) =>
+    console.log(JSON.stringify({ level: 'info', msg, ...meta, ts: Date.now() })),
+  error: (msg: string, err?: Error, meta?: object) =>
+    console.error(
+      JSON.stringify({
+        level: 'error',
+        msg,
+        err: err?.message,
+        stack: err?.stack,
+        ...meta,
+        ts: Date.now(),
+      })
+    ),
 };
 ```
 
@@ -400,7 +416,15 @@ export const StatsSchema = z.object({
   coveredWorlds: z.number().positive(),
   activeDataCenters: z.number().min(1).max(4),
   byDc: z.array(z.object({ dc: z.string(), relayers: z.number(), percent: z.number() })),
-  worlds: z.array(z.object({ dc: z.string(), world: z.string(), relayers: z.number(), percentDc: z.number(), percentTotal: z.number() })),
+  worlds: z.array(
+    z.object({
+      dc: z.string(),
+      world: z.string(),
+      relayers: z.number(),
+      percentDc: z.number(),
+      percentTotal: z.number(),
+    })
+  ),
 });
 ```
 
@@ -414,7 +438,7 @@ Add a scheduled workflow that compares live API vs static fallback:
 # .github/workflows/data-sync.yml
 name: Verify Sheet Sync
 on:
-  schedule: [{ cron: '0 */6 * * *' }]  # Every 6 hours
+  schedule: [{ cron: '0 */6 * * *' }] # Every 6 hours
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -463,13 +487,13 @@ svg.querySelectorAll('rect[data-tooltip]').forEach(rect => {
 
 ## Priority Matrix
 
-| Priority | Effort | Impact | Items |
-|----------|--------|--------|-------|
-| **P0** | Low | High | Parallel CI jobs, cache Playwright, split site.ts modules |
-| **P1** | Medium | High | Shared render functions, type-safe API client, retry UX |
-| **P2** | Medium | Medium | Storybook, service worker, KV caching, preview deploys |
-| **P3** | High | Medium | Visual regression, contract tests, structured logging |
-| **P4** | Low | Low | Health endpoint, schema validation, keyboard Sankey |
+| Priority | Effort | Impact | Items                                                     |
+| -------- | ------ | ------ | --------------------------------------------------------- |
+| **P0**   | Low    | High   | Parallel CI jobs, cache Playwright, split site.ts modules |
+| **P1**   | Medium | High   | Shared render functions, type-safe API client, retry UX   |
+| **P2**   | Medium | Medium | Storybook, service worker, KV caching, preview deploys    |
+| **P3**   | High   | Medium | Visual regression, contract tests, structured logging     |
+| **P4**   | Low    | Low    | Health endpoint, schema validation, keyboard Sankey       |
 
 ---
 
@@ -490,8 +514,13 @@ svg.querySelectorAll('rect[data-tooltip]').forEach(rect => {
 - **Test reduced motion** — animations must disable cleanly
 - **Verify theme persistence** — check `localStorage` keys: `nahunts-theme-pref`, `nahunts-chat-filter`, `nahunts-directory-filter`
 - **Sheet changes = cache bust** — wait 5 min or use `?v=<timestamp>` for instant refresh during dev# test
+
 # test2
+
 # test3
+
 # test4
+
 # test5
+
 # test6

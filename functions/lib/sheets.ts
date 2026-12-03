@@ -134,7 +134,7 @@ export async function fetchSheetCsv(gid: string, env: Env): Promise<string | nul
         cacheKeyReq,
         new Response(text, {
           headers: { 'Cache-Control': `public, max-age=${TTL_SECONDS}` },
-        }),
+        })
       );
     }
   } catch {

@@ -5,18 +5,24 @@ import { WORLDS, DC_NAMES, type DcKey } from '../../data/site';
 
 const CHAT_FILTER_KEY = 'nahunts-chat-filter';
 const DC_ORDER: DcKey[] = ['aether', 'crystal', 'dynamis', 'primal'];
-const worldDc = new Map(WORLDS.map((w) => [w.name.toLowerCase(), w.dc]));
+const worldDc = new Map(WORLDS.map(w => [w.name.toLowerCase(), w.dc]));
 const motionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)') ?? null;
 let reduceMotion = motionQuery?.matches ?? false;
 const motionListeners: Array<(reduced: boolean) => void> = [];
 
-motionQuery?.addEventListener('change', (event) => {
+motionQuery?.addEventListener('change', event => {
   reduceMotion = event.matches;
-  motionListeners.forEach((listener) => listener(reduceMotion));
+  motionListeners.forEach(listener => listener(reduceMotion));
 });
 
-interface ChatEntry { cwl: number; name: string; text: string }
-interface ChatFilter { world: string }
+interface ChatEntry {
+  cwl: number;
+  name: string;
+  text: string;
+}
+interface ChatFilter {
+  world: string;
+}
 
 function chatWorld(entry: ChatEntry): string {
   const at = entry.name.indexOf('@');
@@ -34,20 +40,27 @@ function chatMatches(entry: ChatEntry, filter: ChatFilter): boolean {
 
 function chatWorldOptions(worlds: string[]): string {
   const groups = new Map<DcKey | 'other', string[]>();
-  worlds.forEach((world) => {
+  worlds.forEach(world => {
     const dc = worldDc.get(world.toLowerCase()) ?? 'other';
     const list = groups.get(dc) ?? [];
     list.push(world);
     groups.set(dc, list);
   });
-  return [...DC_ORDER, 'other' as const].flatMap((dc) => {
-    const list = groups.get(dc);
-    if (!list) return [];
-    const label = dc === 'other' ? 'Other worlds' : DC_NAMES[dc];
-    return [`<optgroup label="${label}">` +
-      list.sort((a, b) => a.localeCompare(b)).map((w) => `<option value="${w}">${w}</option>`).join('') +
-      '</optgroup>'];
-  }).join('');
+  return [...DC_ORDER, 'other' as const]
+    .flatMap(dc => {
+      const list = groups.get(dc);
+      if (!list) return [];
+      const label = dc === 'other' ? 'Other worlds' : DC_NAMES[dc];
+      return [
+        `<optgroup label="${label}">` +
+          list
+            .sort((a, b) => a.localeCompare(b))
+            .map(w => `<option value="${w}">${w}</option>`)
+            .join('') +
+          '</optgroup>',
+      ];
+    })
+    .join('');
 }
 
 function stamp(offsetSec: number): string {
@@ -87,19 +100,22 @@ export function initChat(): void {
   const minSec = Math.max(1, Math.floor(Number(config.minInterval) || 2));
   const maxSec = Math.max(minSec, Math.floor(Number(config.maxInterval) || 6));
   const maxLines = 6;
-  const allWorlds = [...new Set(entries.map(chatWorld).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const allWorlds = [...new Set(entries.map(chatWorld).filter(Boolean))].sort((a, b) =>
+    a.localeCompare(b)
+  );
 
   const filter = loadChatFilter();
   const syncers: Array<() => void> = [];
 
   function applyFilter(): void {
     writeJSON(CHAT_FILTER_KEY, filter);
-    syncers.forEach((sync) => sync());
+    syncers.forEach(sync => sync());
   }
 
-  document.querySelectorAll<HTMLElement>('[data-log-list]').forEach((container) => {
+  document.querySelectorAll<HTMLElement>('[data-log-list]').forEach(container => {
     const card = container.closest<HTMLElement>('.chat-card');
-    const worldSelect = (card?.querySelector('[data-chat-world]') as HTMLSelectElement | null) ?? null;
+    const worldSelect =
+      (card?.querySelector('[data-chat-world]') as HTMLSelectElement | null) ?? null;
     const step = minSec + Math.floor(Math.random() * (maxSec - minSec + 1));
 
     if (filter.world && !allWorlds.includes(filter.world)) {
@@ -126,7 +142,7 @@ export function initChat(): void {
 
     function seed(): void {
       container.textContent = '';
-      const list = entries.filter((entry) => chatMatches(entry, filter));
+      const list = entries.filter(entry => chatMatches(entry, filter));
       const count = Math.min(maxLines, list.length);
       for (let i = 0; i < count; i++) {
         container.appendChild(makeLine(list[i], stamp((count - 1 - i) * step)));
@@ -160,7 +176,7 @@ export function initChat(): void {
     function tick(): void {
       const delay = minSec + Math.floor(Math.random() * (maxSec - minSec + 1));
       timerId = window.setTimeout(() => {
-        const pool = entries.filter((entry) => chatMatches(entry, filter));
+        const pool = entries.filter(entry => chatMatches(entry, filter));
         const source = pool.length ? pool : entries;
         push(source[Math.floor(Math.random() * source.length)]);
         timerId = undefined;
@@ -173,7 +189,7 @@ export function initChat(): void {
       if (!reduceMotion) tick();
     }
 
-    motionListeners.push((reduced) => {
+    motionListeners.push(reduced => {
       if (reduced) stopTicking();
       else startTicking();
     });
@@ -188,23 +204,33 @@ export function initChat(): void {
     if (!form) return;
     const input = form.querySelector<HTMLInputElement>('.chat-input');
     if (!input) return;
-    const cwlSelect = (form.querySelector('[data-chat-cwl-input]') as HTMLSelectElement | null) ?? null;
+    const cwlSelect =
+      (form.querySelector('[data-chat-cwl-input]') as HTMLSelectElement | null) ?? null;
 
     function setCwl(n: number): void {
       const cwl = Math.max(1, Math.min(8, n));
       input!.dataset.cwl = String(cwl);
-      form!.classList.remove('cwl-1', 'cwl-2', 'cwl-3', 'cwl-4', 'cwl-5', 'cwl-6', 'cwl-7', 'cwl-8');
+      form!.classList.remove(
+        'cwl-1',
+        'cwl-2',
+        'cwl-3',
+        'cwl-4',
+        'cwl-5',
+        'cwl-6',
+        'cwl-7',
+        'cwl-8'
+      );
       form!.classList.add('cwl-' + cwl);
       if (cwlSelect) cwlSelect.value = String(cwl);
     }
     setCwl(Number(cwlSelect?.value) || 4);
     cwlSelect?.addEventListener('change', () => setCwl(Number(cwlSelect.value)));
 
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', e => {
       e.preventDefault();
       const value = (input.value || '').trim();
       if (!value) return;
-      const name = filter.world ? `You@${filter.world}` : (input.dataset.name || 'You@World');
+      const name = filter.world ? `You@${filter.world}` : input.dataset.name || 'You@World';
       push({ cwl: Number(input.dataset.cwl) || 4, name, text: value });
       input.value = '';
     });

@@ -2,64 +2,64 @@
 version: 2
 updates:
   # npm dependencies
-  - package-ecosystem: "npm"
-    directory: "/"
+  - package-ecosystem: 'npm'
+    directory: '/'
     schedule:
-      interval: "weekly"
-      day: "monday"
-      time: "04:00"
-      timezone: "UTC"
+      interval: 'weekly'
+      day: 'monday'
+      time: '04:00'
+      timezone: 'UTC'
     open-pull-requests-limit: 10
     reviewers:
-      - "redivonaut"
+      - 'redivonaut'
     labels:
-      - "dependencies"
-      - "npm"
+      - 'dependencies'
+      - 'npm'
     commit-message:
-      prefix: "deps"
-      prefix-development: "deps-dev"
-      include: "scope"
+      prefix: 'deps'
+      prefix-development: 'deps-dev'
+      include: 'scope'
     groups:
       playwright:
         patterns:
-          - "@playwright/*"
-          - "playwright"
+          - '@playwright/*'
+          - 'playwright'
         update-types:
-          - "minor"
-          - "patch"
+          - 'minor'
+          - 'patch'
       astro:
         patterns:
-          - "astro"
-          - "@astrojs/*"
+          - 'astro'
+          - '@astrojs/*'
         update-types:
-          - "minor"
-          - "patch"
+          - 'minor'
+          - 'patch'
       testing:
         patterns:
-          - "vitest"
-          - "@playwright/test"
-          - "jsdom"
+          - 'vitest'
+          - '@playwright/test'
+          - 'jsdom'
         update-types:
-          - "minor"
-          - "patch"
+          - 'minor'
+          - 'patch'
       typescript:
         patterns:
-          - "typescript"
-          - "@types/*"
+          - 'typescript'
+          - '@types/*'
         update-types:
-          - "minor"
-          - "patch"
+          - 'minor'
+          - 'patch'
       linting:
         patterns:
-          - "eslint*"
-          - "prettier*"
+          - 'eslint*'
+          - 'prettier*'
         update-types:
-          - "minor"
-          - "patch"
+          - 'minor'
+          - 'patch'
       cloudflare:
         patterns:
-          - "wrangler"
-          - "@cloudflare/*"
+          - 'wrangler'
+          - '@cloudflare/*'
         update-types:
-          - "minor"
-          - "patch"
+          - 'minor'
+          - 'patch'

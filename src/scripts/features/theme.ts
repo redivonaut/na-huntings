@@ -31,7 +31,12 @@ function applyTheme(pref: ThemePref, persist: boolean): void {
 
   const next: ThemePref = pref === 'auto' ? 'light' : pref === 'light' ? 'dark' : 'auto';
   const current = pref === 'auto' ? 'Auto (system)' : pref === 'light' ? 'Light' : 'Dark';
-  const nextLabel = next === 'auto' ? 'Follow the system theme' : next === 'light' ? 'Switch to light mode' : 'Switch to dark mode';
+  const nextLabel =
+    next === 'auto'
+      ? 'Follow the system theme'
+      : next === 'light'
+        ? 'Switch to light mode'
+        : 'Switch to dark mode';
 
   if (toggle) {
     toggle.setAttribute('aria-label', `Theme: ${current}. ${nextLabel}.`);

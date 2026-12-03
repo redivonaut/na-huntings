@@ -23,11 +23,11 @@ downloadDiagram();
 registerSW();
 
 /* Relay format tag selection (simple, no separate module needed) */
-document.querySelectorAll<HTMLElement>('.tag-group').forEach((group) => {
+document.querySelectorAll<HTMLElement>('.tag-group').forEach(group => {
   const tags = group.querySelectorAll<HTMLButtonElement>('.tag-option');
-  tags.forEach((tag) => {
+  tags.forEach(tag => {
     tag.addEventListener('click', () => {
-      tags.forEach((t) => t.classList.toggle('active', t === tag));
+      tags.forEach(t => t.classList.toggle('active', t === tag));
     });
   });
 });

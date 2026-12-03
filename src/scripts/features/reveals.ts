@@ -3,9 +3,9 @@ const motionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)') ?? n
 let reduceMotion = motionQuery?.matches ?? false;
 const motionListeners: Array<(reduced: boolean) => void> = [];
 
-motionQuery?.addEventListener('change', (event) => {
+motionQuery?.addEventListener('change', event => {
   reduceMotion = event.matches;
-  motionListeners.forEach((listener) => listener(reduceMotion));
+  motionListeners.forEach(listener => listener(reduceMotion));
 });
 
 export function initReveals(): void {
@@ -14,25 +14,28 @@ export function initReveals(): void {
   root.classList.add('js-reveal');
 
   function revealAll(): void {
-    reveals.forEach((el) => el.classList.add('is-visible'));
+    reveals.forEach(el => el.classList.add('is-visible'));
   }
 
   if (reduceMotion || !('IntersectionObserver' in window)) {
     revealAll();
   } else {
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
-    reveals.forEach((el) => observer.observe(el));
+    const observer = new IntersectionObserver(
+      entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: '0px 0px -30px 0px' }
+    );
+    reveals.forEach(el => observer.observe(el));
     window.setTimeout(revealAll, 2200);
   }
 
-  motionListeners.push((reduced) => {
+  motionListeners.push(reduced => {
     if (reduced) revealAll();
   });
 }

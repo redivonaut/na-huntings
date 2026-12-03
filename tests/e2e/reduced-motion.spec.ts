@@ -5,7 +5,9 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/');
 });
 
-test('reduced motion disables animations, transitions, smooth scrolling, and marquee cloning', async ({ page }) => {
+test('reduced motion disables animations, transitions, smooth scrolling, and marquee cloning', async ({
+  page,
+}) => {
   await expect(page.locator('.link.in').first()).toHaveCSS('animation-name', 'none');
   await expect(page.locator('.link.in').first()).toHaveCSS('animation-iteration-count', '1');
   await expect(page.locator('.chat-card').first()).toHaveCSS('transition-duration', '0s');
