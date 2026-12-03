@@ -4,5 +4,5 @@ pages_build_output_dir = "dist"
 
 [[kv_namespaces]]
 binding = "SHEET_CACHE"
-id = "<your-kv-namespace-id>"
-preview_id = "<your-preview-kv-namespace-id>"
+id = "d77aa2b84d2a420398d2e953f6ed0d2c"
+preview_id = "cfbaf3476ad64aefbc74c9e4bf9d301f"
