@@ -65,7 +65,13 @@ async function putIndex(COMMENTS: KVNamespace, key: string, ids: string[]): Prom
   await COMMENTS.put(key, JSON.stringify(ids));
 }
 
-export async function onRequestPost({ request, env }: { request: Request; env: Env }): Promise<Response> {
+export async function onRequestPost({
+  request,
+  env,
+}: {
+  request: Request;
+  env: Env;
+}): Promise<Response> {
   if (!env.COMMENTS) {
     return fail('Comments are not configured yet.', 503);
   }
@@ -126,7 +132,13 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
   return json({ ok: true, id: comment.id, status: comment.status });
 }
 
-export async function onRequestGet({ request, env }: { request: Request; env: Env }): Promise<Response> {
+export async function onRequestGet({
+  request,
+  env,
+}: {
+  request: Request;
+  env: Env;
+}): Promise<Response> {
   const url = new URL(request.url);
   const photoId = url.searchParams.get('photoId');
 

@@ -39,7 +39,9 @@ async function readIndex(kv: KVNamespace, key: string): Promise<string[]> {
   if (!raw) return [];
   try {
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.filter((value): value is string => typeof value === 'string') : [];
+    return Array.isArray(parsed)
+      ? parsed.filter((value): value is string => typeof value === 'string')
+      : [];
   } catch {
     return [];
   }
@@ -51,7 +53,7 @@ async function writeIndex(kv: KVNamespace, key: string, ids: string[]): Promise<
 
 async function removeIndexId(kv: KVNamespace, key: string, id: string): Promise<void> {
   const ids = await readIndex(kv, key);
-  const filtered = ids.filter((existing) => existing !== id);
+  const filtered = ids.filter(existing => existing !== id);
   if (filtered.length !== ids.length) await writeIndex(kv, key, filtered);
 }
 
@@ -69,7 +71,13 @@ function requireAuth(request: Request, env: Env): Response | null {
   return null;
 }
 
-export async function onRequestGet({ request, env }: { request: Request; env: Env }): Promise<Response> {
+export async function onRequestGet({
+  request,
+  env,
+}: {
+  request: Request;
+  env: Env;
+}): Promise<Response> {
   const auth = requireAuth(request, env);
   if (auth) return auth;
 
@@ -104,7 +112,11 @@ export async function onRequestPatch({
   request,
   env,
   params,
-}: { request: Request; env: Env; params: Record<string, string | undefined> }): Promise<Response> {
+}: {
+  request: Request;
+  env: Env;
+  params: Record<string, string | undefined>;
+}): Promise<Response> {
   const auth = requireAuth(request, env);
   if (auth) return auth;
 
@@ -128,7 +140,8 @@ export async function onRequestPatch({
   }
 
   const action = body.action === 'approve' || body.action === 'reject' ? body.action : null;
-  const moderatedBy = typeof body.moderatedBy === 'string' ? body.moderatedBy.trim().slice(0, 80) : '';
+  const moderatedBy =
+    typeof body.moderatedBy === 'string' ? body.moderatedBy.trim().slice(0, 80) : '';
   if (!action) return fail("action must be 'approve' or 'reject'.");
   if (!moderatedBy) return fail('moderatedBy is required.');
 

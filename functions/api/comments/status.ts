@@ -6,7 +6,10 @@ interface Env {
 }
 
 export async function onRequestGet({ env }: { env: Env }): Promise<Response> {
-  return new Response(JSON.stringify({ ok: true, configured: !!env.COMMENTS, method: env.COMMENTS ? 'kv' : null }), {
-    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
-  });
+  return new Response(
+    JSON.stringify({ ok: true, configured: !!env.COMMENTS, method: env.COMMENTS ? 'kv' : null }),
+    {
+      headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
+    }
+  );
 }

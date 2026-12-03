@@ -187,7 +187,9 @@ test.describe('Starlight 2026 GPose gallery lightbox', () => {
   });
 
   /* ---------- Keyboard shortcuts ---------- */
-  test('keyboard shortcuts: z zoom in, Z/- zoom out, 0 reset, d download, c comment focus, f fullscreen', async ({ page }) => {
+  test('keyboard shortcuts: z zoom in, Z/- zoom out, 0 reset, d download, c comment focus, f fullscreen', async ({
+    page,
+  }) => {
     await openPhoto(page, 0);
 
     const img = page.locator('#modal-img');
@@ -234,7 +236,10 @@ test.describe('Starlight 2026 GPose gallery lightbox', () => {
     await searchInput.fill('glamour');
     // Only matching items remain visible
     await expect(page.locator('.grid-item:visible')).toHaveCount(1);
-    await expect(page.locator('.grid-item:visible').first()).toHaveAttribute('aria-label', /glamour/i);
+    await expect(page.locator('.grid-item:visible').first()).toHaveAttribute(
+      'aria-label',
+      /glamour/i
+    );
 
     // Clear search
     await searchInput.fill('');
@@ -264,7 +269,9 @@ test.describe('Starlight 2026 GPose gallery lightbox', () => {
     // Tab cycles forward through focusable elements
     await page.keyboard.press('Tab');
     // After close button, focus moves to next focusable element
-    const focused = await page.evaluate(() => document.activeElement?.getAttribute('id') || document.activeElement?.className || '');
+    const focused = await page.evaluate(
+      () => document.activeElement?.getAttribute('id') || document.activeElement?.className || ''
+    );
     expect(focused.length).toBeGreaterThan(0);
 
     // Shift+Tab cycles backward
