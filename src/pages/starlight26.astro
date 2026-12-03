@@ -716,6 +716,26 @@ const pageDescription =
         flex: none;
         fill: var(--gold);
       }
+      .filter-chip {
+        background: transparent;
+        border: 1px solid var(--line);
+        color: var(--muted);
+        padding: 0.2rem 0.55rem;
+        border-radius: 999px;
+        font-size: 0.62rem;
+        cursor: pointer;
+        font-family: var(--mono);
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        transition: all 0.2s ease;
+      }
+      .filter-chip:hover,
+      .filter-chip.active {
+        background: var(--evergreen);
+        color: var(--cream);
+        border-color: var(--accent);
+      }
 
       table {
         width: 100%;
@@ -1230,6 +1250,12 @@ const pageDescription =
             </svg>
             Departure board
           </h2>
+          <div class="board-filters" style="display: flex; gap: 0.35rem; align-items: center; flex-wrap: wrap;">
+            <button class="filter-chip active" type="button" data-board-filter="all">All</button>
+            <button class="filter-chip" type="button" data-board-filter="confirmed">Confirmed</button>
+            <button class="filter-chip" type="button" data-board-filter="Midgardsormr">Midgardsormr</button>
+            <button class="filter-chip" type="button" data-board-filter="Siren">Siren</button>
+          </div>
           <span class="board-tally" data-attendance-tally>Attended: 0 / 24</span>
         </div>
 
@@ -1809,6 +1835,33 @@ const pageDescription =
         });
 
         updateTally();
+
+        var boardChips = document.querySelectorAll('[data-board-filter]');
+        if (boardChips.length) {
+          boardChips.forEach(function (chip) {
+            chip.addEventListener('click', function () {
+              boardChips.forEach(function (c) { c.classList.remove('active'); });
+              chip.classList.add('active');
+              var filter = chip.getAttribute('data-board-filter');
+              var slots = document.querySelectorAll('tr.slot');
+              slots.forEach(function (slot) {
+                if (filter === 'all') {
+                  slot.style.display = '';
+                } else if (filter === 'confirmed') {
+                  var st = slot.getAttribute('data-status');
+                  slot.style.display = st === 'confirmed' ? '' : 'none';
+                } else {
+                  var w = slot.getAttribute('data-world') || '';
+                  slot.style.display = w.toLowerCase().indexOf(filter.toLowerCase()) !== -1 ? '' : 'none';
+                }
+              });
+              document.querySelectorAll('details.day').forEach(function (day) {
+                var visibleSlots = day.querySelectorAll('tr.slot:not([style*="display: none"])');
+                day.style.display = visibleSlots.length > 0 ? '' : 'none';
+              });
+            });
+          });
+        }
 
         var remindBtn = document.getElementById('remind-btn');
         if (remindBtn) {

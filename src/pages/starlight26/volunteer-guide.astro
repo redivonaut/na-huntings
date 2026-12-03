@@ -594,15 +594,12 @@ const MACROS: RoleMacros[] = [
         align-items: flex-start;
         gap: 0.5rem;
       }
-      .tab-panel li::before {
-        content: '☐';
-        flex: none;
-        color: var(--accent);
-        font-size: 0.9rem;
-        margin-top: 0.05rem;
+      .tab-panel li input[type="checkbox"]:checked + .checklist-text {
+        opacity: 0.6;
+        text-decoration: line-through;
       }
-      .tab-panel li.phase-sep::before {
-        content: none;
+      .tab-panel li.phase-sep {
+        display: block;
       }
       .phase-sep {
         color: var(--phase-text);
@@ -954,7 +951,12 @@ const MACROS: RoleMacros[] = [
                       {item.phase !== prevPhase && (
                         <li class="phase-sep">{PHASE_LABELS[item.phase]}</li>
                       )}
-                      <li>{item.text}</li>
+                      <li>
+                        <label style="display: flex; align-items: flex-start; gap: 0.6rem; cursor: pointer; width: 100%;">
+                          <input type="checkbox" data-checklist-id={`${checklist.role}-${i}`} style="margin-top: 0.25rem; accent-color: var(--accent); width: 16px; height: 16px; cursor: pointer;" />
+                          <span class="checklist-text">{item.text}</span>
+                        </label>
+                      </li>
                     </>
                   );
                 })}
@@ -1131,6 +1133,32 @@ const MACROS: RoleMacros[] = [
           if (!btn || !target) return;
           btn.addEventListener('click', function () {
             target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+        });
+      })();
+
+      (function () {
+        var CHECK_KEY = 'nahunts-starlight26-checklists';
+        function getChecked() {
+          try {
+            var raw = localStorage.getItem(CHECK_KEY);
+            return raw ? JSON.parse(raw) : {};
+          } catch (e) { return {}; }
+        }
+        function saveChecked(state) {
+          try { localStorage.setItem(CHECK_KEY, JSON.stringify(state)); } catch (e) {}
+        }
+
+        var state = getChecked();
+        var checkboxes = document.querySelectorAll('input[type="checkbox"][data-checklist-id]');
+        checkboxes.forEach(function (cb) {
+          var id = cb.getAttribute('data-checklist-id');
+          if (state[id]) {
+            cb.checked = true;
+          }
+          cb.addEventListener('change', function () {
+            state[id] = cb.checked;
+            saveChecked(state);
           });
         });
       })();
