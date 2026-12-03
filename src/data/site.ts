@@ -26,7 +26,6 @@ export const NAV: NavLink[] = [
   { href: '/', label: 'Home' },
   { href: '/relayers', label: 'Directory' },
   { href: '/join', label: 'Join' },
-  { href: '/starlight26/gposes/', label: 'Gallery' },
 ];
 
 export type DcKey = 'aether' | 'crystal' | 'dynamis' | 'primal';

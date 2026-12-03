@@ -8,8 +8,6 @@ import {
   renderDonutStyle,
 } from '../lib/render-stats';
 import CoverageSankey from './CoverageSankey.astro';
-import FlowMatrix from './FlowMatrix.astro';
-import DcComparison from './DcComparison.astro';
 
 const stats = FALLBACK_STATS;
 
@@ -87,7 +85,3 @@ const cards = byDc.map(d => ({
 </div>
 
 <CoverageSankey />
-
-<FlowMatrix />
-
-<DcComparison />
