@@ -1119,6 +1119,10 @@ const pageDescription =
         .chevron {
           display: none;
         }
+        thead th:nth-child(5),
+        tbody td:nth-child(5) {
+          display: none;
+        }
       }
     </style>
   </head>
@@ -1212,6 +1216,9 @@ const pageDescription =
           <a href="/starlight26/schedule.ics" class="guide-link" download style="margin-top: 1rem; display: inline-block;">
             Download Calendar
           </a>
+          <button class="action-btn" type="button" id="remind-btn" style="margin-top: 0.75rem; width: 100%; padding: 0.4rem; font-size: 0.75rem;">
+            Enable Train Reminders
+          </button>
         </div>
       </section>
 
@@ -1721,13 +1728,14 @@ const pageDescription =
 
       var printOpenState = null;
 
-      // Attendance tracker & Copy share links
+      // Attendance tracker, Copy share links & Remind Me
       (function () {
         var ATTEND_KEY = 'nahunts-starlight26-attendance';
         function getAttended() {
           try {
             var raw = localStorage.getItem(ATTEND_KEY);
-            return raw ? JSON.parse(raw) : [];
+            var parsed = raw ? JSON.parse(raw) : [];
+            return Array.isArray(parsed) ? parsed : [];
           } catch (e) {
             return [];
           }
@@ -1801,6 +1809,25 @@ const pageDescription =
         });
 
         updateTally();
+
+        var remindBtn = document.getElementById('remind-btn');
+        if (remindBtn) {
+          if (!('Notification' in window)) {
+            remindBtn.style.display = 'none';
+          } else if (Notification.permission === 'granted') {
+            remindBtn.textContent = 'Reminders Enabled ✓';
+          }
+          remindBtn.addEventListener('click', function() {
+            Notification.requestPermission().then(function(perm) {
+              if (perm === 'granted') {
+                remindBtn.textContent = 'Reminders Enabled ✓';
+                new Notification('Starlight 2026 Reminders', { body: 'You will receive notifications before each Starlight hunt train!' });
+              } else {
+                remindBtn.textContent = 'Permission Denied';
+              }
+            });
+          });
+        }
       })();
 
       window.addEventListener('beforeprint', function () {
