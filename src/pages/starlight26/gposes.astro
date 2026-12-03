@@ -700,7 +700,6 @@ const pageDescription =
           </div>
         </div>
 
-        <div class="modal-counter" id="modal-counter-mobile" aria-hidden="true" style="display:none;"></div>
       </div>
 
       <section class="submit-section" id="submit" aria-labelledby="submit-title">
@@ -907,7 +906,7 @@ const pageDescription =
           downloadBtn.onclick = function () {
             var a = document.createElement('a');
             a.href = photo.src;
-            a.download = photo.title.replace(/\s+/g, '_') + '.png';
+            a.download = photo.title.replace(/\s+/g, '_') + '.webp';
             a.click();
           };
 
