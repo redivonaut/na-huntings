@@ -1,18 +1,6 @@
 import { parseCsv, num } from '../lib/csv';
 import { fetchSheetCsv, json, jsonError, GIDS } from '../lib/sheets';
-
-interface DcStat {
-  dc: string;
-  relayers: number;
-  percent: number;
-}
-interface WorldStat {
-  dc: string;
-  world: string;
-  relayers: number;
-  percentDc: number;
-  percentTotal: number;
-}
+import { StatsSchema } from '../../src/lib/schemas';
 
 const DC_NAMES = new Set(['aether', 'crystal', 'dynamis', 'primal']);
 
@@ -28,8 +16,8 @@ export async function onRequestGet(): Promise<Response> {
   let totalRelayers = 0;
   let coveredWorlds = 0;
   let activeDataCenters = 0;
-  const byDc: DcStat[] = [];
-  const worlds: WorldStat[] = [];
+  const byDc: { dc: string; relayers: number; percent: number }[] = [];
+  const worlds: { dc: string; world: string; relayers: number; percentDc: number; percentTotal: number }[] = [];
 
   for (let i = 0; i < rows.length; i++) {
     const r = rows[i];
@@ -72,12 +60,21 @@ export async function onRequestGet(): Promise<Response> {
 
   byDc.sort((a, b) => b.relayers - a.relayers);
 
-  return json({
+  const payload = {
     totalRelayers,
     coveredWorlds,
     activeDataCenters,
     byDc,
     worlds,
     updatedAt: new Date().toISOString(),
-  });
+  };
+
+  // Validate against schema before returning
+  const result = StatsSchema.safeParse(payload);
+  if (!result.success) {
+    console.error('Stats validation failed:', result.error.format());
+    return jsonError('validation_failed', 500);
+  }
+
+  return json(result.data);
 }

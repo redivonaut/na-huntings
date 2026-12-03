@@ -1,15 +1,6 @@
 import { parseCsv } from '../lib/csv';
 import { fetchSheetCsv, json, jsonError, GIDS } from '../lib/sheets';
-
-interface Relayer {
-  name: string;
-  dc: string;
-  world: string;
-}
-
-// The published relayer sheet arranges rows into five repeating
-// [Name, DC, World] column groups separated by a blank column.
-const GROUP_STARTS = [1, 5, 9, 13, 17];
+import { RelayersResponseSchema } from '../../src/lib/schemas';
 
 function titleCase(value: string): string {
   const v = value.trim();
@@ -22,7 +13,11 @@ export async function onRequestGet(): Promise<Response> {
 
   const rows = parseCsv(csv);
   const seen = new Set<string>();
-  const relayers: Relayer[] = [];
+  const relayers: { name: string; dc: string; world: string }[] = [];
+
+  // The published relayer sheet arranges rows into five repeating
+  // [Name, DC, World] column groups separated by a blank column.
+  const GROUP_STARTS = [1, 5, 9, 13, 17];
 
   for (let i = 2; i < rows.length; i++) {
     const row = rows[i];
@@ -44,9 +39,18 @@ export async function onRequestGet(): Promise<Response> {
 
   if (!relayers.length) return jsonError('parse_failed');
 
-  return json({
+  const payload = {
     total: relayers.length,
     relayers,
     updatedAt: new Date().toISOString(),
-  });
+  };
+
+  // Validate against schema before returning
+  const result = RelayersResponseSchema.safeParse(payload);
+  if (!result.success) {
+    console.error('Relayers validation failed:', result.error.format());
+    return jsonError('validation_failed', 500);
+  }
+
+  return json(result.data);
 }
