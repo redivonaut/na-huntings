@@ -24,8 +24,12 @@ export async function fetchSheetCsv(gid: string): Promise<string | null> {
     const cache = (globalThis as any).caches?.default;
     const cacheKey = new Request(url);
     if (cache) {
-      const hit = await cache.match(cacheKey);
-      if (hit) return await hit.text();
+      try {
+        const hit = await cache.match(cacheKey);
+        if (hit) return await hit.text();
+      } catch {
+        // A cache read failure must not prevent a fresh network fetch.
+      }
     }
     const response = await fetch(url, {
       headers: { 'User-Agent': 'NA-Hunts-Relay/1.0' },
@@ -34,12 +38,16 @@ export async function fetchSheetCsv(gid: string): Promise<string | null> {
     if (!response.ok) return null;
     const text = await response.text();
     if (cache) {
-      await cache.put(
-        cacheKey,
-        new Response(text, {
-          headers: { 'Cache-Control': `public, max-age=${TTL_SECONDS}` },
-        }),
-      );
+      try {
+        await cache.put(
+          cacheKey,
+          new Response(text, {
+            headers: { 'Cache-Control': `public, max-age=${TTL_SECONDS}` },
+          }),
+        );
+      } catch {
+        // Caching is optional; a cache write failure must not discard valid sheet data.
+      }
     }
     return text;
   } catch {

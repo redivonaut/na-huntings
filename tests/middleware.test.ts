@@ -56,6 +56,13 @@ describe('Pages Functions security middleware', () => {
     expect(response.headers.get('X-Content-Type-Options')).toBe('nosniff');
   });
 
+  it('converts Response.error() into a protected 500 response', async () => {
+    const response = await onRequest({ next: async () => Response.error() });
+    expect(response.status).toBe(500);
+    expect(response.headers.get('Cache-Control')).toBe('no-store');
+    expect(response.headers.get('X-Content-Type-Options')).toBe('nosniff');
+  });
+
   it('converts a rejected next() into a protected 500 response', async () => {
     const response = await onRequest({ next: async () => { throw new Error('boom'); } });
     expect(response.status).toBe(500);

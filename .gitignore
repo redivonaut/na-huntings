@@ -3,6 +3,7 @@ dist/
 node_modules/
 .astro/
 .wrangler/
+test-results/
 
 # Generated preview screenshots (for local review only)
 preview/

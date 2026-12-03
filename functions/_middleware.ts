@@ -10,6 +10,22 @@ const SECURITY_HEADERS = {
   'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
 } as const;
 
+function isApiRequest(request?: Request): boolean {
+  if (!request) return false;
+  try {
+    return new URL(request.url).pathname.startsWith('/api/');
+  } catch {
+    return false;
+  }
+}
+
+function allowedApiMethods(request: Request): string {
+  const pathname = new URL(request.url).pathname;
+  if (pathname === '/api/join') return 'POST, OPTIONS';
+  if (pathname === '/api/join-status' || pathname === '/api/relayers' || pathname === '/api/stats') return 'GET, OPTIONS';
+  return 'OPTIONS';
+}
+
 function protected500(): Response {
   return new Response('Internal Server Error', {
     status: 500,
@@ -17,7 +33,7 @@ function protected500(): Response {
   });
 }
 
-function addSecurityHeaders(response: Response): Response {
+function addSecurityHeaders(response: Response, request?: Request): Response {
   const output = new Response(response.body, {
     status: response.status,
     statusText: response.statusText,
@@ -28,20 +44,36 @@ function addSecurityHeaders(response: Response): Response {
     output.headers.set(name, value);
   }
 
+  if (isApiRequest(request)) output.headers.set('Access-Control-Allow-Origin', '*');
   return output;
 }
 
-export async function onRequest(context: { next: () => Promise<any> }): Promise<Response> {
+export async function onRequest(context: { next: () => Promise<any>; request?: Request }): Promise<Response> {
+  const { request } = context;
+
+  if (request?.method === 'OPTIONS' && isApiRequest(request)) {
+    return addSecurityHeaders(new Response(null, {
+      status: 204,
+      headers: {
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Methods': allowedApiMethods(request),
+        'Access-Control-Allow-Headers': 'Content-Type',
+        'Access-Control-Max-Age': '86400',
+        'Cache-Control': 'no-store',
+      },
+    }), request);
+  }
+
   let response: any;
   try {
     response = await context.next();
   } catch {
-    return addSecurityHeaders(protected500());
+    return addSecurityHeaders(protected500(), request);
   }
 
   try {
-    return addSecurityHeaders(response);
+    return addSecurityHeaders(response, request);
   } catch {
-    return addSecurityHeaders(protected500());
+    return addSecurityHeaders(protected500(), request);
   }
 }
