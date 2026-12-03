@@ -8,7 +8,7 @@ interface LogEntry {
   context?: Record<string, unknown>;
 }
 
-const isDev = import.meta.env.DEV;
+const isDev = typeof import.meta !== 'undefined' && import.meta.env ? import.meta.env.DEV : false;
 
 function formatEntry(level: LogLevel, message: string, context?: Record<string, unknown>): LogEntry {
   return {

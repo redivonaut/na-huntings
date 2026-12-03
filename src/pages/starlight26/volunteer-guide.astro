@@ -267,8 +267,9 @@ const MACROS: RoleMacros[] = [
           radial-gradient(1px 1px at 90% 55%, rgba(247, 241, 221, 0.3), transparent 100%),
           radial-gradient(1.5px 1.5px at 72% 82%, rgba(247, 241, 221, 0.25), transparent 100%),
           radial-gradient(1px 1px at 34% 88%, rgba(224, 187, 102, 0.4), transparent 100%),
-          radial-gradient(70rem 46rem at 12% -12%, rgba(43, 90, 63, 0.34), transparent 60%),
-          radial-gradient(55rem 38rem at 92% -4%, rgba(224, 187, 102, 0.08), transparent 55%);
+          radial-gradient(65rem 42rem at 12% -12%, rgba(143, 47, 47, 0.38), transparent 60%),
+          radial-gradient(55rem 38rem at 92% -4%, rgba(31, 64, 48, 0.3), transparent 55%),
+          radial-gradient(50rem 35rem at 50% 50%, rgba(224, 187, 102, 0.08), transparent 55%);
       }
 
       [data-theme='light'] {
@@ -296,12 +297,16 @@ const MACROS: RoleMacros[] = [
         --snow: rgba(255, 255, 255, 0.85);
         --snow-soft: rgba(157, 121, 46, 0.28);
         --plaid-green: rgba(52, 88, 64, 0.06);
-        --plaid-red: rgba(150, 88, 80, 0.1);
+        --plaid-red: rgba(165, 72, 72, 0.16);
         --plaid-gold: rgba(135, 105, 60, 0.07);
         --plaid-hair: rgba(52, 88, 64, 0.08);
         --sky:
-          radial-gradient(60rem 40rem at 15% -10%, rgba(44, 80, 56, 0.1), transparent 60%),
-          radial-gradient(50rem 35rem at 90% 0%, rgba(143, 47, 47, 0.06), transparent 55%);
+          radial-gradient(60rem 40rem at 15% -10%, rgba(143, 47, 47, 0.18), transparent 60%),
+          radial-gradient(50rem 35rem at 90% 0%, rgba(44, 80, 56, 0.09), transparent 55%);
+      }
+
+      .guide-section {
+        border-top: 2px solid color-mix(in srgb, var(--holly) 75%, var(--accent));
       }
 
       * {
