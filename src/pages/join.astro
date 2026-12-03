@@ -25,7 +25,7 @@ const worlds = [...WORLDS].sort((a, b) => a.name.localeCompare(b.name));
 
           <div class="field-row">
             <label for="join-name">Character name <span class="req">*</span></label>
-            <input id="join-name" name="name" type="text" maxlength="80" required autocomplete="name" placeholder="Your FFXIV character name" />
+            <input id="join-name" name="name" type="text" maxlength="80" required autocomplete="nickname" placeholder="Your FFXIV character name" />
           </div>
 
           <div class="field-row">
@@ -42,7 +42,7 @@ const worlds = [...WORLDS].sort((a, b) => a.name.localeCompare(b.name));
 
           <div class="field-row">
             <label for="join-contact">Discord or email <span class="req">*</span></label>
-            <input id="join-contact" name="contact" type="text" maxlength="200" required placeholder="How can we reach you?" />
+            <input id="join-contact" name="contact" type="text" maxlength="200" required autocomplete="off" placeholder="Discord username or email" />
           </div>
 
           <div class="field-row">
@@ -57,7 +57,7 @@ const worlds = [...WORLDS].sort((a, b) => a.name.localeCompare(b.name));
 
           <div class="field-row">
             <label for="join-message">Message <span class="req">*</span></label>
-            <textarea id="join-message" name="message" maxlength="2000" required placeholder="Tell us which channels you're in, what you can relay, and anything else we should know."></textarea>
+            <textarea id="join-message" name="message" maxlength="2000" minlength="10" required placeholder="Tell us which channels you're in, what you can relay, and anything else we should know."></textarea>
           </div>
 
           <div class="honeypot" aria-hidden="true">
@@ -66,7 +66,7 @@ const worlds = [...WORLDS].sort((a, b) => a.name.localeCompare(b.name));
           </div>
 
           <div class="join-status" id="join-status" role="status" aria-live="polite"></div>
-          <button class="btn" type="submit">Send submission ↗</button>
+          <button class="btn" id="join-submit" type="submit">Send submission ↗</button>
           <div class="form-status" id="form-status" role="status" aria-live="polite"></div>
         </form>
 

@@ -16,8 +16,9 @@ import { DIRECTORY_URL, DC_NAMES } from '../data/site';
     </header>
 
     <section class="section" style="border-top:0;padding-top:1rem">
-      <div class="notice" id="relayer-status"><span>Loading the live directory…</span></div>
-      <div class="relayer-tools reveal">
+      <div class="notice js-only" id="relayer-status" role="status" aria-live="polite"><span>Loading the live directory…</span></div>
+      <noscript><p class="notice">The live directory needs JavaScript. <a href={DIRECTORY_URL} target="_blank" rel="noopener noreferrer">Open the full network Google Sheet ↗</a></p></noscript>
+      <div class="relayer-tools reveal js-only">
         <input class="search-input" id="relayer-search" type="search" placeholder="Search name, world or DC — /regex/ too" aria-label="Search relayers" aria-describedby="relayer-search-help" />
         <select class="filter-select" id="relayer-dc" aria-label="Filter by data center">
           <option value="">All data centers</option>
@@ -27,18 +28,19 @@ import { DIRECTORY_URL, DC_NAMES } from '../data/site';
           <option value="">All worlds</option>
         </select>
         <button class="btn btn-sm btn-line" id="relayer-clear" type="button">Reset</button>
-        <span class="relayer-count" id="relayer-count">Loading…</span>
+        <span class="relayer-count" id="relayer-count" role="status" aria-live="polite" aria-atomic="true">Loading…</span>
       </div>
       <p class="search-help" id="relayer-search-help">Matches names, worlds and data centers. Wrap a pattern in slashes for a regular expression, e.g. <code>/siren|faerie/i</code>. Filters are remembered on this device.</p>
-      <div class="relayer-table-wrap reveal" aria-live="polite" aria-atomic="true">
+      <div class="relayer-table-wrap reveal js-only">
         <table class="relayer-table">
-          <thead><tr><th>Name</th><th>Data center</th><th>World</th></tr></thead>
+          <caption class="sr-only">Relayer directory</caption>
+          <thead><tr><th scope="col">Name</th><th scope="col">Data center</th><th scope="col">World</th></tr></thead>
           <tbody id="relayer-tbody">
             <tr><td colspan="3" class="empty-state">Loading relayers…</td></tr>
           </tbody>
         </table>
       </div>
-      <div class="pagination reveal" id="relayer-pagination" aria-label="Relayer directory pagination">
+      <div class="pagination reveal js-only" id="relayer-pagination" role="navigation" aria-label="Relayer directory pagination">
         <button class="btn btn-sm btn-line" id="relayer-prev" type="button" disabled>← Prev</button>
         <span class="relayer-count" id="relayer-page">Page 1</span>
         <button class="btn btn-sm btn-line" id="relayer-next" type="button">Next →</button>

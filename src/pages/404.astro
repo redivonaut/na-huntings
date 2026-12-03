@@ -6,15 +6,21 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   active=""
   title="Page not found — NA Hunts Relay Network"
   description="That page does not exist on the NA Hunts Relay Network site."
+  robots="noindex"
 >
   <div class="container">
     <header class="page-head reveal">
       <span class="mono kicker">404 / Not found</span>
       <h1>Page not found</h1>
-      <p>That page isn't part of the network site. The overview, directory and join form are all on the home page or in the navigation above.</p>
+      <p>That page isn't part of the network site. Use the links below to return to the overview, directory, guidelines or join form.</p>
     </header>
     <section class="section" style="border-top:0;padding-top:1rem">
-      <a class="btn" href="/">Back to home ↗</a>
+      <div class="relayer-tools">
+        <a class="btn" href="/">Back to home ↗</a>
+        <a class="btn btn-line" href="/relayers/">Relayer directory ↗</a>
+        <a class="btn btn-line" href="/#guidelines">Relay guidelines ↗</a>
+        <a class="btn btn-line" href="/join/">Join the network ↗</a>
+      </div>
     </section>
   </div>
 </BaseLayout>

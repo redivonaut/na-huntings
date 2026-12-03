@@ -56,9 +56,27 @@ Useful commands:
 
 ```bash
 npm run check        # TypeScript / Astro diagnostics
-npm run build        # static output to dist/
+npm test             # unit + integration tests (Vitest)
+npm run test:e2e     # Playwright no-JS and reduced-motion checks; builds first
+npm run smoke        # production smoke checks; Cloudflare Access token supported
+npm run build        # static output to dist/, including starlight26.ics
+npm run feed         # regenerate only the Starlight subscription feed
+npm run demo         # build + generate /starlight26-demo/ with a simulated clock
 npm run deploy       # build + wrangler pages deploy dist
 ```
+
+The Starlight 2026 demo at `http://localhost:4321/starlight26-demo/` freezes the
+clock at Dec 20, 2026, 12:00 AST so past days and the rolling countdown can be
+inspected. Every slot is filled with sample data (Midgardsormr / Takeru Yamato /
+Dawntrail) and marked Confirmed; the real page's `RUNS` stays empty. Run
+`npm run demo` after changes — a plain `npm run build` clears the generated demo
+page. Set `STARLIGHT_DEMO_NOW` to simulate a different instant.
+
+`npm run build` also writes `dist/starlight26.ics` from the page's slot data.
+Share `/starlight26.ics` as a calendar subscription: the Google and Outlook
+controls on the Starlight page open each provider's add-by-URL page, and
+"Copy feed URL" copies the subscription URL. Subscribers pick up schedule
+changes on their calendar app's own refresh cycle, not instantly.
 
 ## Deploy to Cloudflare Pages
 
@@ -72,7 +90,7 @@ Cloudflare automatically picks up the `functions/` directory and deploys `/api/*
 
 ## Live data
 
-Both GET functions fetch the published Google Sheet CSV, parse it, and cache the result in the Cloudflare Cache API and with `Cache-Control` headers for five minutes. If the sheet is unavailable they return a JSON error with a 502 status. The statistics section keeps the static fallback figures rendered by Astro and shows a notice; the relayer directory replaces its loading rows with an outage message and reports the directory as unavailable.
+Both sheet-backed GET functions fetch the published Google Sheet CSV, parse it, and cache the result in the Cloudflare Cache API and with `Cache-Control` headers for five minutes. `/api/join-status` does not fetch the sheet. If the sheet is unavailable they return a JSON error with a 502 status. The statistics section keeps the static fallback figures rendered by Astro and shows a notice; the relayer directory replaces its loading rows with an outage message and reports the directory as unavailable.
 
 - `/api/stats` returns `{ totalRelayers, coveredWorlds, activeDataCenters, byDc, worlds, updatedAt }`
 - `/api/relayers` returns `{ total, relayers: [{ name, dc, world }], updatedAt }` with the real character names from the sheet.
@@ -119,9 +137,9 @@ If neither is configured the endpoint returns `503` and the form shows an honest
 Edit `src/data/chat-logs.ts`:
 
 - `minInterval` / `maxInterval` — random delay in whole seconds between new lines (timestamps use the viewer's local clock, `H:MM:SS AM/PM`)
-- `entries` — each has `cwl` (1–8), `name` (`Role@World`) and `text` (currently `PLACEHOLDER`); duplicate CWLs are intentional
+- `entries` — each has `cwl` (1–8), `name` (`Role@World`) and `text` (sample relay text); duplicate CWLs are intentional
 
-Messages render as `[Time] [CWL#] <Role@World> PLACEHOLDER`, picked at random from `entries`. Each CWL number has its own colour (eight distinct colours), applied to the whole line except the timestamp. Six lines are seeded oldest-to-newest so timestamps ascend toward the composer; new lines are appended at random intervals and older ones drop off. The same log is mirrored in the hero and Relay format section: users can type text to add a line locally (nothing is saved or sent), and the CWL1–CWL8 select to the left of the input chooses the line's colour. The card has no visible scrollbar; with reduced motion, no timer runs.
+Messages render as `[Time] [CWL#] <Role@World> sample relay text`, picked at random from `entries`. Each CWL number has its own colour (eight distinct colours), applied to the whole line except the timestamp. Six lines are seeded oldest-to-newest so timestamps ascend toward the composer; new lines are appended at random intervals and older ones drop off. The same log is mirrored in the hero and Relay format section: users can type text to add a line locally (nothing is saved or sent), and the CWL1–CWL8 select to the left of the input chooses the line's colour. The card has no visible scrollbar; with reduced motion, no timer runs.
 
 ## Design notes
 
@@ -143,3 +161,5 @@ All facts and copy come from the published Google Sheet ("NA Hunts Relay Network
 - [Statistics](https://docs.google.com/spreadsheets/d/e/2PACX-1vSv5FGJ6eijIRDTAgx8pOTiQY0qFCrVx395rsYTYqzYxaHraJ-Ndc47XQel7afLnpH8G-mpqEO5Qg4w/pubhtml#gid=2028220328) (gid 2028220328)
 
 The original sheet has placeholder text for a sign-up form and an About diagram; this site uses a working form and a custom diagram instead.
+
+**Project documentation and roadmap are tracked in GitHub Issues.** Roadmap.md has been removed as the roadmap content was consolidated into issues.

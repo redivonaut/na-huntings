@@ -16,7 +16,7 @@ const schedule = [
   },
   {
     start: new Date("2026-12-18T13:00:00-04:00"),
-    end: new Date("2026-12-18T14:00:00-04:00"),
+    end: new Date("2026-12-18T13:00:00-04:00"),
     summary: "Starlight Train – Afternoon",
     description: "Afternoon train for Starlight Celebration 2026.",
     location: "Eorzea – Siren",
