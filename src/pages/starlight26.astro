@@ -449,6 +449,54 @@ const pageDescription =
         color: var(--accent);
       }
 
+      .status-pill {
+        display: inline-block;
+        padding: 0.12rem 0.5rem;
+        font-size: 0.6rem;
+        font-family: var(--mono);
+        font-weight: 700;
+        border-radius: 999px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        margin-left: 0.4rem;
+        vertical-align: middle;
+      }
+      .status-pill.confirmed {
+        background: var(--evergreen);
+        color: var(--cream);
+        border: 1px solid var(--accent);
+      }
+      .status-pill.tba {
+        background: var(--surface-2);
+        color: var(--muted);
+        border: 1px solid var(--line);
+      }
+      .status-pill.cancelled {
+        background: var(--holly);
+        color: var(--cream);
+        border: 1px solid var(--holly);
+      }
+
+      .info-section {
+        margin-top: 3rem;
+        padding: 2rem;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: var(--surface);
+        box-shadow: var(--shadow);
+      }
+      .info-section h3 {
+        font-family: var(--display);
+        font-size: 1.5rem;
+        color: var(--accent);
+        margin-bottom: 0.8rem;
+      }
+      .info-section p {
+        color: var(--muted);
+        margin-bottom: 1rem;
+        font-size: 0.96rem;
+      }
+
       /* ---------- Hero ---------- */
       .hero {
         padding: 4.5rem 0 2.5rem;
@@ -1053,6 +1101,7 @@ const pageDescription =
           NA Hunts&nbsp;<span class="brand-sub">Relay Network</span>
         </span>
         <span class="topbar-actions">
+          <a class="guide-link" href="/starlight26/gposes/">GPose Gallery</a>
           <a class="guide-link" href="/starlight26/volunteer-guide/">Volunteer Guide</a>
           <button
             class="icon-btn theme-toggle"
@@ -1185,6 +1234,9 @@ const pageDescription =
                       <th class="time" scope="row">
                         <svg viewBox="0 0 24 24" aria-hidden="true" set:html={ICONS[time.icon]} />
                         {time.label}
+                        <span class={`status-pill ${run?.status || 'tba'}`}>
+                          {run?.status === 'confirmed' ? 'Confirmed' : run?.status === 'cancelled' ? 'Cancelled' : 'TBA'}
+                        </span>
                         <span class="slot-times">
                           <span class="slot-when-ast">
                             {time.hour.toString().padStart(2, '0')}:{time.minute.toString().padStart(2, '0')} AST
@@ -1216,6 +1268,16 @@ const pageDescription =
             </table>
           </details>
         ))}
+      </section>
+
+      <section class="info-section" aria-labelledby="info-title">
+        <h3 id="info-title">What to Expect &amp; Conductor Shout-Outs</h3>
+        <p>
+          Welcome to the Starlight Celebration 2026 Hunt Train event! Our dedicated conductors (including Takeru Yamato, Hyacinthus Verlies, and Revo Lockheart) and volunteer teams on Midgardsormr and Siren will be leading trains morning, afternoon, and evening through Christmas Day.
+        </p>
+        <p>
+          <strong>Gifts &amp; Photos:</strong> Free Starlight gifts will be distributed by our volunteers before and after each train, alongside group GPose sessions and fun giveaways. Make sure to check the <a href="/starlight26/volunteer-guide/" style="color: var(--accent);">Volunteer Guide</a> for full details!
+        </p>
       </section>
 
       <script is:inline>
