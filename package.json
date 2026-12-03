@@ -54,7 +54,7 @@
     "prettier-plugin-astro": "^1.1.2",
     "semantic-release": "^25.0.9",
     "serve": "^14.2.8",
-    "typescript": "^7.0.2",
+    "typescript": "^6.0.0",
     "typescript-eslint": "^8.0.0",
     "vitest": "^5.1.2",
     "wrangler": "^4.169.1"
