@@ -14,3 +14,4 @@ preview/
 
 # OMC session state
 .omc/
+coverage/
