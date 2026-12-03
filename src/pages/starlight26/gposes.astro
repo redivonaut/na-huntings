@@ -384,8 +384,8 @@ const pageDescription =
       /* ---------- Filters ---------- */
       .filters {
         display: flex;
-        justify-content: center;
-        gap: 0.4rem;
+        align-items: center;
+        gap: 1rem;
         flex-wrap: wrap;
         margin: 1.5rem 0 2rem;
       }
@@ -416,8 +416,49 @@ const pageDescription =
         background: color-mix(in srgb, var(--accent) 12%, transparent);
       }
 
+      .search-group {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        flex: 1;
+        max-width: 320px;
+      }
+      .search-icon-btn {
+        padding: 0.45rem 0.75rem;
+        font-family: var(--mono);
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+        background: transparent;
+        border: 1px solid var(--line);
+        border-right: none;
+        border-radius: 20px 0 0 20px;
+        cursor: pointer;
+        transition:
+          border-color 0.2s ease,
+          color 0.2s ease,
+          background 0.2s ease;
+      }
+      .search-icon-btn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .search-icon-btn svg {
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
       /* Search input */
       .search-input {
+        flex: 1;
+        min-width: 0;
         padding: 0.45rem 0.85rem;
         font-family: var(--mono);
         font-size: 0.68rem;
@@ -427,7 +468,8 @@ const pageDescription =
         color: var(--muted);
         background: transparent;
         border: 1px solid var(--line);
-        border-radius: 20px;
+        border-left: none;
+        border-radius: 0 20px 20px 0;
       }
       .search-input:focus {
         outline: none;
@@ -557,8 +599,14 @@ const pageDescription =
         }
       }
       .grid-item-overlay .fav-btn:hover {
-        background: color-mix(in srgb, var(--accent) 18%, transparent);
+        background: color-mix(in srgb, var(--accent) 25%, transparent);
         color: var(--accent);
+      }
+      .grid-item-overlay .fav-btn:active {
+        background: color-mix(in srgb, var(--accent) 35%, transparent);
+      }
+      .modal-fav-btn.is-animating svg {
+        animation: heart-pop 0.4s ease;
       }
       .like-count {
         font-size: 0.65rem;
@@ -566,6 +614,44 @@ const pageDescription =
         margin-top: 0.2rem;
         text-align: center;
         display: block;
+      }
+      .comment-count {
+        font-size: 0.65rem;
+        color: var(--muted);
+        margin-top: 0.2rem;
+        text-align: center;
+        display: block;
+      }
+      .comment-btn {
+        position: absolute;
+        bottom: 0.5rem;
+        right: 0.5rem;
+        width: 32px;
+        height: 32px;
+        border: none;
+        border-radius: 6px;
+        background: color-mix(in srgb, #000 45%, transparent);
+        color: var(--muted);
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+        pointer-events: auto;
+        transition:
+          color 0.2s ease,
+          background 0.2s ease;
+      }
+      .comment-btn svg {
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .comment-btn:hover {
+        background: color-mix(in srgb, var(--accent) 25%, transparent);
+        color: var(--accent);
       }
       .modal-like-count {
         font-size: 0.7rem;
@@ -1430,12 +1516,27 @@ const pageDescription =
               </button>
             ))
           }
-          <input
-            type="text"
-            id="search-input"
-            class="search-input"
-            placeholder="Search title, photographer, note…"
-          />
+          <div class="search-group">
+            <button type="button" class="search-icon-btn" aria-label="Search">
+              <svg
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                ><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"
+                ></line></svg
+              >
+            </button>
+            <input
+              type="text"
+              id="search-input"
+              class="search-input"
+              placeholder="Search title, photographer, note…"
+            />
+          </div>
         </div>
         <p class="gallery-intro">
           Click any photo to open it. Use the controls to zoom, pan, download, or leave a comment.
@@ -1462,6 +1563,22 @@ const pageDescription =
                   </svg>
                 </button>
                 <span class="like-count" id="grid-like-${photo.id}">
+                  0
+                </span>
+                <button class="comment-btn" type="button" aria-label="Comments for ${photo.title}">
+                  <svg
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                  </svg>
+                </button>
+                <span class="comment-count" id="grid-comment-${photo.id}">
                   0
                 </span>
               </div>
@@ -1999,6 +2116,10 @@ const pageDescription =
         async function renderComments(photoId) {
           var list = await fetchComments(photoId);
           commentsList.innerHTML = '';
+          var countEl = document.getElementById('grid-comment-' + photoId);
+          if (countEl) {
+            countEl.textContent = list.length;
+          }
           if (list.length === 0) {
             commentsList.style.display = 'none';
             noComments.hidden = false;
