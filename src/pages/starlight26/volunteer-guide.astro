@@ -595,6 +595,20 @@ const MACROS: RoleMacros[] = [
         align-items: flex-start;
         gap: 0.5rem;
       }
+      .checklist-label {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.6rem;
+        cursor: pointer;
+        width: 100%;
+      }
+      .checklist-input {
+        margin-top: 0.25rem;
+        accent-color: var(--accent);
+        width: 16px;
+        height: 16px;
+        cursor: pointer;
+      }
       .tab-panel li input[type="checkbox"]:checked + .checklist-text {
         opacity: 0.6;
         text-decoration: line-through;
@@ -953,8 +967,8 @@ const MACROS: RoleMacros[] = [
                         <li class="phase-sep">{PHASE_LABELS[item.phase]}</li>
                       )}
                       <li>
-                        <label style="display: flex; align-items: flex-start; gap: 0.6rem; cursor: pointer; width: 100%;">
-                          <input type="checkbox" data-checklist-id={`${checklist.role}-${i}`} style="margin-top: 0.25rem; accent-color: var(--accent); width: 16px; height: 16px; cursor: pointer;" />
+                        <label class="checklist-label">
+                          <input type="checkbox" class="checklist-input" data-checklist-id={`${checklist.role}-${i}`} />
                           <span class="checklist-text">{item.text}</span>
                         </label>
                       </li>
