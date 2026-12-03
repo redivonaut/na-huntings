@@ -1,16 +1,10 @@
 ---
-import '@fontsource/cormorant-garamond/500.css';
-import '@fontsource/cormorant-garamond/500-italic.css';
-import '@fontsource/cormorant-garamond/600.css';
-import '@fontsource/lora/400.css';
-import '@fontsource/lora/500.css';
-import '@fontsource/lora/600.css';
 import { GPOSSES, type GPose } from '../../data/gposes';
 import { CATEGORIES } from '../../data/gposes';
 
-const pageTitle = 'Starlight Photos 2026';
+const pageTitle = 'GPose Gallery';
 const pageDescription =
-  'Starlight Celebration 2026 gposer photos — candid shots, group photoshoots, mounts and glamour from the hunt trains.';
+  'Starlight Celebration 2026 gposer photos — Midgardsormr and Siren mounts, shots and glamour from the hunt trains.';
 ---
 
 <!doctype html>
@@ -41,6 +35,12 @@ const pageDescription =
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23e0bb66' d='M12 .8 13.8 3.4 12 6 10.2 3.4Z'/%3E%3Cpath fill='%2343855a' d='M12 5.4 9.3 10.4h5.4Z'/%3E%3Cpath fill='%2343855a' d='M12 9 7.5 14.8h9Z'/%3E%3Cpath fill='%2343855a' d='M12 12.8 5.6 20h12.8Z'/%3E%3Crect fill='%237a5230' x='10.9' y='20' width='2.2' height='2.6' rx='.5'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Lora:wght@400;500;600&display=swap"
+      rel="stylesheet"
     />
     <title>{pageTitle}</title>
     <meta name="description" content={pageDescription} />
@@ -136,9 +136,8 @@ const pageDescription =
           radial-gradient(1px 1px at 90% 55%, rgba(247, 241, 221, 0.25), transparent 100%),
           radial-gradient(1.5px 1.5px at 72% 82%, rgba(247, 241, 221, 0.2), transparent 100%),
           radial-gradient(1px 1px at 34% 88%, rgba(224, 187, 102, 0.35), transparent 100%),
-          radial-gradient(65rem 42rem at 12% -12%, rgba(143, 47, 47, 0.38), transparent 60%),
-          radial-gradient(55rem 38rem at 92% -4%, rgba(31, 64, 48, 0.3), transparent 55%),
-          radial-gradient(50rem 35rem at 50% 50%, rgba(224, 187, 102, 0.07), transparent 55%);
+          radial-gradient(70rem 46rem at 12% -12%, rgba(43, 90, 63, 0.3), transparent 60%),
+          radial-gradient(55rem 38rem at 92% -4%, rgba(224, 187, 102, 0.07), transparent 55%);
       }
 
       [data-theme='light'] {
@@ -164,12 +163,12 @@ const pageDescription =
         --snow: rgba(255, 255, 255, 0.85);
         --snow-soft: rgba(157, 121, 46, 0.25);
         --plaid-green: rgba(52, 88, 64, 0.05);
-        --plaid-red: rgba(165, 72, 72, 0.14);
+        --plaid-red: rgba(150, 88, 80, 0.08);
         --plaid-gold: rgba(135, 105, 60, 0.06);
         --plaid-hair: rgba(52, 88, 64, 0.07);
         --sky:
-          radial-gradient(60rem 40rem at 15% -10%, rgba(143, 47, 47, 0.16), transparent 60%),
-          radial-gradient(50rem 35rem at 90% 0%, rgba(44, 80, 56, 0.08), transparent 55%);
+          radial-gradient(60rem 40rem at 15% -10%, rgba(44, 80, 56, 0.08), transparent 60%),
+          radial-gradient(50rem 35rem at 90% 0%, rgba(143, 47, 47, 0.05), transparent 55%);
       }
 
       * {
@@ -385,8 +384,8 @@ const pageDescription =
       /* ---------- Filters ---------- */
       .filters {
         display: flex;
-        justify-content: center;
-        gap: 0.4rem;
+        align-items: center;
+        gap: 1rem;
         flex-wrap: wrap;
         margin: 1.5rem 0 2rem;
       }
@@ -415,6 +414,67 @@ const pageDescription =
         color: var(--accent);
         border-color: var(--accent);
         background: color-mix(in srgb, var(--accent) 12%, transparent);
+      }
+
+      .search-group {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        flex: 1;
+        max-width: 320px;
+      }
+      .search-icon-btn {
+        padding: 0.45rem 0.75rem;
+        font-family: var(--mono);
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+        background: transparent;
+        border: 1px solid var(--line);
+        border-right: none;
+        border-radius: 20px 0 0 20px;
+        cursor: pointer;
+        transition:
+          border-color 0.2s ease,
+          color 0.2s ease,
+          background 0.2s ease;
+      }
+      .search-icon-btn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .search-icon-btn svg {
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      /* Search input */
+      .search-input {
+        flex: 1;
+        min-width: 0;
+        padding: 0.45rem 0.85rem;
+        font-family: var(--mono);
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+        background: transparent;
+        border: 1px solid var(--line);
+        border-left: none;
+        border-radius: 0 20px 20px 0;
+      }
+      .search-input:focus {
+        outline: none;
+        border-color: var(--accent);
+        color: var(--text);
       }
 
       /* ---------- Grid ---------- */
@@ -456,7 +516,13 @@ const pageDescription =
         height: 100%;
         object-fit: cover;
         display: block;
-        transition: transform 0.3s ease;
+        transition:
+          transform 0.3s ease,
+          opacity 0.4s ease;
+        opacity: 0;
+      }
+      .grid-item img.loaded {
+        opacity: 1;
       }
       .grid-item:hover img {
         transform: scale(1.03);
@@ -471,7 +537,6 @@ const pageDescription =
         display: flex;
         align-items: flex-end;
         padding: 1rem;
-        pointer-events: none;
       }
       .grid-item:hover .grid-item-overlay {
         opacity: 1;
@@ -484,6 +549,115 @@ const pageDescription =
         letter-spacing: 0.1em;
         text-transform: uppercase;
         text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+      }
+      .grid-item-overlay .fav-btn {
+        position: absolute;
+        top: 0.5rem;
+        right: 0.5rem;
+        width: 32px;
+        height: 32px;
+        border: none;
+        border-radius: 6px;
+        background: color-mix(in srgb, #000 45%, transparent);
+        color: var(--muted);
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+        pointer-events: auto;
+        transition:
+          color 0.2s ease,
+          background 0.2s ease;
+      }
+      .grid-item-overlay .fav-btn svg {
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .grid-item-overlay .fav-btn.is-active {
+        color: var(--accent);
+      }
+      .grid-item-overlay .fav-btn.is-active svg {
+        fill: currentColor;
+        stroke: none;
+      }
+      .grid-item-overlay .fav-btn.is-animating svg {
+        animation: heart-pop 0.4s ease;
+      }
+      @keyframes heart-pop {
+        0% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.35);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+      .grid-item-overlay .fav-btn:hover {
+        background: color-mix(in srgb, var(--accent) 25%, transparent);
+        color: var(--accent);
+      }
+      .grid-item-overlay .fav-btn:active {
+        background: color-mix(in srgb, var(--accent) 35%, transparent);
+      }
+      .modal-fav-btn.is-animating svg {
+        animation: heart-pop 0.4s ease;
+      }
+      .like-count {
+        font-size: 0.65rem;
+        color: var(--muted);
+        margin-top: 0.2rem;
+        text-align: center;
+        display: block;
+      }
+      .comment-count {
+        font-size: 0.65rem;
+        color: var(--muted);
+        margin-top: 0.2rem;
+        text-align: center;
+        display: block;
+      }
+      .comment-btn {
+        position: absolute;
+        bottom: 0.5rem;
+        right: 0.5rem;
+        width: 32px;
+        height: 32px;
+        border: none;
+        border-radius: 6px;
+        background: color-mix(in srgb, #000 45%, transparent);
+        color: var(--muted);
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+        pointer-events: auto;
+        transition:
+          color 0.2s ease,
+          background 0.2s ease;
+      }
+      .comment-btn svg {
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .comment-btn:hover {
+        background: color-mix(in srgb, var(--accent) 25%, transparent);
+        color: var(--accent);
+      }
+      .modal-like-count {
+        font-size: 0.7rem;
+        color: var(--muted);
+        margin-left: 0.4rem;
+        vertical-align: middle;
       }
 
       /* ---------- Modal ---------- */
@@ -607,6 +781,10 @@ const pageDescription =
         object-fit: contain;
         transform-origin: center center;
         will-change: transform;
+        transition: opacity 0.4s ease;
+      }
+      .modal-image-container img.slideshow-fade {
+        opacity: 0;
       }
 
       .modal-image-controls {
@@ -709,6 +887,42 @@ const pageDescription =
       }
       .modal-actions button:active {
         transform: translateY(1px);
+      }
+
+      .modal-fav-btn {
+        width: 32px;
+        height: 32px;
+        border: none;
+        border-radius: 6px;
+        background: color-mix(in srgb, #000 45%, transparent);
+        color: var(--muted);
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+        margin-left: 0.75rem;
+        transition:
+          color 0.2s ease,
+          background 0.2s ease;
+      }
+      .modal-fav-btn svg {
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .modal-fav-btn.is-active {
+        color: var(--accent);
+      }
+      .modal-fav-btn.is-active svg {
+        fill: currentColor;
+        stroke: none;
+      }
+      .modal-fav-btn:hover {
+        background: color-mix(in srgb, var(--accent) 18%, transparent);
+        color: var(--accent);
       }
 
       .icon-label {
@@ -828,6 +1042,7 @@ const pageDescription =
         color: var(--text);
         margin-bottom: 0.25rem;
       }
+
       .comments-list {
         display: flex;
         flex-direction: column;
@@ -844,19 +1059,43 @@ const pageDescription =
         display: flex;
         gap: 0.6rem;
         background: var(--surface-3);
-        border-radius: 8px;
-        padding: 0.75rem;
+        border-radius: 10px;
+        padding: 0.75rem 0.85rem;
         border: 1px solid var(--line);
+        animation: commentIn 0.35s ease both;
+        position: relative;
       }
+      .comment-item::before {
+        content: '';
+        position: absolute;
+        left: 0.85rem;
+        top: 0.75rem;
+        bottom: 0.75rem;
+        width: 3px;
+        border-radius: 2px;
+        background: var(--accent);
+        opacity: 0.5;
+      }
+      @keyframes commentIn {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
       .comment-item .comment-avatar {
-        width: 28px;
-        height: 28px;
+        width: 30px;
+        height: 30px;
         border-radius: 50%;
         flex: none;
         background: var(--gold);
         color: #000;
         font-family: var(--mono);
-        font-size: 0.72rem;
+        font-size: 0.78rem;
         font-weight: 700;
         display: grid;
         place-items: center;
@@ -865,13 +1104,24 @@ const pageDescription =
         flex: 1;
         min-width: 0;
       }
+      .comment-item .comment-header {
+        display: flex;
+        align-items: baseline;
+        gap: 0.45rem;
+        margin-bottom: 0.25rem;
+      }
       .comment-item .comment-author {
         font-family: var(--mono);
         font-size: 0.72rem;
         font-weight: 700;
         letter-spacing: 0.08em;
+        color: var(--accent);
+      }
+      .comment-item .comment-time {
+        font-family: var(--mono);
+        font-size: 0.62rem;
         color: var(--muted);
-        margin-bottom: 0.2rem;
+        margin-left: auto;
       }
       .comment-item .comment-text {
         font-size: 0.85rem;
@@ -881,12 +1131,19 @@ const pageDescription =
 
       .comment-form {
         display: flex;
+        flex-direction: column;
         gap: 0.5rem;
         margin-top: 0.5rem;
         border-top: 1px solid var(--line);
         padding-top: 0.75rem;
       }
-      .comment-form input {
+      .comment-row {
+        display: flex;
+        gap: 0.5rem;
+        align-items: flex-start;
+      }
+      .comment-form input,
+      .comment-form textarea {
         flex: 1;
         min-width: 0;
         background: var(--surface);
@@ -896,9 +1153,13 @@ const pageDescription =
         padding: 0.55rem 0.75rem;
         font-family: var(--body-font);
         font-size: 0.85rem;
-        overflow: hidden;
+        resize: vertical;
       }
-      .comment-form input:focus {
+      .comment-form textarea {
+        min-height: 80px;
+      }
+      .comment-form input:focus,
+      .comment-form textarea:focus {
         outline: none;
         border-color: var(--accent);
       }
@@ -914,11 +1175,14 @@ const pageDescription =
         place-items: center;
         transition:
           border-color 0.2s ease,
-          color 0.2s ease;
+          color 0.2s ease,
+          background 0.2s ease;
+        flex-shrink: 0;
       }
       .comment-form button:hover {
         border-color: var(--accent);
         color: var(--accent);
+        background: color-mix(in srgb, var(--accent) 12%, transparent);
       }
       .comment-form button svg {
         width: 16px;
@@ -931,10 +1195,27 @@ const pageDescription =
       }
 
       .no-comments {
-        text-align: center;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
         color: var(--muted);
         font-size: 0.85rem;
-        padding: 1rem;
+        padding: 1.5rem 1rem;
+        font-family: var(--mono);
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+      .no-comments svg {
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        opacity: 0.6;
       }
 
       .modal-nav {
@@ -977,6 +1258,43 @@ const pageDescription =
       .modal-nav:disabled {
         opacity: 0.3;
         cursor: not-allowed;
+      }
+
+      /* Toast notification */
+      .toast {
+        position: fixed;
+        top: 1rem;
+        left: 50%;
+        transform: translateX(-50%) translateY(-10px);
+        z-index: 300;
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        background: color-mix(in srgb, #000 70%, transparent);
+        color: var(--cream);
+        padding: 0.6rem 1rem;
+        border-radius: 8px;
+        border: 1px solid var(--line);
+        backdrop-filter: blur(6px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+        opacity: 0;
+        pointer-events: none;
+        transition:
+          opacity 0.25s ease,
+          transform 0.25s ease;
+      }
+      .toast.show {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+      .toast svg {
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
       }
 
       main {
@@ -1179,10 +1497,10 @@ const pageDescription =
               d="M90 1.8l2.3 6.1 6.1 2.3-6.1 2.3L90 18.6l-2.3-6.1-6.1-2.3 6.1-2.3z"></path>
           </svg>
         </p>
-        <h1 id="page-title">Starlight Photos <span class="year">2026</span></h1>
+        <h1 id="page-title">GPose Gallery</h1>
         <p class="lead">
-          Gposer snapshots from the Starlight Celebration hunt trains — candid moments, group
-          photoshoots, mounts and glamour.
+          Gposer snapshots from the Starlight Celebration hunt trains — Midgardsormr and Siren
+          mounts, glamor, and candid moments.
         </p>
         <div class="filters">
           {
@@ -1198,18 +1516,34 @@ const pageDescription =
               </button>
             ))
           }
+          <div class="search-group">
+            <button type="button" class="search-icon-btn" aria-label="Search">
+              <svg
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                ><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"
+                ></line></svg
+              >
+            </button>
+            <input
+              type="text"
+              id="search-input"
+              class="search-input"
+              placeholder="Search title, photographer, note…"
+            />
+          </div>
         </div>
         <p class="gallery-intro">
           Click any photo to open it. Use the controls to zoom, pan, download, or leave a comment.
         </p>
       </section>
 
-      <section
-        class="grid"
-        id="gallery"
-        aria-label="Starlight 2026 gposer photo gallery"
-        role="list"
-      >
+      <section class="grid" id="gallery" aria-label="GPose Gallery photo gallery" role="list">
         {
           GPOSSES.map((photo: GPose, i) => (
             <article
@@ -1223,6 +1557,30 @@ const pageDescription =
               <img src={photo.src} alt={photo.title} loading="lazy" />
               <div class="grid-item-overlay">
                 <span class="meta">{photo.shot}</span>
+                <button class="fav-btn" type="button" aria-label="Favorite ${photo.title}">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41 0.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                  </svg>
+                </button>
+                <span class="like-count" id="grid-like-${photo.id}">
+                  0
+                </span>
+                <button class="comment-btn" type="button" aria-label="Comments for ${photo.title}">
+                  <svg
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                  </svg>
+                </button>
+                <span class="comment-count" id="grid-comment-${photo.id}">
+                  0
+                </span>
               </div>
             </article>
           ))
@@ -1311,6 +1669,54 @@ const pageDescription =
                 >
                 <span class="icon-label">Download</span>
               </button>
+              <button type="button" id="copy-btn" aria-label="Copy image URL">
+                <svg
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  ><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><rect
+                    x="5"
+                    y="5"
+                    width="13"
+                    height="13"
+                    rx="2"
+                    ry="2"></rect><path d="M5 5h7M5 5v7"></path></svg
+                >
+                <span class="icon-label">Copy URL</span>
+              </button>
+              <button type="button" id="slideshow-btn" aria-label="Start slideshow">
+                <svg
+                  class="slideshow-icon-play"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg
+                >
+                <svg
+                  class="slideshow-icon-pause"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  style="display:none"
+                  ><rect x="6" y="4" width="4" height="16"></rect><rect
+                    x="14"
+                    y="4"
+                    width="4"
+                    height="16"></rect></svg
+                >
+                <span class="icon-label">Slideshow</span>
+              </button>
             </div>
 
             <div class="modal-counter" id="modal-counter" aria-hidden="true"></div>
@@ -1329,6 +1735,18 @@ const pageDescription =
                     r="4"></circle></svg
                 >
                 <span class="photographer-name" id="modal-photographer"></span>
+                <button
+                  class="modal-fav-btn"
+                  type="button"
+                  id="modal-fav-btn"
+                  aria-label="Favorite this photo"
+                  ><svg viewBox="0 0 24 24" aria-hidden="true"
+                    ><path
+                      d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41 0.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
+                    ></path></svg
+                  ></button
+                >
+                <span class="modal-like-count" id="modal-like-count">0</span>
               </div>
             </div>
 
@@ -1337,29 +1755,50 @@ const pageDescription =
               <div class="comments-list" id="comments-list" aria-live="polite"></div>
               <div class="no-comments" id="no-comments" hidden>No comments yet</div>
               <form class="comment-form" id="comment-form">
-                <input
-                  type="text"
-                  id="comment-author"
-                  placeholder="Your name"
-                  maxlength="30"
-                  required
-                />
-                <input
-                  type="text"
+                <div class="comment-row">
+                  <input
+                    type="text"
+                    id="comment-author"
+                    placeholder="Your name"
+                    maxlength="30"
+                    required
+                  />
+                  <button type="submit" aria-label="Post comment">
+                    <svg
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"><path d="M2 21l6-2 6 2L22 4l-2-6-2 6z"></path></svg
+                    >
+                  </button>
+                </div>
+                <textarea
                   id="comment-text"
                   placeholder="Write a comment…"
                   maxlength="200"
                   required
+                  rows="3"></textarea>
+                <input
+                  type="text"
+                  name="honeypot"
+                  tabindex="-1"
+                  autocomplete="off"
+                  style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"
                 />
-                <button type="submit" aria-label="Post comment">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"
-                    ><path d="M22 2 11 13"></path><path d="M22 2l-7 13.9 7 11V9L22 2z"></path></svg
-                  >
-                </button>
               </form>
             </div>
           </div>
         </div>
+      </div>
+
+      <div class="toast" id="toast" role="status" aria-live="polite">
+        <svg viewBox="0 0 24 24" aria-hidden="true"
+          ><polyline points="20 6 9 17 4 12"></polyline></svg
+        >
+        <span id="toast-message">Copied to clipboard</span>
       </div>
 
       <section class="submit-section" id="submit" aria-labelledby="submit-title">
@@ -1438,49 +1877,140 @@ const pageDescription =
         }
       })();
 
+      /* ---------- Search + category filter for grid ---------- */
       (function () {
-        var btns = document.querySelectorAll('.filter-btn');
+        var searchInput = document.getElementById('search-input');
+        var filterBtns = document.querySelectorAll('.filter-btn');
         var items = document.querySelectorAll('.grid-item');
-        btns.forEach(function (btn) {
+        var activeFilter = 'all';
+
+        function matchesSearch(item, term) {
+          if (!term) return true;
+          var text = (item.getAttribute('aria-label') || '').toLowerCase();
+          return text.indexOf(term.toLowerCase()) !== -1;
+        }
+        function applyFilters() {
+          var term = searchInput ? searchInput.value : '';
+          items.forEach(function (item) {
+            var catMatch =
+              activeFilter === 'all' || item.getAttribute('data-category') === activeFilter;
+            var searchMatch = matchesSearch(item, term);
+            item.style.display = catMatch && searchMatch ? '' : 'none';
+          });
+        }
+
+        filterBtns.forEach(function (btn) {
           btn.addEventListener('click', function () {
             var filter = btn.getAttribute('data-filter');
-            btns.forEach(function (b) {
+            filterBtns.forEach(function (b) {
               var active = b.getAttribute('data-filter') === filter;
               b.setAttribute('aria-pressed', String(active));
             });
-            items.forEach(function (item) {
-              var show = filter === 'all' || item.getAttribute('data-category') === filter;
-              item.style.display = show ? '' : 'none';
-            });
+            activeFilter = filter;
+            applyFilters();
           });
         });
+
+        if (searchInput) {
+          searchInput.addEventListener('input', applyFilters);
+        }
       })();
 
-      /* ---------- Comments (in-memory, per session) ---------- */
-      var COMMENTS_KEY = 'nahunts-gposes-comments';
+      /* ---------- Comments (via API) ---------- */
       var commentsByPhoto = {};
+      var commentsConfigured = null; // null = not yet checked, true/false after check
 
-      function loadComments() {
+      async function checkCommentsStatus() {
+        if (commentsConfigured !== null) return commentsConfigured;
         try {
-          var raw = localStorage.getItem(COMMENTS_KEY);
-          if (raw) commentsByPhoto = JSON.parse(raw);
+          var res = await fetch('/api/comments/status');
+          var data = await res.json();
+          commentsConfigured = data.configured === true;
+          return commentsConfigured;
+        } catch (e) {
+          commentsConfigured = false;
+          return false;
+        }
+      }
+
+      async function fetchComments(photoId) {
+        if (commentsConfigured === false) {
+          commentsByPhoto[photoId] = [];
+          return [];
+        }
+        try {
+          var res = await fetch('/api/comments?photoId=' + encodeURIComponent(photoId));
+          var data = await res.json();
+          if (data.ok && Array.isArray(data.comments)) {
+            commentsByPhoto[photoId] = data.comments;
+            return data.comments;
+          }
+        } catch (e) {}
+        commentsByPhoto[photoId] = [];
+        return [];
+      }
+
+      async function submitComment(photoId, author, text) {
+        if (commentsConfigured === false) return false;
+        try {
+          var res = await fetch('/api/comments', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ photoId: photoId, author: author, text: text, honeypot: '' }),
+          });
+          var data = await res.json();
+          return data.ok === true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      /* ---------- Favorites (persisted to localStorage) ---------- */
+      var FAV_KEY = 'nahunts-gposes-favorites';
+      var LIKES_KEY = 'nahunts-gposes-likes';
+      var favorites = {};
+      var likes = {};
+
+      function loadFavorites() {
+        try {
+          var raw = localStorage.getItem(FAV_KEY);
+          if (raw) favorites = JSON.parse(raw);
         } catch (e) {}
       }
-      function saveComments() {
+      function saveFavorites() {
         try {
-          localStorage.setItem(COMMENTS_KEY, JSON.stringify(commentsByPhoto));
+          localStorage.setItem(FAV_KEY, JSON.stringify(favorites));
         } catch (e) {}
       }
-      function getComments(photoId) {
-        return commentsByPhoto[photoId] || [];
+      function loadLikes() {
+        try {
+          var raw = localStorage.getItem(LIKES_KEY);
+          if (raw) likes = JSON.parse(raw);
+        } catch (e) {}
       }
-      function addComment(photoId, author, text) {
-        var comment = { author: author, text: text, at: Date.now() };
-        var list = getComments(photoId);
-        list.push(comment);
-        commentsByPhoto[photoId] = list;
-        saveComments();
-        return comment;
+      function saveLikes() {
+        try {
+          localStorage.setItem(LIKES_KEY, JSON.stringify(likes));
+        } catch (e) {}
+      }
+      function getLikeCount(photoId) {
+        return likes[photoId] || 0;
+      }
+      function isFavorite(photoId) {
+        return Boolean(favorites[photoId]);
+      }
+      function toggleFavorite(photoId) {
+        var nowFavorite = !favorites[photoId];
+        if (nowFavorite) {
+          favorites[photoId] = true;
+          likes[photoId] = (likes[photoId] || 0) + 1;
+        } else {
+          delete favorites[photoId];
+          if (likes[photoId] > 0) likes[photoId]--;
+        }
+        saveFavorites();
+        saveLikes();
+        return isFavorite(photoId);
       }
 
       /* ---------- Zoom / Pan state ---------- */
@@ -1495,7 +2025,11 @@ const pageDescription =
         var dataEl = document.getElementById('gposes-data');
         var GPOSES = dataEl ? JSON.parse(dataEl.textContent || '[]') : [];
 
-        loadComments();
+        (async function () {
+          await checkCommentsStatus();
+        })();
+        loadFavorites();
+        loadLikes();
 
         var modal = document.getElementById('modal');
         var modalImg = document.getElementById('modal-img');
@@ -1510,6 +2044,7 @@ const pageDescription =
         var nextBtn = modal.querySelector('.modal-nav.next');
         var items = document.querySelectorAll('.grid-item');
         var currentIndex = 0;
+        var focusableEls = null;
         var focusBeforeModal = null;
         var topbar = document.querySelector('.topbar');
 
@@ -1517,6 +2052,9 @@ const pageDescription =
         var zoomOutBtn = document.getElementById('zoom-out');
         var zoomResetBtn = document.getElementById('zoom-reset');
         var downloadBtn = document.getElementById('download-btn');
+        var copyBtn = document.getElementById('copy-btn');
+        var slideshowBtn = document.getElementById('slideshow-btn');
+        var modalFavBtn = document.getElementById('modal-fav-btn');
 
         /* Comments UI */
         var commentsList = document.getElementById('comments-list');
@@ -1525,9 +2063,63 @@ const pageDescription =
         var commentAuthor = document.getElementById('comment-author');
         var commentText = document.getElementById('comment-text');
 
-        function renderComments(photoId) {
-          var list = getComments(photoId);
+        /* Slideshow state (inside IIFE so openModal/closeModal are accessible) */
+        var slideshowTimer = null;
+        var slideshowInterval = 5000;
+        var slideshowActive = false;
+
+        var toast = document.getElementById('toast');
+        var toastMessage = document.getElementById('toast-message');
+        var toastTimer = null;
+        function showToast(msg) {
+          if (!toast || !toastMessage) return;
+          toastMessage.textContent = msg;
+          toast.classList.add('show');
+          if (toastTimer) {
+            clearTimeout(toastTimer);
+            toastTimer = null;
+          }
+          toastTimer = setTimeout(function () {
+            toast.classList.remove('show');
+            toastTimer = null;
+          }, 2500);
+        }
+
+        function startSlideshow() {
+          if (slideshowActive) return;
+          slideshowActive = true;
+          slideshowBtn.classList.add('is-active');
+          var playIcon = slideshowBtn.querySelector('.slideshow-icon-play');
+          var pauseIcon = slideshowBtn.querySelector('.slideshow-icon-pause');
+          if (playIcon) playIcon.style.display = 'none';
+          if (pauseIcon) pauseIcon.style.display = 'block';
+          slideshowBtn.setAttribute('aria-label', 'Pause slideshow');
+          slideshowTimer = setInterval(function () {
+            openModal((currentIndex + 1) % GPOSES.length, true);
+          }, slideshowInterval);
+        }
+        function stopSlideshow() {
+          if (!slideshowActive) return;
+          slideshowActive = false;
+          slideshowBtn.classList.remove('is-active');
+          var playIcon = slideshowBtn.querySelector('.slideshow-icon-play');
+          var pauseIcon = slideshowBtn.querySelector('.slideshow-icon-pause');
+          if (playIcon) playIcon.style.display = 'block';
+          if (pauseIcon) pauseIcon.style.display = 'none';
+          slideshowBtn.setAttribute('aria-label', 'Start slideshow');
+          if (slideshowTimer) {
+            clearInterval(slideshowTimer);
+            slideshowTimer = null;
+          }
+        }
+
+        async function renderComments(photoId) {
+          var list = await fetchComments(photoId);
           commentsList.innerHTML = '';
+          var countEl = document.getElementById('grid-comment-' + photoId);
+          if (countEl) {
+            countEl.textContent = list.length;
+          }
           if (list.length === 0) {
             commentsList.style.display = 'none';
             noComments.hidden = false;
@@ -1538,14 +2130,24 @@ const pageDescription =
               var div = document.createElement('div');
               div.className = 'comment-item';
               var initial = (c.author.charAt(0) || '?').toUpperCase();
+              var timeStr = '';
+              if (c.at) {
+                var d = new Date(c.at);
+                timeStr = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+              }
               div.innerHTML =
                 '<span class="comment-avatar">' +
                 escapeHtml(initial) +
                 '</span>' +
                 '<div class="comment-body">' +
+                '<div class="comment-header">' +
                 '<span class="comment-author">' +
                 escapeHtml(c.author) +
                 '</span>' +
+                '<span class="comment-time">' +
+                escapeHtml(timeStr) +
+                '</span>' +
+                '</div>' +
                 '<p class="comment-text">' +
                 escapeHtml(c.text) +
                 '</p>' +
@@ -1559,6 +2161,24 @@ const pageDescription =
           var d = document.createElement('div');
           d.textContent = s;
           return d.innerHTML;
+        }
+
+        function updateFavButton(btn, photoId) {
+          if (isFavorite(photoId)) {
+            btn.classList.add('is-active');
+            btn.setAttribute('aria-pressed', 'true');
+          } else {
+            btn.classList.remove('is-active');
+            btn.setAttribute('aria-pressed', 'false');
+          }
+          var countEl = btn.parentElement?.querySelector('.like-count');
+          if (countEl) {
+            countEl.textContent = getLikeCount(photoId);
+          }
+          var modalCount = document.getElementById('modal-like-count');
+          if (modalCount && btn.id === 'modal-fav-btn') {
+            modalCount.textContent = getLikeCount(photoId);
+          }
         }
 
         function applyTransform() {
@@ -1598,51 +2218,121 @@ const pageDescription =
           }
         }
 
-        function openModal(index) {
+        function toggleFullscreen() {
+          if (!document.fullscreenElement) {
+            modal.requestFullscreen().catch(function () {});
+          } else {
+            document.exitFullscreen();
+          }
+        }
+
+        function toggleSlideshow() {
+          if (slideshowActive) stopSlideshow();
+          else startSlideshow();
+        }
+
+        function openModal(index, fromSlideshow = false) {
           if (index < 0 || index >= GPOSES.length) return;
+          if (!fromSlideshow) stopSlideshow();
           currentIndex = index;
           var photo = GPOSES[index];
-          modalImg.src = photo.src;
-          modalImg.alt = photo.title;
-          modalShot.textContent = photo.shot;
-          modalTitle.textContent = photo.title;
-          modalNote.textContent = photo.note;
-          modalPhotographer.textContent = photo.photographer;
-          modalCounter.textContent = index + 1 + ' / ' + GPOSES.length;
-          preloadAdjacent(index);
+          if (fromSlideshow) {
+            modalImg.classList.add('slideshow-fade');
+            setTimeout(function () {
+              modalImg.src = photo.src;
+              modalImg.alt = photo.title;
+              modalShot.textContent = photo.shot;
+              modalTitle.textContent = photo.title;
+              modalNote.textContent = photo.note;
+              modalPhotographer.textContent = photo.photographer;
+              modalCounter.textContent = index + 1 + ' / ' + GPOSES.length;
+              preloadAdjacent(index);
+              prevBtn.disabled = index === 0;
+              nextBtn.disabled = index === GPOSES.length - 1;
+              resetTransform();
+              updateFavButton(modalFavBtn, photo.id);
+              renderComments(photo.id);
+              commentForm.onsubmit = async function (e) {
+                e.preventDefault();
+                var author = commentAuthor.value.trim();
+                var text = commentText.value.trim();
+                if (!author || !text) return;
+                var ok = await submitComment(photo.id, author, text);
+                if (!ok) {
+                  showToast('Comment could not be sent. Please try again.');
+                  return;
+                }
+                commentAuthor.value = '';
+                commentText.value = '';
+                await renderComments(photo.id);
+              };
+              focusBeforeModal = document.activeElement;
+              modal.classList.add('is-open');
+              document.body.style.overflow = 'hidden';
+              if (topbar) topbar.style.display = 'none';
+              closeBtn.focus();
+              document.addEventListener('keydown', handleKeydown);
+              updateFocusableEls();
+              modalImg.classList.remove('slideshow-fade');
+            }, 400);
+          } else {
+            modalImg.src = photo.src;
+            modalImg.alt = photo.title;
+            modalShot.textContent = photo.shot;
+            modalTitle.textContent = photo.title;
+            modalNote.textContent = photo.note;
+            modalPhotographer.textContent = photo.photographer;
+            modalCounter.textContent = index + 1 + ' / ' + GPOSES.length;
+            preloadAdjacent(index);
 
-          prevBtn.disabled = index === 0;
-          nextBtn.disabled = index === GPOSES.length - 1;
+            prevBtn.disabled = index === 0;
+            nextBtn.disabled = index === GPOSES.length - 1;
 
-          resetTransform();
-          downloadBtn.onclick = function () {
-            var a = document.createElement('a');
-            a.href = photo.src;
-            a.download = photo.title.replace(/\s+/g, '_') + '.webp';
-            a.click();
-          };
+            resetTransform();
+            updateFavButton(modalFavBtn, photo.id);
 
-          renderComments(photo.id);
-          commentForm.onsubmit = function (e) {
-            e.preventDefault();
-            var author = commentAuthor.value.trim();
-            var text = commentText.value.trim();
-            if (!author || !text) return;
-            addComment(photo.id, author, text);
-            commentAuthor.value = '';
-            commentText.value = '';
+            modalFavBtn.onclick = function () {
+              modalFavBtn.classList.add('is-animating');
+              setTimeout(function () {
+                modalFavBtn.classList.remove('is-animating');
+              }, 400);
+              toggleFavorite(photo.id);
+              updateFavButton(modalFavBtn, photo.id);
+              updateFavButton(
+                document.querySelector('.grid-item[data-index="' + index + '"] .fav-btn'),
+                photo.id
+              );
+            };
+
             renderComments(photo.id);
-          };
+            commentForm.onsubmit = async function (e) {
+              e.preventDefault();
+              var author = commentAuthor.value.trim();
+              var text = commentText.value.trim();
+              if (!author || !text) return;
+              var ok = await submitComment(photo.id, author, text);
+              if (!ok) {
+                showToast('Comment could not be sent. Please try again.');
+                return;
+              }
+              commentAuthor.value = '';
+              commentText.value = '';
+              showToast('Comment sent — awaiting approval.');
+              await renderComments(photo.id);
+            };
 
-          focusBeforeModal = document.activeElement;
-          modal.classList.add('is-open');
-          document.body.style.overflow = 'hidden';
-          if (topbar) topbar.style.display = 'none';
-          closeBtn.focus();
-          document.addEventListener('keydown', handleKeydown);
+            focusBeforeModal = document.activeElement;
+            modal.classList.add('is-open');
+            document.body.style.overflow = 'hidden';
+            if (topbar) topbar.style.display = 'none';
+            closeBtn.focus();
+            document.addEventListener('keydown', handleKeydown);
+            updateFocusableEls();
+          }
         }
 
         function closeModal() {
+          stopSlideshow();
           modal.classList.remove('is-open');
           document.body.style.overflow = '';
           if (topbar) topbar.style.display = '';
@@ -1662,7 +2352,37 @@ const pageDescription =
             openModal(currentIndex - 1);
           } else if (e.key === 'ArrowRight') {
             openModal(currentIndex + 1);
+          } else if (e.key === 'z') {
+            zoomInBtn.click();
+          } else if (e.key === 'Z' || e.key === '-') {
+            zoomOutBtn.click();
+          } else if (e.key === '0') {
+            zoomResetBtn.click();
+          } else if (e.key === 'd') {
+            downloadBtn.click();
+          } else if (e.key === 'c') {
+            commentText.focus();
+          } else if (e.key === 'f') {
+            toggleFullscreen();
+          } else if (e.key === 's') {
+            toggleSlideshow();
+          } else if (e.key === 'Tab') {
+            e.preventDefault();
+            trapFocus(e);
           }
+        }
+
+        function updateFocusableEls() {
+          focusableEls = modal.querySelectorAll(
+            'button:not(:disabled), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+          );
+        }
+
+        function trapFocus(e) {
+          if (!focusableEls || focusableEls.length === 0) return;
+          var idx = Array.prototype.indexOf.call(focusableEls, document.activeElement);
+          var next = (idx + (e.shiftKey ? -1 : 1) + focusableEls.length) % focusableEls.length;
+          focusableEls[next].focus();
         }
 
         items.forEach(function (item, i) {
@@ -1675,6 +2395,44 @@ const pageDescription =
               openModal(i);
             }
           });
+
+          var favBtn = item.querySelector('.fav-btn');
+          if (favBtn) {
+            favBtn.addEventListener('click', function (ev) {
+              ev.stopPropagation();
+              ev.preventDefault();
+              var photoId = GPOSES[i] && GPOSES[i].id;
+              if (!photoId) return;
+              favBtn.classList.add('is-animating');
+              setTimeout(function () {
+                favBtn.classList.remove('is-animating');
+              }, 400);
+              toggleFavorite(photoId);
+              updateFavButton(favBtn, photoId);
+              updateFavButton(modalFavBtn, photoId);
+            });
+            updateFavButton(favBtn, GPOSES[i].id);
+          }
+        });
+
+        // Event-delegation fallback: handle fav clicks at the grid level too,
+        // so the heart button works even if per-item handlers failed to attach.
+        document.querySelector('.grid').addEventListener('click', function (ev) {
+          var btn = ev.target.closest('.fav-btn');
+          if (!btn) return;
+          ev.stopPropagation();
+          ev.preventDefault();
+          btn.classList.add('is-animating');
+          setTimeout(function () {
+            btn.classList.remove('is-animating');
+          }, 400);
+          var item = btn.closest('.grid-item');
+          if (!item) return;
+          var idx = parseInt(item.getAttribute('data-index'), 10);
+          if (!GPOSES[idx]) return;
+          toggleFavorite(GPOSES[idx].id);
+          updateFavButton(btn, GPOSES[idx].id);
+          updateFavButton(modalFavBtn, GPOSES[idx].id);
         });
 
         closeBtn.addEventListener('click', closeModal);
@@ -1683,6 +2441,29 @@ const pageDescription =
         });
         nextBtn.addEventListener('click', function () {
           openModal(currentIndex + 1);
+        });
+        slideshowBtn.addEventListener('click', toggleSlideshow);
+
+        // Persistent download/copy handlers using currentIndex (works across modal opens)
+        downloadBtn.addEventListener('click', function () {
+          var photo = GPOSES[currentIndex];
+          if (!photo) return;
+          var a = document.createElement('a');
+          a.href = photo.src;
+          a.download = photo.title.replace(/\s+/g, '_') + '.webp';
+          a.click();
+        });
+        copyBtn.addEventListener('click', function () {
+          var photo = GPOSES[currentIndex];
+          if (!photo) return;
+          navigator.clipboard
+            .writeText(photo.src)
+            .then(function () {
+              showToast('Image URL copied to clipboard');
+            })
+            .catch(function () {
+              showToast('Failed to copy image URL');
+            });
         });
 
         modal.addEventListener('click', function (e) {
@@ -1774,6 +2555,26 @@ const pageDescription =
         // Prevent image drag-default
         modalImg.addEventListener('dragstart', function (e) {
           e.preventDefault();
+        });
+      })();
+
+      /* ---------- Lazy-load grid images with fade-in ---------- */
+      (function () {
+        var images = document.querySelectorAll('.grid-item img');
+        var observer = new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                var img = entry.target;
+                img.classList.add('loaded');
+                observer.unobserve(img);
+              }
+            });
+          },
+          { threshold: 0.1 }
+        );
+        images.forEach(function (img) {
+          observer.observe(img);
         });
       })();
     </script>

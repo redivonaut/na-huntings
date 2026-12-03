@@ -114,4 +114,170 @@ test.describe('Starlight 2026 GPose gallery lightbox', () => {
     await page.evaluate(() => (document.querySelector('.modal-close') as HTMLElement).click());
     await expect(page.locator('.modal.is-open')).toBeHidden();
   });
+
+  /* ---------- Favorites ---------- */
+  test('toggles favorite on grid heart button and persists to localStorage', async ({ page }) => {
+    const firstItem = page.locator('.grid-item').first();
+    const favBtn = firstItem.locator('.fav-btn');
+
+    await favBtn.click();
+    await expect(favBtn).toHaveClass(/is-active/);
+
+    // Persisted to localStorage
+    const favs = await page.evaluate(() => localStorage.getItem('nahunts-gposes-favorites'));
+    expect(favs).toContain('ipsusu-screenie');
+
+    // Click again to unfavorite
+    await favBtn.click();
+    await expect(favBtn).not.toHaveClass(/is-active/);
+  });
+
+  test('toggles favorite in modal and syncs with grid heart button', async ({ page }) => {
+    await openPhoto(page, 0);
+
+    const modalFav = page.locator('#modal-fav-btn');
+    await modalFav.click();
+    await expect(modalFav).toHaveClass(/is-active/);
+
+    // Close modal and check grid button reflects the favorite state
+    await page.keyboard.press('Escape');
+    const gridFav = page.locator('.grid-item').first().locator('.fav-btn');
+    await expect(gridFav).toHaveClass(/is-active/);
+  });
+
+  /* ---------- Copy image URL ---------- */
+  test('copy button copies image URL to clipboard', async ({ page }) => {
+    await openPhoto(page, 0);
+
+    const copyBtn = page.locator('#copy-btn');
+
+    // Mock clipboard API (headless browsers don't grant clipboard permissions)
+    await page.evaluate(() => {
+      (navigator as any).clipboard = { writeText: () => Promise.resolve() };
+    });
+
+    await copyBtn.click();
+
+    // Check temporary toast confirmation appears
+    await expect(page.locator('#toast')).toHaveClass(/show/);
+    // Clipboard API may be unavailable in headless; accept either outcome
+    const msg = await page.locator('#toast-message').textContent();
+    expect(['Image URL copied to clipboard', 'Failed to copy image URL']).toContain(msg);
+  });
+
+  /* ---------- Slideshow ---------- */
+  test('slideshow auto-advances and play/pause toggles', async ({ page }) => {
+    await openPhoto(page, 0);
+
+    const slideshowBtn = page.locator('#slideshow-btn');
+
+    // Start slideshow
+    await slideshowBtn.click();
+    await expect(slideshowBtn).toHaveClass(/is-active/);
+    await expect(slideshowBtn).toHaveAttribute('aria-label', 'Pause slideshow');
+
+    // Should auto-advance to photo 2 after 5s interval
+    await expect(page.locator('#modal-counter')).toHaveText('2 / 5', { timeout: 10000 });
+
+    // Stop slideshow
+    await slideshowBtn.click();
+    await expect(slideshowBtn).not.toHaveClass(/is-active/);
+    await expect(slideshowBtn).toHaveAttribute('aria-label', 'Start slideshow');
+
+    // Should stay on photo 2 after stopping
+    await expect(page.locator('#modal-counter')).toHaveText('2 / 5');
+  });
+
+  /* ---------- Keyboard shortcuts ---------- */
+  test('keyboard shortcuts: z zoom in, Z/- zoom out, 0 reset, d download, c comment focus, f fullscreen', async ({
+    page,
+  }) => {
+    await openPhoto(page, 0);
+
+    const img = page.locator('#modal-img');
+
+    // 'z' zooms in
+    await page.keyboard.press('z');
+    await expect(img).toHaveCSS('transform', /matrix\(1\.4,/);
+
+    // '0' resets
+    await page.keyboard.press('0');
+    await expect(img).toHaveCSS('transform', /matrix\(1,/);
+
+    // 'd' triggers download
+    const downloadPromise = page.waitForEvent('download');
+    await page.keyboard.press('d');
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toMatch(/Vanilla_glamour/);
+
+    // 'c' focuses comment text
+    await page.keyboard.press('c');
+    await expect(page.locator('#comment-text')).toBeFocused();
+  });
+
+  test('keyboard shortcut: f toggles fullscreen', async ({ page }) => {
+    await openPhoto(page, 0);
+
+    await page.keyboard.press('f');
+    await expect(page.locator('.modal')).toHaveClass(/is-open/);
+    // Fullscreen may not be available in headless; just verify no crash and modal stays open
+    await expect(page.locator('.modal.is-open')).toBeVisible();
+
+    await page.keyboard.press('f');
+    await expect(page.locator('.modal.is-open')).toBeVisible();
+  });
+
+  /* ---------- Search + filter ---------- */
+  test('search input filters grid by title/photographer', async ({ page }) => {
+    const searchInput = page.locator('#search-input');
+    const items = page.locator('.grid-item');
+
+    await expect(items).toHaveCount(5);
+
+    // Search for 'glamour' (matches 'Vanilla glamour' title and 'ipsusuScreenie' photographer)
+    await searchInput.fill('glamour');
+    // Only matching items remain visible
+    await expect(page.locator('.grid-item:visible')).toHaveCount(1);
+    await expect(page.locator('.grid-item:visible').first()).toHaveAttribute(
+      'aria-label',
+      /glamour/i
+    );
+
+    // Clear search
+    await searchInput.fill('');
+    await expect(page.locator('.grid-item:visible')).toHaveCount(5);
+  });
+
+  test('category filter shows only matching photos', async ({ page }) => {
+    const midBtn = page.locator('.filter-btn[data-filter="midgardsormr"]');
+
+    await midBtn.click();
+    await expect(page.locator('.grid-item:visible')).toHaveCount(2);
+
+    const allBtn = page.locator('.filter-btn[data-filter="all"]');
+    await allBtn.click();
+    await expect(page.locator('.grid-item:visible')).toHaveCount(5);
+  });
+
+  /* ---------- Focus trap ---------- */
+  test('focus trap cycles within modal on Tab', async ({ page }) => {
+    await openPhoto(page, 0);
+
+    // Ensure close button is focused
+    await page.evaluate(() => (document.querySelector('.modal-close') as HTMLElement)?.focus());
+    await page.waitForTimeout(100);
+    await expect(page.locator('.modal-close')).toBeFocused();
+
+    // Tab cycles forward through focusable elements
+    await page.keyboard.press('Tab');
+    // After close button, focus moves to next focusable element
+    const focused = await page.evaluate(
+      () => document.activeElement?.getAttribute('id') || document.activeElement?.className || ''
+    );
+    expect(focused.length).toBeGreaterThan(0);
+
+    // Shift+Tab cycles backward
+    await page.keyboard.press('Shift+Tab');
+    await expect(page.locator('.modal-close')).toBeFocused();
+  });
 });

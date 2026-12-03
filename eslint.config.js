@@ -15,6 +15,7 @@ export default [
       'src/layouts/BaseLayout.astro',
       'src/pages/starlight26.astro',
       'src/pages/starlight26/gposes.astro',
+      'src/pages/moderation.astro',
       'src/pages/starlight26/volunteer-guide.astro',
       'src/pages/starlight26/.astro/**',
       'src/components/DcComparison.astro',

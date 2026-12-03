@@ -16,6 +16,8 @@
     "test:coverage": "vitest run --coverage",
     "smoke": "node scripts/smoke-test.mjs",
     "test:e2e": "npm run build && playwright test",
+    "analyze": "vite-bundle-analyzer dist",
+    "analyze:ci": "vite-bundle-analyzer dist --threshold=200kb",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
