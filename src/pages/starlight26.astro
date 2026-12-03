@@ -35,8 +35,7 @@ interface Day {
 const ICONS = {
   sunrise:
     '<path d="M3 18h18"/><path d="M7 18a5 5 0 0 1 10 0"/><path d="M12 4v3M5.6 7.6 7.7 9.7M18.4 7.6 16.3 9.7"/>',
-  sun:
-    '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/>',
   moon: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/>',
 } as const;
 
@@ -66,7 +65,12 @@ const DAYS: Day[] = [
 // },
 const RUNS: Partial<Record<string, Partial<Record<TimeKey, Run>>>> = {
   '2026-12-18': {
-    afternoon: { status: 'confirmed', world: 'Midgardsormr', conductor: 'Takeru Yamato', expansions: 'DT' },
+    afternoon: {
+      status: 'confirmed',
+      world: 'Midgardsormr',
+      conductor: 'Takeru Yamato',
+      expansions: 'DT',
+    },
   },
   '2026-12-19': {
     afternoon: { status: 'confirmed', world: 'Midgardsormr', conductor: 'Hyacinthus Verlies' },
@@ -91,7 +95,7 @@ const pageDescription =
   'Starlight Celebration 2026 hunt trains with Midgardsormr and Siren, running morning, afternoon and evening from December 18 through Christmas Day.';
 ---
 
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -249,7 +253,9 @@ const pageDescription =
           radial-gradient(50rem 35rem at 90% 0%, rgba(44, 80, 56, 0.09), transparent 55%);
       }
 
-      .board, .info-section, .countdown {
+      .board,
+      .info-section,
+      .countdown {
         border-top: 2px solid color-mix(in srgb, var(--holly) 75%, var(--accent));
       }
 
@@ -448,7 +454,9 @@ const pageDescription =
         font-weight: 600;
         text-decoration: none;
         white-space: nowrap;
-        transition: border-color 0.2s ease, color 0.2s ease;
+        transition:
+          border-color 0.2s ease,
+          color 0.2s ease;
       }
       .guide-link:hover {
         border-color: var(--accent);
@@ -471,7 +479,10 @@ const pageDescription =
         background: var(--surface);
         color: var(--text);
         cursor: pointer;
-        transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+        transition:
+          border-color 0.2s ease,
+          color 0.2s ease,
+          background 0.2s ease;
       }
       .btn:hover {
         border-color: var(--accent);
@@ -650,9 +661,7 @@ const pageDescription =
         padding: 1rem 1.15rem 1.1rem;
         border: 1px solid var(--line-strong);
         border-radius: 14px;
-        background:
-          linear-gradient(120deg, var(--head-glow), transparent 70%),
-          var(--surface);
+        background: linear-gradient(120deg, var(--head-glow), transparent 70%), var(--surface);
         text-align: center;
       }
       .countdown-title {
@@ -742,9 +751,7 @@ const pageDescription =
         padding: 1.05rem 1.25rem;
         border-bottom: 1px solid var(--line);
         border-radius: 14px 14px 0 0;
-        background:
-          linear-gradient(120deg, var(--head-glow), transparent 65%),
-          var(--surface-2);
+        background: linear-gradient(120deg, var(--head-glow), transparent 65%), var(--surface-2);
       }
       .board-head h2 {
         display: flex;
@@ -1217,10 +1224,10 @@ const pageDescription =
       <div class="wrap topbar-inner">
         <span class="brand">
           <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 2 8.8 8h6.4Z" />
-            <path d="M12 6.2 6.8 13h10.4Z" />
-            <path d="M12 10.6 4.8 18h14.4Z" />
-            <rect x="10.9" y="18" width="2.2" height="3.2" rx="0.5" />
+            <path d="M12 2 8.8 8h6.4Z"></path>
+            <path d="M12 6.2 6.8 13h10.4Z"></path>
+            <path d="M12 10.6 4.8 18h14.4Z"></path>
+            <rect x="10.9" y="18" width="2.2" height="3.2" rx="0.5"></rect>
           </svg>
           NA Hunts&nbsp;<span class="brand-sub">Relay Network</span>
         </span>
@@ -1235,11 +1242,13 @@ const pageDescription =
             title="Toggle theme"
           >
             <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z" />
+              <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"></path>
             </svg>
             <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="12" cy="12" r="4" />
-              <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1" />
+              <circle cx="12" cy="12" r="4"></circle>
+              <path
+                d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"
+              ></path>
             </svg>
           </button>
         </span>
@@ -1250,11 +1259,13 @@ const pageDescription =
       <section class="hero" aria-labelledby="page-title">
         <p class="ornament" aria-hidden="true">
           <svg viewBox="0 0 180 20" width="168" height="19">
-            <path d="M2 10h64" stroke-linecap="round" />
-            <path d="M114 10h64" stroke-linecap="round" />
-            <circle cx="80" cy="10" r="1.4" />
-            <circle cx="100" cy="10" r="1.4" />
-            <path class="ornament-star" d="M90 1.8l2.3 6.1 6.1 2.3-6.1 2.3L90 18.6l-2.3-6.1-6.1-2.3 6.1-2.3z" />
+            <path d="M2 10h64" stroke-linecap="round"></path>
+            <path d="M114 10h64" stroke-linecap="round"></path>
+            <circle cx="80" cy="10" r="1.4"></circle>
+            <circle cx="100" cy="10" r="1.4"></circle>
+            <path
+              class="ornament-star"
+              d="M90 1.8l2.3 6.1 6.1 2.3-6.1 2.3L90 18.6l-2.3-6.1-6.1-2.3 6.1-2.3z"></path>
           </svg>
         </p>
         <h1 id="page-title">Starlight Celebration <span class="year">2026</span></h1>
@@ -1311,117 +1322,157 @@ const pageDescription =
         <div class="board-head">
           <h2 id="board-title">
             <svg class="board-star" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z" />
+              <path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"></path>
             </svg>
             Departure board
           </h2>
           <div class="board-filters">
             <button class="filter-chip active" type="button" data-board-filter="all">All</button>
-            <button class="filter-chip" type="button" data-board-filter="confirmed">Confirmed</button>
-            <button class="filter-chip" type="button" data-board-filter="Midgardsormr">Midgardsormr</button>
+            <button class="filter-chip" type="button" data-board-filter="confirmed"
+              >Confirmed</button
+            >
+            <button class="filter-chip" type="button" data-board-filter="Midgardsormr"
+              >Midgardsormr</button
+            >
             <button class="filter-chip" type="button" data-board-filter="Siren">Siren</button>
           </div>
           <span class="board-tally" data-attendance-tally>Attended: 0 / 24</span>
         </div>
 
-        {DAYS.map((day) => (
-          <details class="day" open>
-            <summary class="date-row">
-              <span class="date-inner">
-                <span class="date-main">
-                  <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="m9 6 6 6-6 6" />
-                  </svg>
-                  <time datetime={day.iso}>{day.label}</time>
+        {
+          DAYS.map(day => (
+            <details class="day" open>
+              <summary class="date-row">
+                <span class="date-inner">
+                  <span class="date-main">
+                    <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="m9 6 6 6-6 6" />
+                    </svg>
+                    <time datetime={day.iso}>{day.label}</time>
+                  </span>
+                  {day.tag && <span class="day-tag">{day.tag}</span>}
+                  <span class="day-tag tag-today" data-tag-today hidden>
+                    TODAY
+                  </span>
+                  <span class="day-tag tag-finished" data-tag-finished hidden>
+                    FINISHED
+                  </span>
                 </span>
-                {day.tag && <span class="day-tag">{day.tag}</span>}
-                <span class="day-tag tag-today" data-tag-today hidden>TODAY</span>
-                <span class="day-tag tag-finished" data-tag-finished hidden>FINISHED</span>
-              </span>
-            </summary>
-            <table>
-              <caption class="sr-only">{day.label} hunt train runs</caption>
-              <thead>
-                <tr>
-                  <th scope="col" style="width: 22%;">Time</th>
-                  <th scope="col" style="width: 26%;">World</th>
-                  <th scope="col" style="width: 26%;">Conductor</th>
-                  <th scope="col" style="width: 14%;">Expansions</th>
-                  <th scope="col" style="width: 12%;">Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {TIMES.map((time) => {
-                  const run = RUNS[day.iso]?.[time.key];
-                  const scheduledUnix = SCHEDULE_STARTS[day.iso]?.[time.key];
-                  // file Unix time when present; otherwise block fallback (9 AM / 4 PM / 11 PM AST)
-                  const fallbackStartISO = `${day.iso}T${time.hour.toString().padStart(2, '0')}:${time.minute.toString().padStart(2, '0')}:00-04:00`;
-                  const startISO = scheduledUnix !== undefined ? unixToIso(scheduledUnix) : fallbackStartISO;
-                  const whenLabel = time.label;
-                  return (
-                    <tr class="slot"
-                      data-slot={`${day.iso}-${time.key}`}
-                      data-start={startISO}
-                      data-status={run?.status || 'tba'}
-                      data-world={run?.world || ''}
-                      data-conductor={run?.conductor || ''}
-                      data-expansions={run?.expansions || ''}
-                      data-when={whenLabel}
-                    >
-                      <th class="time" scope="row">
-                        <svg viewBox="0 0 24 24" aria-hidden="true" set:html={ICONS[time.icon]} />
-                        {time.label}
-                        <span class={`status-pill ${run?.status || 'tba'}`}>
-                          {run?.status === 'confirmed' ? 'Confirmed' : run?.status === 'cancelled' ? 'Cancelled' : 'TBA'}
-                        </span>
-                        <span class="slot-times">
-                          <span class="slot-when-ast">
-                            {time.hour.toString().padStart(2, '0')}:{time.minute.toString().padStart(2, '0')} AST
+              </summary>
+              <table>
+                <caption class="sr-only">{day.label} hunt train runs</caption>
+                <thead>
+                  <tr>
+                    <th scope="col" style="width: 22%;">
+                      Time
+                    </th>
+                    <th scope="col" style="width: 26%;">
+                      World
+                    </th>
+                    <th scope="col" style="width: 26%;">
+                      Conductor
+                    </th>
+                    <th scope="col" style="width: 14%;">
+                      Expansions
+                    </th>
+                    <th scope="col" style="width: 12%;">
+                      Action
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {TIMES.map(time => {
+                    const run = RUNS[day.iso]?.[time.key];
+                    const scheduledUnix = SCHEDULE_STARTS[day.iso]?.[time.key];
+                    // file Unix time when present; otherwise block fallback (9 AM / 4 PM / 11 PM AST)
+                    const fallbackStartISO = `${day.iso}T${time.hour.toString().padStart(2, '0')}:${time.minute.toString().padStart(2, '0')}:00-04:00`;
+                    const startISO =
+                      scheduledUnix !== undefined ? unixToIso(scheduledUnix) : fallbackStartISO;
+                    const whenLabel = time.label;
+                    return (
+                      <tr
+                        class="slot"
+                        data-slot={`${day.iso}-${time.key}`}
+                        data-start={startISO}
+                        data-status={run?.status || 'tba'}
+                        data-world={run?.world || ''}
+                        data-conductor={run?.conductor || ''}
+                        data-expansions={run?.expansions || ''}
+                        data-when={whenLabel}
+                      >
+                        <th class="time" scope="row">
+                          <svg viewBox="0 0 24 24" aria-hidden="true" set:html={ICONS[time.icon]} />
+                          {time.label}
+                          <span class={`status-pill ${run?.status || 'tba'}`}>
+                            {run?.status === 'confirmed'
+                              ? 'Confirmed'
+                              : run?.status === 'cancelled'
+                                ? 'Cancelled'
+                                : 'TBA'}
                           </span>
-                          <span class="slot-when-local" data-local-time hidden />
-                        </span>
-                      </th>
-                      {RUN_FIELDS.map((field) => {
-                        const value = run?.[field];
-                        return (
-                          <td class={value ? undefined : 'empty'}>
-                            {value ? (
-                              value
-                            ) : (
-                              <>
-                                <span class="dash" aria-hidden="true">
-                                  —
-                                </span>
-                                <span class="sr-only">To be announced</span>
-                              </>
-                            )}
-                          </td>
-                        );
-                      })}
-                      <td>
-                        <div class="action-btns">
-                          <button class="action-btn attend-btn" type="button" title="Mark train as attended" data-attend-slot>
-                            <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                            <span class="sr-only">Mark as attended</span>
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </details>
-        ))}
+                          <span class="slot-times">
+                            <span class="slot-when-ast">
+                              {time.hour.toString().padStart(2, '0')}:
+                              {time.minute.toString().padStart(2, '0')} AST
+                            </span>
+                            <span class="slot-when-local" data-local-time hidden />
+                          </span>
+                        </th>
+                        {RUN_FIELDS.map(field => {
+                          const value = run?.[field];
+                          return (
+                            <td class={value ? undefined : 'empty'}>
+                              {value ? (
+                                value
+                              ) : (
+                                <>
+                                  <span class="dash" aria-hidden="true">
+                                    —
+                                  </span>
+                                  <span class="sr-only">To be announced</span>
+                                </>
+                              )}
+                            </td>
+                          );
+                        })}
+                        <td>
+                          <div class="action-btns">
+                            <button
+                              class="action-btn attend-btn"
+                              type="button"
+                              title="Mark train as attended"
+                              data-attend-slot
+                            >
+                              <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <polyline points="20 6 9 17 4 12" />
+                              </svg>
+                              <span class="sr-only">Mark as attended</span>
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </details>
+          ))
+        }
       </section>
 
       <section class="info-section" aria-labelledby="info-title">
         <h3 id="info-title">What to Expect</h3>
         <p>
-          Welcome to the Starlight Celebration 2026 Hunt Train event! Our dedicated volunteer teams on Midgardsormr and Siren will be leading trains morning, afternoon, and evening through Christmas Day.
+          Welcome to the Starlight Celebration 2026 Hunt Train event! Our dedicated volunteer teams
+          on Midgardsormr and Siren will be leading trains morning, afternoon, and evening through
+          Christmas Day.
         </p>
         <p>
-          <strong>Gifts &amp; Photos:</strong> Free Starlight gifts will be distributed by our volunteers before and after each train, alongside group GPose sessions and fun giveaways. Make sure to check the <a href="/starlight26/volunteer-guide/" style="color: var(--accent);">Volunteer Guide</a> for full details!
+          <strong>Gifts &amp; Photos:</strong> Free Starlight gifts will be distributed by our volunteers
+          before and after each train, alongside group GPose sessions and fun giveaways. Make sure to
+          check the <a href="/starlight26/volunteer-guide/" style="color: var(--accent);"
+            >Volunteer Guide</a
+          > for full details!
         </p>
       </section>
 
@@ -1557,7 +1608,10 @@ const pageDescription =
 
         // Morning / Afternoon / Evening derived from the actual scheduled hour.
         function slotDayName(iso) {
-          var hour = parseInt(iso.substring(iso.lastIndexOf('T') + 1, iso.lastIndexOf('T') + 3), 10);
+          var hour = parseInt(
+            iso.substring(iso.lastIndexOf('T') + 1, iso.lastIndexOf('T') + 3),
+            10
+          );
           if (isNaN(hour)) return dayNames[0];
           return hour < 12 ? dayNames[0] : hour < 17 ? dayNames[1] : dayNames[2];
         }
@@ -1593,7 +1647,8 @@ const pageDescription =
           var dateStr = formatAstDate(slot.iso);
           var timeStr = astTimeStr(slot.iso);
           var dayName = slotDayName(slot.iso);
-          var message = 'Next train departs: ' + dayName + ' on ' + dateStr + ' at ' + timeStr + ' AST';
+          var message =
+            'Next train departs: ' + dayName + ' on ' + dateStr + ' at ' + timeStr + ' AST';
           whenEl.textContent = message;
           if (note) note.textContent = message + '.';
         }
@@ -1714,7 +1769,8 @@ const pageDescription =
             if (isNaN(ev.getTime())) continue;
             var text = timeFmt.format(ev);
             var astDate = iso.substring(0, 10); // Atlantic calendar date
-            var localDay = ev.getFullYear() + '-' + pad(ev.getMonth() + 1) + '-' + pad(ev.getDate());
+            var localDay =
+              ev.getFullYear() + '-' + pad(ev.getMonth() + 1) + '-' + pad(ev.getDate());
             // Note the local day when the viewer's calendar date differs from AST.
             if (localDay !== astDate) text += ' ' + dayFmt.format(ev);
             out.textContent = text;
@@ -1775,7 +1831,7 @@ const pageDescription =
         // Initialize: find first future slot from the data attributes
         (function () {
           var slots = [];
-          document.querySelectorAll('tr.slot').forEach(function(row) {
+          document.querySelectorAll('tr.slot').forEach(function (row) {
             var start = row.getAttribute('data-start');
             var status = row.getAttribute('data-status');
             if (start && status !== 'cancelled') {
@@ -1785,7 +1841,9 @@ const pageDescription =
           var now = new Date().getTime();
           // Sort chronologically so countdown order doesn't depend on DOM order
           // (we reorder past items to the bottom).
-          slots.sort(function(a, b) { return Date.parse(a.iso) - Date.parse(b.iso); });
+          slots.sort(function (a, b) {
+            return Date.parse(a.iso) - Date.parse(b.iso);
+          });
           futureSlots = slots;
           futureSlotIndex = -1;
           for (var i = 0; i < slots.length; i++) {
@@ -1849,7 +1907,7 @@ const pageDescription =
           tallyEl.textContent = 'Attended: ' + count + ' / ' + totalSlots;
         }
 
-        document.querySelectorAll('tr.slot').forEach(function(row) {
+        document.querySelectorAll('tr.slot').forEach(function (row) {
           var slotKey = row.getAttribute('data-slot');
           var attendBtn = row.querySelector('[data-attend-slot]');
           if (!slotKey) return;
@@ -1861,7 +1919,7 @@ const pageDescription =
           }
 
           if (attendBtn) {
-            attendBtn.addEventListener('click', function() {
+            attendBtn.addEventListener('click', function () {
               var idx = attended.indexOf(slotKey);
               if (idx === -1) {
                 attended.push(slotKey);
@@ -1884,7 +1942,9 @@ const pageDescription =
         if (boardChips.length) {
           boardChips.forEach(function (chip) {
             chip.addEventListener('click', function () {
-              boardChips.forEach(function (c) { c.classList.remove('active'); });
+              boardChips.forEach(function (c) {
+                c.classList.remove('active');
+              });
               chip.classList.add('active');
               var filter = chip.getAttribute('data-board-filter');
               var slots = document.querySelectorAll('tr.slot');
@@ -1896,7 +1956,8 @@ const pageDescription =
                   slot.style.display = st === 'confirmed' ? '' : 'none';
                 } else {
                   var w = slot.getAttribute('data-world') || '';
-                  slot.style.display = w.toLowerCase().indexOf(filter.toLowerCase()) !== -1 ? '' : 'none';
+                  slot.style.display =
+                    w.toLowerCase().indexOf(filter.toLowerCase()) !== -1 ? '' : 'none';
                 }
               });
               document.querySelectorAll('details.day').forEach(function (day) {
@@ -1914,11 +1975,13 @@ const pageDescription =
           } else if (Notification.permission === 'granted') {
             remindBtn.textContent = 'Reminders Enabled ✓';
           }
-          remindBtn.addEventListener('click', function() {
-            Notification.requestPermission().then(function(perm) {
+          remindBtn.addEventListener('click', function () {
+            Notification.requestPermission().then(function (perm) {
               if (perm === 'granted') {
                 remindBtn.textContent = 'Reminders Enabled ✓';
-                new Notification('Starlight 2026 Reminders', { body: 'You will receive notifications before each Starlight hunt train!' });
+                new Notification('Starlight 2026 Reminders', {
+                  body: 'You will receive notifications before each Starlight hunt train!',
+                });
               } else {
                 remindBtn.textContent = 'Permission Denied';
               }

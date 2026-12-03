@@ -13,8 +13,12 @@ import { DIRECTORY_URL } from '../data/site';
   <div class="container" id="top">
     <section class="hero">
       <div class="hero-copy reveal">
-        <h1>NA Hunts<br>Relay Network</h1>
-        <p class="lead">Cross-world relay coordination for hunts on North American data centers. The network shares information about S ranks, hunt trains and Boss FATEs so relayers can spread it beyond their own world or data center.</p>
+        <h1>NA Hunts<br />Relay Network</h1>
+        <p class="lead">
+          Cross-world relay coordination for hunts on North American data centers. The network
+          shares information about S ranks, hunt trains and Boss FATEs so relayers can spread it
+          beyond their own world or data center.
+        </p>
       </div>
       <ChatCard />
     </section>
@@ -29,9 +33,21 @@ import { DIRECTORY_URL } from '../data/site';
       <div>
         <div class="panel reveal">
           <h3 class="mono">Purpose</h3>
-          <p>The NA Hunts Relay Network is a centralized relay network for FFXIV hunts across the North American data centers. Its primary purpose is to share information about S ranks, hunt trains and Boss FATEs so relayers can quickly spread information beyond their immediate world or data center.</p>
-          <p>Information may originate from a player, spawner, conductor or local hunt community. Once reported, relayers can distribute that information through the appropriate channels so that other communities can act on it.</p>
-          <p>The network is not affiliated with any hunt communities such as Faloop and others. It is made up of volunteers focused on coordination and relays.</p>
+          <p>
+            The NA Hunts Relay Network is a centralized relay network for FFXIV hunts across the
+            North American data centers. Its primary purpose is to share information about S ranks,
+            hunt trains and Boss FATEs so relayers can quickly spread information beyond their
+            immediate world or data center.
+          </p>
+          <p>
+            Information may originate from a player, spawner, conductor or local hunt community.
+            Once reported, relayers can distribute that information through the appropriate channels
+            so that other communities can act on it.
+          </p>
+          <p>
+            The network is not affiliated with any hunt communities such as Faloop and others. It is
+            made up of volunteers focused on coordination and relays.
+          </p>
         </div>
       </div>
       <div class="panel diagram-panel reveal">
@@ -46,7 +62,9 @@ import { DIRECTORY_URL } from '../data/site';
       <div class="section-head reveal">
         <span class="mono kicker">02 / Relay format</span>
         <h2>Relay format</h2>
-        <p>Relays use a fixed format so the type, location and instance are clear in a single line.</p>
+        <p>
+          Relays use a fixed format so the type, location and instance are clear in a single line.
+        </p>
       </div>
       <RelayFormat />
     </div>
@@ -57,7 +75,10 @@ import { DIRECTORY_URL } from '../data/site';
       <div class="section-head reveal">
         <span class="mono kicker">03 / Statistics</span>
         <h2>Statistics</h2>
-        <p>Figures from the relayer directory. The numbers refresh automatically from the network sheet.</p>
+        <p>
+          Figures from the relayer directory. The numbers refresh automatically from the network
+          sheet.
+        </p>
       </div>
       <StatsSection />
     </div>
@@ -68,7 +89,10 @@ import { DIRECTORY_URL } from '../data/site';
       <div class="section-head reveal">
         <span class="mono kicker">04 / Guidelines</span>
         <h2>Guidelines</h2>
-        <p>Rules for participating in the relay network. Items marked “Not allowed” should be relayed locally instead.</p>
+        <p>
+          Rules for participating in the relay network. Items marked “Not allowed” should be relayed
+          locally instead.
+        </p>
       </div>
       <div class="cols">
         <GuidelinesContent />
@@ -81,12 +105,26 @@ import { DIRECTORY_URL } from '../data/site';
       <div class="section-head reveal">
         <span class="mono kicker">05 / Directory</span>
         <h2>Relayer directory</h2>
-        <p>The full relayer list, with each person's data center and world, is maintained in the network's Google Sheet.</p>
+        <p>
+          The full relayer list, with each person's data center and world, is maintained in the
+          network's Google Sheet.
+        </p>
       </div>
       <div class="directory-grid">
         <div class="directory-copy reveal">
-          <p>The preview below is anonymized. The full directory lists every volunteer and the world they cover — <a href="/relayers/" style="color:var(--accent);text-decoration:underline">browse it here</a> or open the source sheet.</p>
-          <a class="btn" href={DIRECTORY_URL} target="_blank" rel="noopener noreferrer" title="Open the network Google Sheet in a new tab">Open sheet ↗</a>
+          <p>
+            The preview below is anonymized. The full directory lists every volunteer and the world
+            they cover — <a href="/relayers/" style="color:var(--accent);text-decoration:underline"
+              >browse it here</a
+            > or open the source sheet.
+          </p>
+          <a
+            class="btn"
+            href={DIRECTORY_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            title="Open the network Google Sheet in a new tab">Open sheet ↗</a
+          >
         </div>
         <DirectoryPreview />
       </div>

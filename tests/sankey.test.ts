@@ -17,7 +17,13 @@ describe('Sankey diagram', () => {
 
   it('does not throw for empty or unknown data', () => {
     const container = document.createElement('div');
-    const empty: Stats = { totalRelayers: 0, coveredWorlds: 0, activeDataCenters: 0, byDc: [], worlds: [] };
+    const empty: Stats = {
+      totalRelayers: 0,
+      coveredWorlds: 0,
+      activeDataCenters: 0,
+      byDc: [],
+      worlds: [],
+    };
     expect(() => drawSankey(container, empty)).not.toThrow();
     expect(container.querySelector('svg')).toBeTruthy();
 

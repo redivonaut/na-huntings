@@ -3,7 +3,10 @@ import { z } from 'zod';
 
 export const RelayerSchema = z.object({
   name: z.string().min(1),
-  dc: z.string().trim().pipe(z.enum(['Aether', 'Crystal', 'Dynamis', 'Primal'])),
+  dc: z
+    .string()
+    .trim()
+    .pipe(z.enum(['Aether', 'Crystal', 'Dynamis', 'Primal'])),
   world: z.string().min(1),
 });
 

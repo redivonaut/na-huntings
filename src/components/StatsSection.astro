@@ -1,7 +1,12 @@
 ---
 import { FALLBACK_STATS, sortByDc } from '../data/stats';
 import { SHEET_GIDS, sheetHtmlUrl } from '../data/site';
-import { renderDonutLegend, renderLeaderboard, renderDcCards, renderDonutStyle } from '../lib/render-stats';
+import {
+  renderDonutLegend,
+  renderLeaderboard,
+  renderDcCards,
+  renderDonutStyle,
+} from '../lib/render-stats';
 import CoverageSankey from './CoverageSankey.astro';
 
 const stats = FALLBACK_STATS;
@@ -10,32 +15,55 @@ const stats = FALLBACK_STATS;
 const byDc = sortByDc(stats.byDc);
 
 // Cards in DC order, each with worlds sorted descending.
-const cards = byDc.map((d) => ({
+const cards = byDc.map(d => ({
   ...d,
-  rows: stats.worlds
-    .filter((w) => w.dc === d.dc)
-    .sort((a, b) => b.relayers - a.relayers),
+  rows: stats.worlds.filter(w => w.dc === d.dc).sort((a, b) => b.relayers - a.relayers),
 }));
-
 ---
 
 <div class="summary-stats reveal">
-  <div class="summary"><strong id="stat-total">{stats.totalRelayers}</strong><span class="mono">Total relayers</span></div>
-  <div class="summary"><strong id="stat-worlds">{stats.coveredWorlds}</strong><span class="mono">Covered worlds</span></div>
-  <div class="summary"><strong id="stat-dcs">{stats.activeDataCenters}</strong><span class="mono">Active data centers</span></div>
+  <div class="summary">
+    <strong id="stat-total">{stats.totalRelayers}</strong><span class="mono">Total relayers</span>
+  </div>
+  <div class="summary">
+    <strong id="stat-worlds">{stats.coveredWorlds}</strong><span class="mono">Covered worlds</span>
+  </div>
+  <div class="summary">
+    <strong id="stat-dcs">{stats.activeDataCenters}</strong><span class="mono"
+      >Active data centers</span
+    >
+  </div>
 </div>
 
 <div class="notice js-only" id="stats-status" role="status" aria-live="polite" aria-atomic="true">
-  <span id="stats-status-message">Figures from the relayer directory. Checking for live sheet data…</span>
+  <span id="stats-status-message"
+    >Figures from the relayer directory. Checking for live sheet data…</span
+  >
   <span id="stats-synced" aria-live="off">synced unknown</span>
 </div>
-<noscript><p class="notice">Live sheet data needs JavaScript; the fallback figures shown are saved static data. <a href={sheetHtmlUrl(SHEET_GIDS.statistics)} target="_blank" rel="noopener noreferrer">Open the source sheet ↗</a></p></noscript>
+<noscript
+  ><p class="notice">
+    Live sheet data needs JavaScript; the fallback figures shown are saved static data. <a
+      href={sheetHtmlUrl(SHEET_GIDS.statistics)}
+      target="_blank"
+      rel="noopener noreferrer">Open the source sheet ↗</a
+    >
+  </p></noscript
+>
 
 <div class="distribution reveal">
   <h3>Relayer distribution by data center</h3>
   <div class="donut-row">
-    <div class="donut" id="donut" role="img" aria-label="Relayer distribution by data center" style={`background:${renderDonutStyle(stats.byDc)}`}>
-      <div class="donut-center"><strong id="donut-total">{stats.totalRelayers}</strong><span>relayers</span></div>
+    <div
+      class="donut"
+      id="donut"
+      role="img"
+      aria-label="Relayer distribution by data center"
+      style={`background:${renderDonutStyle(stats.byDc)}`}
+    >
+      <div class="donut-center">
+        <strong id="donut-total">{stats.totalRelayers}</strong><span>relayers</span>
+      </div>
     </div>
     <ul class="legend" id="donut-legend" aria-label="Relayer distribution by data center">
       {renderDonutLegend(stats.byDc)}

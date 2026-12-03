@@ -25,7 +25,7 @@ const example = {
 
 function fillExampleRuns(markup) {
   const values = [example.world, example.conductor, example.expansions];
-  return markup.replace(/<tr class="slot"[\s\S]*?<\/tr>/g, (row) => {
+  return markup.replace(/<tr class="slot"[\s\S]*?<\/tr>/g, row => {
     let filled = row.replace(
       'data-status="tba"',
       `data-status="confirmed" data-world="${example.world}" data-conductor="${example.conductor}" data-expansions="${example.expansions}"`

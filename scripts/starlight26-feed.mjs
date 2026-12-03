@@ -20,17 +20,15 @@ function attributes(chunk) {
 }
 
 const rows = [...html.matchAll(/<tr class="slot"([^>]*)>/g)]
-  .map((match) => attributes(match[1]))
+  .map(match => attributes(match[1]))
   .filter(
-    (row) =>
+    row =>
       row['data-status'] !== 'cancelled' &&
       row['data-start'] &&
       Number.isFinite(Date.parse(row['data-start']))
   );
 
-
-
-const pad = (value) => String(value).padStart(2, '0');
+const pad = value => String(value).padStart(2, '0');
 
 function utcStamp(time) {
   return new Date(time)

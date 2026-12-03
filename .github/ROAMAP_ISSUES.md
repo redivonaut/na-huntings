@@ -21,15 +21,15 @@ The following issues organize work by priority and effort (RICE scoring framewor
 
 ## Roadmap Legend
 
-| Symbol | Meaning |
-|--------|---------|
-| ✅ | Shipped |
-| ⏸ | Deferred — blocked on data, API or operational constraints |
-| ❌ | Discarded by the maintainer |
-| L | Low effort (≤ 8 hours) |
-| M | Medium effort (1-3 days) |
-| H | High effort (3+ days) |
+| Symbol | Meaning                                                    |
+| ------ | ---------------------------------------------------------- |
+| ✅     | Shipped                                                    |
+| ⏸      | Deferred — blocked on data, API or operational constraints |
+| ❌     | Discarded by the maintainer                                |
+| L      | Low effort (≤ 8 hours)                                     |
+| M      | Medium effort (1-3 days)                                   |
+| H      | High effort (3+ days)                                      |
 
 ---
 
-*Note: This file is a pointer to GitHub Issues. No standalone ROADMAP.md exists.*
+_Note: This file is a pointer to GitHub Issues. No standalone ROADMAP.md exists._

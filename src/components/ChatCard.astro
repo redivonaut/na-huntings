@@ -8,7 +8,11 @@ const { title = 'Sample cross-world relay log', composer = true, className = '' 
 const cwls = [1, 2, 3, 4, 5, 6, 7, 8];
 ---
 
-<div class:list={['chat-card', 'reveal', className]} role="group" aria-label="Sample in-game relay log">
+<div
+  class:list={['chat-card', 'reveal', className]}
+  role="group"
+  aria-label="Sample in-game relay log"
+>
   <div class="chat-head">
     <span class="mono">{title}</span>
     <details class="chat-filter" data-chat-filter>
@@ -23,13 +27,30 @@ const cwls = [1, 2, 3, 4, 5, 6, 7, 8];
   <div class="chat-lines" data-log-list="entries">
     <noscript><p class="chat-line chat-empty">Sample relay log needs JavaScript.</p></noscript>
   </div>
-  {composer && (
-    <form class="chat-compose">
-      <select class="chat-cwl" data-chat-cwl-input aria-label="Linkshell number for your message">
-        {cwls.map((n) => <option value={n} class={`cwl-${n}`} selected={n === 4}>CWL{n}</option>)}
-      </select>
-      <input class="chat-input" type="text" maxlength="160" autocomplete="off" aria-label="Type a message" placeholder="Type a message..." data-cwl="4" data-name="You@World" />
-      <button type="submit" aria-label="Send message">↵</button>
-    </form>
-  )}
+  {
+    composer && (
+      <form class="chat-compose">
+        <select class="chat-cwl" data-chat-cwl-input aria-label="Linkshell number for your message">
+          {cwls.map(n => (
+            <option value={n} class={`cwl-${n}`} selected={n === 4}>
+              CWL{n}
+            </option>
+          ))}
+        </select>
+        <input
+          class="chat-input"
+          type="text"
+          maxlength="160"
+          autocomplete="off"
+          aria-label="Type a message"
+          placeholder="Type a message..."
+          data-cwl="4"
+          data-name="You@World"
+        />
+        <button type="submit" aria-label="Send message">
+          ↵
+        </button>
+      </form>
+    )
+  }
 </div>

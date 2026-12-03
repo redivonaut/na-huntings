@@ -12,7 +12,9 @@ describe('fetchSheetCsv caching', () => {
     vi.stubGlobal('fetch', fetchMock);
     vi.stubGlobal('caches', {
       default: {
-        match: vi.fn(async () => { throw new Error('cache read unavailable'); }),
+        match: vi.fn(async () => {
+          throw new Error('cache read unavailable');
+        }),
         put: vi.fn(async () => {}),
       },
     });
@@ -22,11 +24,16 @@ describe('fetchSheetCsv caching', () => {
   });
 
   it('returns valid sheet data even when cache.put rejects', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => new Response('a,b\n1,2\n', { status: 200 })));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('a,b\n1,2\n', { status: 200 }))
+    );
     vi.stubGlobal('caches', {
       default: {
         match: vi.fn(async () => null),
-        put: vi.fn(async () => { throw new Error('cache unavailable'); }),
+        put: vi.fn(async () => {
+          throw new Error('cache unavailable');
+        }),
       },
     });
 

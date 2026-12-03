@@ -1,6 +1,13 @@
 /* Contract tests for API endpoints — validate live API against Zod schemas. */
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { StatsSchema, RelayersResponseSchema, JoinStatusSchema, type Stats, type RelayersResponse, type JoinStatus } from '../../src/lib/schemas';
+import {
+  StatsSchema,
+  RelayersResponseSchema,
+  JoinStatusSchema,
+  type Stats,
+  type RelayersResponse,
+  type JoinStatus,
+} from '../../src/lib/schemas';
 
 // Mock fetch for testing
 const mockFetch = vi.fn();
@@ -38,7 +45,7 @@ describe('API Contract Tests', () => {
       const res = await fetch('/api/stats');
       expect(res.ok).toBe(true);
       const data = await res.json();
-      
+
       const result = StatsSchema.safeParse(data);
       expect(result.success).toBe(true);
       if (result.success) expect(result.data.totalRelayers).toBe(202);
@@ -52,7 +59,7 @@ describe('API Contract Tests', () => {
 
       const res = await fetch('/api/stats');
       const data = await res.json();
-      
+
       const result = StatsSchema.safeParse(data);
       expect(result.success).toBe(false);
     });
@@ -78,7 +85,7 @@ describe('API Contract Tests', () => {
       const res = await fetch('/api/relayers');
       expect(res.ok).toBe(true);
       const data = await res.json();
-      
+
       const result = RelayersResponseSchema.safeParse(data);
       expect(result.success).toBe(true);
       if (result.success) {
@@ -99,7 +106,7 @@ describe('API Contract Tests', () => {
 
       const res = await fetch('/api/relayers');
       const data = await res.json();
-      
+
       const result = RelayersResponseSchema.safeParse(data);
       expect(result.success).toBe(false);
     });
@@ -120,7 +127,7 @@ describe('API Contract Tests', () => {
       const res = await fetch('/api/join-status');
       expect(res.ok).toBe(true);
       const data = await res.json();
-      
+
       const result = JoinStatusSchema.safeParse(data);
       expect(result.success).toBe(true);
       if (result.success) expect(result.data.configured).toBe(true);
