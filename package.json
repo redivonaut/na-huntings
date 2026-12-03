@@ -52,7 +52,7 @@
     "lint-staged": "^17.6.3",
     "prettier": "^3.3.3",
     "prettier-plugin-astro": "^1.1.2",
-    "semantic-release": "^25.0.9",
+    "semantic-release": "^26.0.1",
     "serve": "^14.2.8",
     "typescript": "^6.0.0",
     "typescript-eslint": "^8.0.0",
