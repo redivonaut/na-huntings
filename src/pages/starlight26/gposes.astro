@@ -470,7 +470,7 @@ const pageDescription =
       .modal-meta .photographer-name { color: var(--text); }
 
       /* Comments section */
-      .comments-section { display: flex; flex-direction: column; gap: 1rem; }
+      .comments-section { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
       .comments-section h3 {
         font-family: var(--display); font-size: 1.1rem; font-weight: 600;
         color: var(--text); margin-bottom: 0.25rem;
@@ -500,9 +500,10 @@ const pageDescription =
 
       .comment-form { display: flex; gap: 0.5rem; margin-top: 0.5rem; border-top: 1px solid var(--line); padding-top: 0.75rem; }
       .comment-form input {
-        flex: 1; background: var(--surface); border: 1px solid var(--line);
+        flex: 1; min-width: 0; background: var(--surface); border: 1px solid var(--line);
         border-radius: 8px; color: var(--text); padding: 0.55rem 0.75rem;
         font-family: var(--body-font); font-size: 0.85rem;
+        overflow: hidden;
       }
       .comment-form input:focus { outline: none; border-color: var(--accent); }
       .comment-form button {
@@ -822,6 +823,7 @@ const pageDescription =
         var items = document.querySelectorAll('.grid-item');
         var currentIndex = 0;
         var focusBeforeModal = null;
+        var topbar = document.querySelector('.topbar');
 
         var zoomInBtn = document.getElementById('zoom-in');
         var zoomOutBtn = document.getElementById('zoom-out');
@@ -924,6 +926,7 @@ const pageDescription =
           focusBeforeModal = document.activeElement;
           modal.classList.add('is-open');
           document.body.style.overflow = 'hidden';
+          if (topbar) topbar.style.display = 'none';
           closeBtn.focus();
           document.addEventListener('keydown', handleKeydown);
         }
@@ -931,6 +934,7 @@ const pageDescription =
         function closeModal() {
           modal.classList.remove('is-open');
           document.body.style.overflow = '';
+          if (topbar) topbar.style.display = '';
           document.removeEventListener('keydown', handleKeydown);
           if (focusBeforeModal) focusBeforeModal.focus();
           modalImg.src = '';
