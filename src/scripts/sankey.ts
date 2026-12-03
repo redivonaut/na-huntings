@@ -317,7 +317,7 @@ export function drawSankey(container: HTMLElement, stats: Stats): void {
     const share = networkTotal ? (dc.v / networkTotal) * 100 : 0;
     bindTip(
       dcBar,
-      `${dc.name} data center`,
+      dc.name,
       `${dc.v} relayer${dc.v === 1 ? '' : 's'} · ${share.toFixed(1)}% of network`
     );
     svg.appendChild(dcBar);
