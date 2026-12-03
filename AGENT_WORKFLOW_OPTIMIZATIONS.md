@@ -489,4 +489,4 @@ svg.querySelectorAll('rect[data-tooltip]').forEach(rect => {
 - **Test with JS disabled** (`npm run test:e2e` covers this) — content must render
 - **Test reduced motion** — animations must disable cleanly
 - **Verify theme persistence** — check `localStorage` keys: `nahunts-theme-pref`, `nahunts-chat-filter`, `nahunts-directory-filter`
-- **Sheet changes = cache bust** — wait 5 min or use `?v=<timestamp>` for instant refresh during dev
+- **Sheet changes = cache bust** — wait 5 min or use `?v=<timestamp>` for instant refresh during dev# test
