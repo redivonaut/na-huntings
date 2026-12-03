@@ -23,6 +23,10 @@ function allowedApiMethods(request: Request): string {
   const pathname = new URL(request.url).pathname;
   if (pathname === '/api/join') return 'POST, OPTIONS';
   if (pathname === '/api/join-status' || pathname === '/api/relayers' || pathname === '/api/stats') return 'GET, OPTIONS';
+  if (pathname === '/api/comments') return 'GET, POST, OPTIONS';
+  if (pathname === '/api/comments/status') return 'GET, OPTIONS';
+  if (pathname.startsWith('/api/comments/')) return 'PATCH, OPTIONS';
+  if (pathname === '/api/moderation/pending') return 'GET, OPTIONS';
   return 'OPTIONS';
 }
 

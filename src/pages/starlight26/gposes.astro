@@ -768,6 +768,7 @@ const pageDescription =
               <form class="comment-form" id="comment-form">
                 <input type="text" id="comment-author" placeholder="Your name" maxlength="30" required />
                 <input type="text" id="comment-text" placeholder="Write a comment…" maxlength="200" required />
+                <input type="text" name="honeypot" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0" />
                 <button type="submit" aria-label="Post comment">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13" /><path d="M22 2l-7 13.9 7 11V9L22 2z" /></svg>
                 </button>
@@ -870,29 +871,50 @@ const pageDescription =
         }
       })();
 
-      /* ---------- Comments (persisted to localStorage) ---------- */
-      var COMMENTS_KEY = 'nahunts-gposes-comments';
+      /* ---------- Comments (via API) ---------- */
       var commentsByPhoto = {};
+      var commentsConfigured = null; // null = not yet checked, true/false after check
 
-      function loadComments() {
+      async function checkCommentsStatus() {
+        if (commentsConfigured !== null) return commentsConfigured;
         try {
-          var raw = localStorage.getItem(COMMENTS_KEY);
-          if (raw) commentsByPhoto = JSON.parse(raw);
+          var res = await fetch('/api/comments/status');
+          var data = await res.json();
+          commentsConfigured = data.configured === true;
+          return commentsConfigured;
+        } catch (e) {
+          commentsConfigured = false;
+          return false;
+        }
+      }
+
+      async function fetchComments(photoId) {
+        if (commentsConfigured === false) { commentsByPhoto[photoId] = []; return []; }
+        try {
+          var res = await fetch('/api/comments?photoId=' + encodeURIComponent(photoId));
+          var data = await res.json();
+          if (data.ok && Array.isArray(data.comments)) {
+            commentsByPhoto[photoId] = data.comments;
+            return data.comments;
+          }
         } catch (e) {}
+        commentsByPhoto[photoId] = [];
+        return [];
       }
-      function saveComments() {
-        try { localStorage.setItem(COMMENTS_KEY, JSON.stringify(commentsByPhoto)); } catch (e) {}
-      }
-      function getComments(photoId) {
-        return commentsByPhoto[photoId] || [];
-      }
-      function addComment(photoId, author, text) {
-        var comment = { author: author, text: text, at: Date.now() };
-        var list = getComments(photoId);
-        list.push(comment);
-        commentsByPhoto[photoId] = list;
-        saveComments();
-        return comment;
+
+      async function submitComment(photoId, author, text) {
+        if (commentsConfigured === false) return false;
+        try {
+          var res = await fetch('/api/comments', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ photoId: photoId, author: author, text: text, honeypot: '' })
+          });
+          var data = await res.json();
+          return data.ok === true;
+        } catch (e) {
+          return false;
+        }
       }
 
       /* ---------- Favorites (persisted to localStorage) ---------- */
@@ -928,7 +950,7 @@ const pageDescription =
         var dataEl = document.getElementById('gposes-data');
         var GPOSES = dataEl ? JSON.parse(dataEl.textContent || '[]') : [];
 
-        loadComments();
+        (async function () { await checkCommentsStatus(); })();
         loadFavorites();
 
         var modal = document.getElementById('modal');
@@ -1007,8 +1029,8 @@ const pageDescription =
           if (slideshowTimer) { clearInterval(slideshowTimer); slideshowTimer = null; }
         }
 
-        function renderComments(photoId) {
-          var list = getComments(photoId);
+        async function renderComments(photoId) {
+          var list = await fetchComments(photoId);
           commentsList.innerHTML = '';
           if (list.length === 0) {
             commentsList.style.display = 'none';
@@ -1113,15 +1135,16 @@ const pageDescription =
               resetTransform();
               updateFavButton(modalFavBtn, photo.id);
               renderComments(photo.id);
-              commentForm.onsubmit = function (e) {
+              commentForm.onsubmit = async function (e) {
                 e.preventDefault();
                 var author = commentAuthor.value.trim();
                 var text = commentText.value.trim();
                 if (!author || !text) return;
-                addComment(photo.id, author, text);
+                var ok = await submitComment(photo.id, author, text);
+                if (!ok) { showToast('Comment could not be sent. Please try again.'); return; }
                 commentAuthor.value = '';
                 commentText.value = '';
-                renderComments(photo.id);
+                await renderComments(photo.id);
               };
               focusBeforeModal = document.activeElement;
               modal.classList.add('is-open');
@@ -1155,15 +1178,16 @@ const pageDescription =
             };
 
             renderComments(photo.id);
-            commentForm.onsubmit = function (e) {
+            commentForm.onsubmit = async function (e) {
               e.preventDefault();
               var author = commentAuthor.value.trim();
               var text = commentText.value.trim();
               if (!author || !text) return;
-              addComment(photo.id, author, text);
+              var ok = await submitComment(photo.id, author, text);
+              if (!ok) { showToast('Comment could not be sent. Please try again.'); return; }
               commentAuthor.value = '';
               commentText.value = '';
-              renderComments(photo.id);
+              await renderComments(photo.id);
             };
 
             focusBeforeModal = document.activeElement;
