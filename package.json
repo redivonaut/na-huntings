@@ -18,7 +18,7 @@
     "test:e2e": "npm run build && playwright test",
     "analyze": "vite-bundle-analyzer dist",
     "analyze:ci": "vite-bundle-analyzer dist --threshold=200kb",
-    "lint": "eslint . --ext .ts,.tsx,.astro,.js,.json",
+    "lint": "eslint .",
     "lint:fix": "eslint . --ext .ts,.tsx,.astro,.js,.json --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
