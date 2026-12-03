@@ -28,7 +28,7 @@ npm run build        # Static output to dist/
 | Data       | Published Google Sheets CSV → multi-layer cache     |
 | Testing    | Vitest (unit), Playwright (E2E + visual regression) |
 
-**Key concept**: Static HTML at build time + client-side polling for live data (`/api/stats`, `/api/relayers` every 60s).
+**Key concept**: Static HTML at build time + client-side polling for live data (`/api/stats`, `/api/relayers` every 30-60s configurable).
 
 ---
 
@@ -42,7 +42,7 @@ src/
   lib/            api.ts (typed fetchers), schemas.ts (Zod), render-stats.ts (shared), logger.ts
   pages/          index.astro, relayers.astro, join.astro, starlight26.astro, 404.astro
   scripts/
-    features/     theme.ts, chat.ts, stats.ts, directory.ts, form.ts, marquee.ts, reveals.ts, download-diagram.ts, sw-register.ts
+    features/     theme.ts, chat.ts, stats.ts, directory.ts, form.ts, marquee.ts, reveals.ts, download-diagram.ts, sw-register.ts, hunt-layers.ts
     utils/        fetch.ts, storage.ts
     site.ts       Main entry — imports & initializes all features
     sankey.ts     Coverage Sankey diagram (D3-like, no deps)
@@ -95,6 +95,15 @@ All GET endpoints return `Cache-Control: public, max-age=300, s-maxage=300`.
 - `theme.ts` exports `initTheme()` — full implementation
 - `BaseLayout.astro` + `starlight26.astro` have inline no-flash scripts (should be consolidated)
 - Cycles: Auto → Light → Dark, persists to `localStorage` (`nahunts-theme-pref`)
+
+### 6. Hunt Layer Toggles
+
+`src/scripts/features/hunt-layers.ts` provides shared state for filtering:
+
+- S-rank (`srank`), Hunt train (`train`), Boss FATE (`boss`)
+- Used by: Network diagram, Relay format tags
+- Persists to `localStorage` (`nahunts-hunt-layers`)
+- `subscribe(listener)` for reactive updates
 
 ---
 
@@ -165,21 +174,42 @@ Edit `src/data/stats.ts` → `FALLBACK_STATS` object. Keep in sync with sheet.
 
 ## Key Files to Know
 
-| File                            | Purpose                                 |
-| ------------------------------- | --------------------------------------- |
-| `src/scripts/site.ts`           | Main JS entry point                     |
-| `src/lib/render-stats.ts`       | Shared stats rendering (Astro + client) |
-| `src/lib/schemas.ts`            | All Zod schemas                         |
-| `functions/lib/sheets.ts`       | Sheet fetching + caching logic          |
-| `functions/_middleware.ts`      | Security headers, CORS                  |
-| `public/sw.js`                  | Service worker (offline caching)        |
-| `.github/workflows/ci.yml`      | Parallel CI pipeline                    |
-| `.github/workflows/preview.yml` | PR preview deployments                  |
+| File                                  | Purpose                                 |
+| ------------------------------------- | --------------------------------------- |
+| `src/scripts/site.ts`                 | Main JS entry point                     |
+| `src/lib/render-stats.ts`             | Shared stats rendering (Astro + client) |
+| `src/lib/schemas.ts`                  | All Zod schemas                         |
+| `functions/lib/sheets.ts`             | Sheet fetching + caching logic          |
+| `functions/_middleware.ts`            | Security headers, CORS                  |
+| `public/sw.js`                        | Service worker (offline caching)        |
+| `.github/workflows/ci.yml`            | Parallel CI pipeline                    |
+| `.github/workflows/preview.yml`       | PR preview deployments                  |
+| `src/scripts/features/stats.ts`       | Polling config, live badge, stats API   |
+| `src/scripts/features/hunt-layers.ts` | Hunt-type layer toggle state            |
+
+---
+
+## New Features (Phase 3)
+
+### Polling Interval & Live Badge
+
+- Configurable 30-60s via `setPollInterval(ms)` / `getPollInterval()`
+- Persists to `localStorage` (`nahunts-poll-interval`)
+- AbortController cancels in-flight requests
+- Live badge shows "live" (<5 min) / "stale" (≥5 min)
+
+### Hunt-Type Layer Toggles
+
+- Three layers: S-rank, Hunt train, Boss FATE
+- Filters Network Diagram paths, Relay Format tags simultaneously
+- Shared state in `hunt-layers.ts` with `subscribe()` pattern
+- Persists to `localStorage`
 
 ---
 
 ## References
 
 - Full workflow docs: [GitHub Issue #32](https://github.com/redivonaut/na-huntings/issues/32)
+- Phase 3 issue: [GitHub Issue #5](https://github.com/redivonaut/na-huntings/issues/5)
 - Live site: https://na-hunt.ing
 - Sheet source: `2PACX-1vSv5FGJ6eijIRDTAgx8pOTiQY0qFCrVx395rsYTYqzYxaHraJ-Ndc47XQel7afLnpH8G-mpqEO5Qg4w`

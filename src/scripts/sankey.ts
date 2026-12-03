@@ -171,6 +171,14 @@ export function drawSankey(container: HTMLElement, stats: Stats): void {
   // fire; clear any tooltip left over from the previous diagram.
   if (tipEl) tipEl.hidden = true;
 
+  // Debug: log DC data for Sankey
+  if (import.meta.env.DEV) {
+    console.debug(
+      '[sankey] DC data:',
+      stats.byDc.map(d => ({ dc: d.dc, relayers: d.relayers, color: dcChartColor(d.dc) }))
+    );
+  }
+
   const svg = el('svg', {
     role: 'list',
     'aria-label':
@@ -317,7 +325,7 @@ export function drawSankey(container: HTMLElement, stats: Stats): void {
     const share = networkTotal ? (dc.v / networkTotal) * 100 : 0;
     bindTip(
       dcBar,
-      `${dc.name} data center`,
+      dc.name,
       `${dc.v} relayer${dc.v === 1 ? '' : 's'} · ${share.toFixed(1)}% of network`
     );
     svg.appendChild(dcBar);

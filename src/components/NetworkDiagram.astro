@@ -1,7 +1,5 @@
 ---
-import { NODES, LINKS, type GraphNode } from '../data/network';
-
-const links = LINKS;
+import { NODES, LINKS, type GraphNode, type GraphLink } from '../data/network';
 
 const markerFor = (dir: string) =>
   dir === 'in' ? 'url(#arrow-in)' : dir === 'external' ? 'url(#arrow-ext)' : 'url(#arrow-out)';
@@ -9,6 +7,74 @@ const markerFor = (dir: string) =>
 function textY(node: GraphNode, index: number) {
   return node.lines.length === 1 ? node.y : node.y + (index === 0 ? -7 : 9);
 }
+
+// Source IDs by hunt type
+const HUNT_TYPE_SOURCES: Record<string, string[]> = {
+  srank: ['s-rank'],
+  train: ['hunt-train'],
+  boss: ['boss-fate'],
+};
+
+// Determine which source nodes a link belongs to
+function getLinkHuntTypes(link: GraphLink): Set<string> {
+  const types = new Set<string>();
+  Object.entries(HUNT_TYPE_SOURCES).forEach(([type, ids]) => {
+    if (ids.includes(link.from)) types.add(type);
+    if (ids.includes(link.to)) types.add(type);
+  });
+  // External links: Discord -> hunt-train, Faloop -> s-rank/boss-fate
+  if (link.dir === 'external') {
+    if (link.from === 'discord' && link.to === 'hunt-train') types.add('train');
+    if (link.from === 'faloop' && (link.to === 's-rank' || link.to === 'boss-fate')) {
+      types.add(link.to === 's-rank' ? 'srank' : 'boss');
+    }
+    if (link.from === 'discord' && link.to === 'hub') types.add('train');
+    if (link.from === 'faloop' && link.to === 'hub') types.add('srank');
+    types.add('boss'); // Faloop -> hub also for boss
+  }
+  // Inbound links from worlds -> dc-in -> hub: inherit from source
+  if (link.dir === 'in' && !link.sub) {
+    // These are world -> dc-in and dc-in -> hub
+    // They should show if ANY hunt type is active
+    return new Set(['srank', 'train', 'boss']);
+  }
+  // Outbound links: always show if any hunt type active (they're the relay network output)
+  if (link.dir === 'out') {
+    return new Set(['srank', 'train', 'boss']);
+  }
+  return types;
+}
+
+// Filter nodes based on active hunt types and their connections
+function filterNodes(nodes: GraphNode[], activeLinks: GraphLink[]): GraphNode[] {
+  const connectedIds = new Set<string>();
+  activeLinks.forEach(l => {
+    connectedIds.add(l.from);
+    connectedIds.add(l.to);
+  });
+  // Always include hub and output nodes (they're the relay network core)
+  connectedIds.add('hub');
+  NODES.filter(n => n.kind === 'dc' && n.id.startsWith('dc-')).forEach(n => connectedIds.add(n.id));
+  NODES.filter(n => n.kind === 'world' && n.id.startsWith('out-world-')).forEach(n =>
+    connectedIds.add(n.id)
+  );
+  NODES.filter(n => n.kind === 'leaf').forEach(n => connectedIds.add(n.id));
+
+  return nodes.filter(n => connectedIds.has(n.id));
+}
+
+// Server-side: render with all layers active (for no-JS)
+const activeLayers = { srank: true, train: true, boss: true };
+
+function isLinkActive(link: GraphLink): boolean {
+  const types = getLinkHuntTypes(link);
+  if (types.size === 0) return true;
+  return [...types].some(t => activeLayers[t as keyof typeof activeLayers]);
+}
+
+const filteredLinks = LINKS.filter(isLinkActive);
+const filteredNodes = filterNodes(NODES, filteredLinks);
+const links = filteredLinks;
 ---
 
 <div class="diagram-scroll">
@@ -100,7 +166,7 @@ function textY(node: GraphNode, index: number) {
 
     <g class="nodes">
       {
-        NODES.map(node => (
+        filteredNodes.map(node => (
           <g class:list={['node', node.kind]} aria-label={node.note}>
             {node.kind === 'hub' && (
               <>
@@ -138,3 +204,148 @@ function textY(node: GraphNode, index: number) {
 <div class="diagram-actions">
   <button class="btn btn-sm btn-line" id="download-diagram" type="button">Download SVG</button>
 </div>
+
+<script is:inline>
+  import { NODES, LINKS } from '../data/network';
+  import { subscribe, getHuntLayers } from '../scripts/features/hunt-layers';
+
+  const HUNT_TYPE_SOURCES = {
+    srank: ['s-rank'],
+    train: ['hunt-train'],
+    boss: ['boss-fate'],
+  };
+
+  function getLinkHuntTypes(link) {
+    const types = new Set();
+    Object.entries(HUNT_TYPE_SOURCES).forEach(([type, ids]) => {
+      if (ids.includes(link.from)) types.add(type);
+      if (ids.includes(link.to)) types.add(type);
+    });
+    if (link.dir === 'external') {
+      if (link.from === 'discord' && link.to === 'hunt-train') types.add('train');
+      if (link.from === 'faloop' && (link.to === 's-rank' || link.to === 'boss-fate')) {
+        types.add(link.to === 's-rank' ? 'srank' : 'boss');
+      }
+      if (link.from === 'discord' && link.to === 'hub') types.add('train');
+      if (link.from === 'faloop' && link.to === 'hub') {
+        types.add('srank');
+        types.add('boss');
+      }
+    }
+    if (link.dir === 'in' && !link.sub) {
+      return new Set(['srank', 'train', 'boss']);
+    }
+    if (link.dir === 'out') {
+      return new Set(['srank', 'train', 'boss']);
+    }
+    return types;
+  }
+
+  function filterNodes(nodes, activeLinks) {
+    const connectedIds = new Set();
+    activeLinks.forEach(l => {
+      connectedIds.add(l.from);
+      connectedIds.add(l.to);
+    });
+    connectedIds.add('hub');
+    nodes
+      .filter(n => n.kind === 'dc' && n.id.startsWith('dc-'))
+      .forEach(n => connectedIds.add(n.id));
+    nodes
+      .filter(n => n.kind === 'world' && n.id.startsWith('out-world-'))
+      .forEach(n => connectedIds.add(n.id));
+    nodes.filter(n => n.kind === 'leaf').forEach(n => connectedIds.add(n.id));
+    return nodes.filter(n => connectedIds.has(n.id));
+  }
+
+  function isLinkActive(link, activeLayers) {
+    const types = getLinkHuntTypes(link);
+    if (types.size === 0) return true;
+    return [...types].some(t => activeLayers[t]);
+  }
+
+  function markerFor(dir) {
+    return dir === 'in'
+      ? 'url(#arrow-in)'
+      : dir === 'external'
+        ? 'url(#arrow-ext)'
+        : 'url(#arrow-out)';
+  }
+
+  function textY(node, index) {
+    return node.lines.length === 1 ? node.y : node.y + (index === 0 ? -7 : 9);
+  }
+
+  function renderDiagram(activeLayers) {
+    const svg = document.getElementById('network-diagram');
+    if (!svg) return;
+
+    const linksGroup = svg.querySelector('.links');
+    const nodesGroup = svg.querySelector('.nodes');
+    if (!linksGroup || !nodesGroup) return;
+
+    const filteredLinks = LINKS.filter(l => isLinkActive(l, activeLayers));
+    const filteredNodes = filterNodes(NODES, filteredLinks);
+
+    // Update links
+    linksGroup.innerHTML = '';
+    filteredLinks.forEach(link => {
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('class', ['link', link.dir, link.sub && 'sub'].filter(Boolean).join(' '));
+      path.setAttribute('d', link.d);
+      path.setAttribute('marker-end', markerFor(link.dir));
+      path.setAttribute('data-from', link.from);
+      path.setAttribute('data-to', link.to);
+      linksGroup.appendChild(path);
+    });
+
+    // Update nodes
+    nodesGroup.innerHTML = '';
+    filteredNodes.forEach(node => {
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      g.setAttribute('class', ['node', node.kind].join(' '));
+      g.setAttribute('aria-label', node.note);
+
+      if (node.kind === 'hub') {
+        const ring1 = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        ring1.setAttribute('class', 'hub-ring ring-1');
+        ring1.setAttribute('cx', String(node.x));
+        ring1.setAttribute('cy', String(node.y));
+        ring1.setAttribute('r', '105');
+        g.appendChild(ring1);
+        const ring2 = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        ring2.setAttribute('class', 'hub-ring ring-2');
+        ring2.setAttribute('cx', String(node.x));
+        ring2.setAttribute('cy', String(node.y));
+        ring2.setAttribute('r', '92');
+        g.appendChild(ring2);
+      }
+
+      const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      circle.setAttribute('cx', String(node.x));
+      circle.setAttribute('cy', String(node.y));
+      circle.setAttribute('r', String(node.r));
+      if (node.kind === 'hub') circle.setAttribute('class', 'hub-core');
+      circle.setAttribute('filter', node.kind === 'hub' ? 'url(#hub-glow)' : 'url(#node-depth)');
+      g.appendChild(circle);
+
+      node.lines.forEach((line, i) => {
+        const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        text.setAttribute('x', String(node.x));
+        text.setAttribute('y', String(textY(node, i)));
+        text.textContent = line;
+        g.appendChild(text);
+      });
+
+      nodesGroup.appendChild(g);
+    });
+  }
+
+  // Subscribe to hunt layer changes
+  subscribe(state => {
+    renderDiagram(state);
+  });
+
+  // Initial render with current state
+  renderDiagram(getHuntLayers());
+</script>
