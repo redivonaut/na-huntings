@@ -449,6 +449,37 @@ const pageDescription =
         border-color: var(--accent);
         color: var(--accent);
       }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.4rem;
+        padding: 0.5rem 0.85rem;
+        font-family: var(--mono);
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        text-decoration: none;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: var(--surface);
+        color: var(--text);
+        cursor: pointer;
+        transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+      }
+      .btn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .btn-secondary {
+        border-color: var(--line);
+        color: var(--muted);
+      }
+      .btn-secondary:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
 
       .status-pill {
         display: inline-block;
@@ -1199,7 +1230,6 @@ const pageDescription =
           trains from December 18 through Christmas Day. Come join us and receive Starlight gifts
           from our volunteers!
         </p>
-        <a href="/starlight26/gposes/" class="btn">View Starlight Photos</a>
 
         <div class="countdown">
           <p class="countdown-title">Countdown</p>
@@ -1233,12 +1263,14 @@ const pageDescription =
           <p class="sr-only" data-countdown-note>
             The first train departs Friday, December 18 at 9:00 AM Atlantic time.
           </p>
-          <a href="/starlight26/schedule.ics" class="guide-link" download style="margin-top: 1rem; display: inline-block;">
-            Download Calendar
-          </a>
-          <button class="action-btn" type="button" id="remind-btn" style="margin-top: 0.75rem; width: 100%; padding: 0.4rem; font-size: 0.75rem;">
-            Enable Train Reminders
-          </button>
+          <div style="display: flex; gap: 0.5rem; margin-top: 1.1rem; flex-wrap: wrap;">
+            <a href="/starlight26/schedule.ics" class="btn" download style="flex: 1; min-width: 130px; font-size: 0.68rem; padding: 0.45rem 0.6rem;">
+              Download Calendar
+            </a>
+            <button class="btn btn-secondary" type="button" id="remind-btn" style="flex: 1; min-width: 130px; font-size: 0.68rem; padding: 0.45rem 0.6rem;">
+              Enable Reminders
+            </button>
+          </div>
         </div>
       </section>
 
