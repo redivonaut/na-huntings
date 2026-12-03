@@ -1377,10 +1377,6 @@ const pageDescription =
                       })}
                       <td>
                         <div class="action-btns">
-                          <button class="action-btn copy-btn" type="button" title="Copy train details for Discord" data-copy-slot>
-                            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-                            <span class="sr-only">Copy train details</span>
-                          </button>
                           <button class="action-btn attend-btn" type="button" title="Mark train as attended" data-attend-slot>
                             <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
                             <span class="sr-only">Mark as attended</span>
@@ -1833,7 +1829,6 @@ const pageDescription =
         document.querySelectorAll('tr.slot').forEach(function(row) {
           var slotKey = row.getAttribute('data-slot');
           var attendBtn = row.querySelector('[data-attend-slot]');
-          var copyBtn = row.querySelector('[data-copy-slot]');
           if (!slotKey) return;
 
           var isAttended = attended.indexOf(slotKey) !== -1;
@@ -1856,28 +1851,6 @@ const pageDescription =
               }
               saveAttended(attended);
               updateTally();
-            });
-          }
-
-          if (copyBtn) {
-            copyBtn.addEventListener('click', function() {
-              var dayRow = row.closest('details.day');
-              var timeEl = dayRow ? dayRow.querySelector('time[datetime]') : null;
-              var dayLabel = timeEl ? timeEl.textContent : '';
-              var when = row.getAttribute('data-when') || '';
-              var world = row.getAttribute('data-world') || 'TBA';
-              var conductor = row.getAttribute('data-conductor') || 'TBA';
-              var expansions = row.getAttribute('data-expansions') || 'TBA';
-              var text = '🎄 Starlight 2026 Train: ' + dayLabel + ' (' + when + ') | World: ' + world + ' | Conductor: ' + conductor + ' | Expansions: ' + expansions;
-              
-              navigator.clipboard.writeText(text).then(function() {
-                copyBtn.title = 'Copied!';
-                window.setTimeout(function() {
-                  copyBtn.title = 'Copy train details for Discord';
-                }, 2000);
-              }).catch(function() {
-                copyBtn.title = 'Error';
-              });
             });
           }
         });
