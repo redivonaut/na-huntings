@@ -1,12 +1,11 @@
 /* Join/contact form handling and delivery status. */
-import { fetchJson } from '../utils/fetch';
+import { fetchJoinStatus, submitJoinForm } from '../../lib/api';
 
 export function initForm(): void {
   const joinStatus = document.getElementById('join-status');
   if (joinStatus) {
-    fetchJson('/api/join-status')
-      .then((data) => {
-        const info = data as { configured?: boolean };
+    fetchJoinStatus()
+      .then((info) => {
         joinStatus.className = 'join-status ' + (info.configured ? 'ok' : 'warn');
         joinStatus.textContent = info.configured
           ? 'Form delivery is configured. Your submission goes straight to the network team.'
@@ -34,25 +33,7 @@ export function initForm(): void {
       const data = Object.fromEntries(new FormData(joinForm).entries());
       const controller = new AbortController();
       timer = window.setTimeout(() => controller.abort(), 10000);
-      let res: Response;
-      try {
-        res = await fetch('/api/join', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(data),
-          signal: controller.signal,
-        });
-      } catch (err) {
-        if (err instanceof DOMException && err.name === 'AbortError') throw err;
-        throw new Error('Something went wrong.');
-      }
-      let result: { ok?: boolean; error?: string } | null = null;
-      try {
-        result = (await res.json()) as { ok?: boolean; error?: string } | null;
-      } catch {
-        result = null;
-      }
-      if (!res.ok || !result?.ok) throw new Error(result?.error || 'Something went wrong.');
+      await submitJoinForm(data as Record<string, string>);
       if (status) {
         status.className = 'form-status success';
         status.textContent = 'Thanks — your submission has been received. A network leader will be in touch.';

@@ -18,7 +18,7 @@ describe('/api/stats', () => {
 
   it('parses totals, data-center summaries, and per-world rows', async () => {
     vi.mocked(fetchSheetCsv).mockResolvedValue(statsCsv);
-    const res = await onRequestGet();
+    const res = await onRequestGet({ env: {} });
     expect(res.status).toBe(200);
     expect(res.headers.get('Content-Type')).toContain('application/json');
     expect(res.headers.get('Cache-Control')).toContain('max-age=300');
@@ -33,10 +33,10 @@ describe('/api/stats', () => {
 
   it('returns non-2xx when the sheet is unavailable or cannot be parsed', async () => {
     vi.mocked(fetchSheetCsv).mockResolvedValue(null);
-    expect((await onRequestGet()).status).toBe(502);
+    expect((await onRequestGet({ env: {} })).status).toBe(502);
 
     vi.mocked(fetchSheetCsv).mockResolvedValue('nothing useful');
-    expect((await onRequestGet()).status).toBe(502);
+    expect((await onRequestGet({ env: {} })).status).toBe(502);
   });
 });
 
