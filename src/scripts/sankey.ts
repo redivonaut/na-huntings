@@ -171,6 +171,12 @@ export function drawSankey(container: HTMLElement, stats: Stats): void {
   // fire; clear any tooltip left over from the previous diagram.
   if (tipEl) tipEl.hidden = true;
 
+  // Debug: log DC data for Sankey
+  console.debug(
+    '[sankey] DC data:',
+    stats.byDc.map(d => ({ dc: d.dc, relayers: d.relayers, color: dcChartColor(d.dc) }))
+  );
+
   const svg = el('svg', {
     role: 'list',
     'aria-label':

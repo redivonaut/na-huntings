@@ -63,7 +63,9 @@ export function renderDcCards(byDc: DcStat[], worlds: WorldStat[]): string {
 
 /** Render donut gradient style */
 export function renderDonutStyle(byDc: DcStat[]): string {
-  return `background:${donutGradient(sortByDc(byDc))}`;
+  const gradient = donutGradient(sortByDc(byDc));
+  console.debug('[render-stats] donut gradient:', gradient);
+  return `background:${gradient}`;
 }
 
 /** Apply stats to DOM (client-side live updates) */
@@ -86,7 +88,13 @@ export function applyStatsToDOM(data: {
   setText('donut-total', data.totalRelayers);
 
   const donut = document.getElementById('donut');
-  if (donut) donut.style.background = renderDonutStyle(data.byDc);
+  if (donut) {
+    const gradient = renderDonutStyle(data.byDc);
+    console.debug('[applyStatsToDOM] updating donut background:', gradient);
+    donut.style.background = gradient;
+  } else {
+    console.warn('[applyStatsToDOM] donut element not found');
+  }
 
   const legend = document.getElementById('donut-legend');
   if (legend) legend.innerHTML = renderDonutLegend(data.byDc);

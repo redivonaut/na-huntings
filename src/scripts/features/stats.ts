@@ -68,6 +68,11 @@ async function loadStats(): Promise<void> {
       const key = JSON.stringify(data.byDc) + JSON.stringify(data.worlds);
       if (key !== drawKey) {
         drawKey = key;
+        // Debug: log DC names and colors for donut/Sankey
+        console.debug(
+          '[stats] DC data for charts:',
+          data.byDc.map(d => ({ dc: d.dc, color: d.dc.toLowerCase().replace(/[^a-z]/g, '') }))
+        );
         drawSankey(sankeyEl, data);
       }
     }
