@@ -106,8 +106,16 @@ jobs:
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
 
+      - name: Start static server
+        run: npx serve dist -l 4321 &
+        env:
+          PORT: 4321
+
+      - name: Wait for server
+        run: sleep 3
+
       - name: Behavioral accessibility smoke checks
-        run: npx playwright test --project=chromium --grep-invert="visual-regression"
+        run: npx playwright test --grep-invert="visual-regression"
 
       - name: Check diff whitespace
         run: git diff --check
@@ -147,8 +155,16 @@ jobs:
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
 
+      - name: Start static server
+        run: npx serve dist -l 4321 &
+        env:
+          PORT: 4321
+
+      - name: Wait for server
+        run: sleep 3
+
       - name: Update visual regression snapshots
-        run: npx playwright test --project=chromium --grep="visual-regression" --update-snapshots
+        run: npx playwright test --grep="visual-regression" --update-snapshots
 
       - name: Commit updated snapshots
         uses: stefanzweifel/git-auto-commit-action@v5
