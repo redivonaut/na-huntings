@@ -61,11 +61,11 @@ export function renderDcCards(byDc: DcStat[], worlds: WorldStat[]): string {
     .join('');
 }
 
-/** Render donut gradient style */
+/** Render donut gradient style (conic-gradient string only) */
 export function renderDonutStyle(byDc: DcStat[]): string {
   const gradient = donutGradient(sortByDc(byDc));
   console.debug('[render-stats] donut gradient:', gradient);
-  return `background:${gradient}`;
+  return gradient;
 }
 
 /** Apply stats to DOM (client-side live updates) */
