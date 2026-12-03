@@ -1225,12 +1225,31 @@ const pageDescription =
           if (favBtn) {
             favBtn.addEventListener('click', function (ev) {
               ev.stopPropagation();
-              toggleFavorite(GPOSES[i].id);
-              updateFavButton(favBtn, GPOSES[i].id);
-              updateFavButton(modalFavBtn, GPOSES[i].id);
+              ev.preventDefault();
+              var photoId = GPOSES[i] && GPOSES[i].id;
+              if (!photoId) return;
+              toggleFavorite(photoId);
+              updateFavButton(favBtn, photoId);
+              updateFavButton(modalFavBtn, photoId);
             });
             updateFavButton(favBtn, GPOSES[i].id);
           }
+        });
+
+        // Event-delegation fallback: handle fav clicks at the grid level too,
+        // so the heart button works even if per-item handlers failed to attach.
+        document.querySelector('.grid').addEventListener('click', function (ev) {
+          var btn = ev.target.closest('.fav-btn');
+          if (!btn) return;
+          ev.stopPropagation();
+          ev.preventDefault();
+          var item = btn.closest('.grid-item');
+          if (!item) return;
+          var idx = parseInt(item.getAttribute('data-index'), 10);
+          if (!GPOSES[idx]) return;
+          toggleFavorite(GPOSES[idx].id);
+          updateFavButton(btn, GPOSES[idx].id);
+          updateFavButton(modalFavBtn, GPOSES[idx].id);
         });
 
         closeBtn.addEventListener('click', closeModal);
@@ -1311,43 +1330,6 @@ const pageDescription =
 
         // Prevent image drag-default
         modalImg.addEventListener('dragstart', function (e) { e.preventDefault(); });
-      })();
-      /* ---------- Search + category filter for grid ---------- */
-      (function () {
-        var searchInput = document.getElementById('search-input');
-        var filterBtns = document.querySelectorAll('.filter-btn');
-        var items = document.querySelectorAll('.grid-item');
-        var activeFilter = 'all';
-
-        function matchesSearch(item, term) {
-          if (!term) return true;
-          var text = (item.getAttribute('aria-label') || '').toLowerCase();
-          return text.indexOf(term.toLowerCase()) !== -1;
-        }
-        function applyFilters() {
-          var term = searchInput ? searchInput.value : '';
-          items.forEach(function (item) {
-            var catMatch = activeFilter === 'all' || item.getAttribute('data-category') === activeFilter;
-            var searchMatch = matchesSearch(item, term);
-            item.style.display = (catMatch && searchMatch) ? '' : 'none';
-          });
-        }
-
-        filterBtns.forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            var filter = btn.getAttribute('data-filter');
-            filterBtns.forEach(function (b) {
-              var active = b.getAttribute('data-filter') === filter;
-              b.setAttribute('aria-pressed', String(active));
-            });
-            activeFilter = filter;
-            applyFilters();
-          });
-        });
-
-        if (searchInput) {
-          searchInput.addEventListener('input', applyFilters);
-        }
       })();
 
       /* ---------- Lazy-load grid images with fade-in ---------- */
