@@ -2458,10 +2458,34 @@ const pageDescription =
         downloadBtn.addEventListener('click', function () {
           var photo = GPOSES[currentIndex];
           if (!photo) return;
-          var a = document.createElement('a');
-          a.href = photo.src;
-          a.download = photo.title.replace(/\s+/g, '_') + '.webp';
-          a.click();
+          var filename = photo.title.replace(/\s+/g, '_') + '.webp';
+          // Download via a blob URL so the title-based filename wins even
+          // when the static server sends its own Content-Disposition
+          // (e.g. `serve` in CI sends filename="<src basename>").
+          fetch(photo.src)
+            .then(function (res) {
+              return res.blob();
+            })
+            .then(function (blob) {
+              var url = URL.createObjectURL(blob);
+              var a = document.createElement('a');
+              a.href = url;
+              a.download = filename;
+              document.body.appendChild(a);
+              a.click();
+              a.remove();
+              setTimeout(function () {
+                URL.revokeObjectURL(url);
+              }, 1000);
+            })
+            .catch(function () {
+              var a = document.createElement('a');
+              a.href = photo.src;
+              a.download = filename;
+              document.body.appendChild(a);
+              a.click();
+              a.remove();
+            });
         });
         copyBtn.addEventListener('click', function () {
           var photo = GPOSES[currentIndex];
@@ -2552,10 +2576,12 @@ const pageDescription =
           ty = startTy + (e.clientY - startY);
           applyTransform();
         }
-        function endDrag() {
+        function endDrag(e) {
           isDragging = false;
           modalContainer.classList.remove('is-grabbing');
-          modalContainer.releasePointerCapture((e && e.pointerId) || 0);
+          if (e && modalContainer.hasPointerCapture(e.pointerId)) {
+            modalContainer.releasePointerCapture(e.pointerId);
+          }
         }
         modalContainer.addEventListener('pointerdown', startDrag);
         window.addEventListener('pointermove', moveDrag);
