@@ -6,9 +6,9 @@ import { initDirectory } from './features/directory';
 import { initForm } from './features/form';
 import { initReveals } from './features/reveals';
 import { initMarquee } from './features/marquee';
-import { downloadDiagram } from './features/download-diagram';
 import { registerSW } from './features/sw-register';
 import { initHuntLayerToggles } from './features/hunt-layers';
+import { initNetworkDiagram } from './features/network-diagram';
 
 // Initialize theme first (also runs inline in BaseLayout for no-flash)
 initTheme();
@@ -20,9 +20,9 @@ initDirectory();
 initForm();
 initReveals();
 initMarquee();
-downloadDiagram();
 registerSW();
 initHuntLayerToggles();
+initNetworkDiagram();
 
 /* Relay format tag selection (simple, no separate module needed) */
 document.querySelectorAll<HTMLElement>('.tag-group').forEach(group => {

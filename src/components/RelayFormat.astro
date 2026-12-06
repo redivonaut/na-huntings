@@ -60,26 +60,3 @@ const label = (w: (typeof WORLDS)[number]) => (fullNames.has(w.name) ? w.name : 
   </div>
   <ChatCard title="Example relays" className="format-chat" />
 </div>
-
-<script is:inline>
-  import { subscribe, getHuntLayers } from '../scripts/features/hunt-layers';
-
-  // Subscribe to hunt layer changes to update tag buttons
-  subscribe(state => {
-    document.querySelectorAll('[data-hunt-layer]').forEach(btn => {
-      const type = btn.dataset.huntLayer;
-      if (!type) return;
-      btn.classList.toggle('active', state[type]);
-      btn.setAttribute('aria-pressed', String(state[type]));
-    });
-  });
-
-  // Initialize with current state
-  const initialState = getHuntLayers();
-  document.querySelectorAll('[data-hunt-layer]').forEach(btn => {
-    const type = btn.dataset.huntLayer;
-    if (!type) return;
-    btn.classList.toggle('active', initialState[type]);
-    btn.setAttribute('aria-pressed', String(initialState[type]));
-  });
-</script>

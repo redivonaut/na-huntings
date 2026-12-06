@@ -1,351 +1,149 @@
 ---
-import { NODES, LINKS, type GraphNode, type GraphLink } from '../data/network';
+import { NODES, LINKS, VIEW_BOX, VIEW_RECT } from '../data/network';
 
-const markerFor = (dir: string) =>
-  dir === 'in' ? 'url(#arrow-in)' : dir === 'external' ? 'url(#arrow-ext)' : 'url(#arrow-out)';
+// One simple left-to-right story (see src/data/network.ts):
+//   Source -> World & DC LS -> NA Relay Network -> the 4 data centers
+// The SVG is rendered once, statically. JavaScript only adds decoration on
+// top (travelling packets, hover highlighting, and
+// dimming a source when its hunt-type toggle is off) — it never rebuilds the diagram,
+// so the no-JS and reduced-motion versions are the same clean picture.
 
-function textY(node: GraphNode, index: number) {
-  return node.lines.length === 1 ? node.y : node.y + (index === 0 ? -7 : 9);
-}
-
-// Source IDs by hunt type
-const HUNT_TYPE_SOURCES: Record<string, string[]> = {
-  srank: ['s-rank'],
-  train: ['hunt-train'],
-  boss: ['boss-fate'],
+const HUNT_CLASS: Record<string, string> = {
+  srank: 'type-s',
+  train: 'type-train',
+  boss: 'type-boss',
 };
 
-// Determine which source nodes a link belongs to
-function getLinkHuntTypes(link: GraphLink): Set<string> {
-  const types = new Set<string>();
-  Object.entries(HUNT_TYPE_SOURCES).forEach(([type, ids]) => {
-    if (ids.includes(link.from)) types.add(type);
-    if (ids.includes(link.to)) types.add(type);
-  });
-  // External links: Discord -> hunt-train, Faloop -> s-rank/boss-fate
-  if (link.dir === 'external') {
-    if (link.from === 'discord' && link.to === 'hunt-train') types.add('train');
-    if (link.from === 'faloop' && (link.to === 's-rank' || link.to === 'boss-fate')) {
-      types.add(link.to === 's-rank' ? 'srank' : 'boss');
-    }
-    if (link.from === 'discord' && link.to === 'hub') types.add('train');
-    if (link.from === 'faloop' && link.to === 'hub') types.add('srank');
-    types.add('boss'); // Faloop -> hub also for boss
-  }
-  // Inbound links from worlds -> dc-in -> hub: inherit from source
-  if (link.dir === 'in' && !link.sub) {
-    // These are world -> dc-in and dc-in -> hub
-    // They should show if ANY hunt type is active
-    return new Set(['srank', 'train', 'boss']);
-  }
-  // Outbound links: always show if any hunt type active (they're the relay network output)
-  if (link.dir === 'out') {
-    return new Set(['srank', 'train', 'boss']);
-  }
-  return types;
-}
-
-// Filter nodes based on active hunt types and their connections
-function filterNodes(nodes: GraphNode[], activeLinks: GraphLink[]): GraphNode[] {
-  const connectedIds = new Set<string>();
-  activeLinks.forEach(l => {
-    connectedIds.add(l.from);
-    connectedIds.add(l.to);
-  });
-  // Always include hub and output nodes (they're the relay network core)
-  connectedIds.add('hub');
-  NODES.filter(n => n.kind === 'dc' && n.id.startsWith('dc-')).forEach(n => connectedIds.add(n.id));
-  NODES.filter(n => n.kind === 'world' && n.id.startsWith('out-world-')).forEach(n =>
-    connectedIds.add(n.id)
-  );
-  NODES.filter(n => n.kind === 'leaf').forEach(n => connectedIds.add(n.id));
-
-  return nodes.filter(n => connectedIds.has(n.id));
-}
-
-// Server-side: render with all layers active (for no-JS)
-const activeLayers = { srank: true, train: true, boss: true };
-
-function isLinkActive(link: GraphLink): boolean {
-  const types = getLinkHuntTypes(link);
-  if (types.size === 0) return true;
-  return [...types].some(t => activeLayers[t as keyof typeof activeLayers]);
-}
-
-const filteredLinks = LINKS.filter(isLinkActive);
-const filteredNodes = filterNodes(NODES, filteredLinks);
-const links = filteredLinks;
+// No arrowheads anywhere: direction is shown by the moving dashes and the
+// travelling packets instead.
+const nodeClass = (kind: string, huntType?: string, dc?: string, platform?: string) =>
+  [
+    'node',
+    kind,
+    huntType ? HUNT_CLASS[huntType] : undefined,
+    dc ? `dc-${dc}` : undefined,
+    platform ? `platform-${platform}` : undefined,
+  ]
+    .filter(Boolean)
+    .join(' ');
 ---
 
 <div class="diagram-scroll">
   <svg
     class="network-diagram"
     id="network-diagram"
-    viewBox="0 0 1100 620"
-    role="img"
-    aria-label="Directed network: S ranks, hunt trains, Boss FATEs, Discord and Faloop feed the central NA Relay Network, which fans relays out through four data centers to worlds and their local channels"
+    viewBox={VIEW_BOX}
+    role="group"
+    aria-label="How a hunt report moves: an S rank, hunt train or Boss FATE — or a report spotted on Discord or Faloop — is picked up by World and data center linkshell relayers, passes to the central NA Relay Network, then fans out to Aether, Crystal, Dynamis and Primal"
   >
+    <title>Source → World &amp; DC LS → NA Relay Network → the four data centers</title>
+    <desc>
+      A hunt report starts as an S rank, a hunt train or a Boss FATE, or is spotted on Discord or
+      Faloop. The World &amp; DC linkshell relays it to the NA Relay Network hub, which fans it out
+      to Aether, Crystal, Dynamis and Primal.
+    </desc>
+
     <defs>
       <pattern id="net-dots" width="26" height="26" patternUnits="userSpaceOnUse">
         <circle class="net-dot" cx="2" cy="2" r="1"></circle>
       </pattern>
-      <marker
-        id="arrow-in"
-        viewBox="0 0 10 10"
-        refX="9"
-        refY="5"
-        markerWidth="7"
-        markerHeight="7"
-        orient="auto"
-      >
-        <path class="arrow-in-head" d="M0 0 L10 5 L0 10 Z"></path>
-      </marker>
-      <marker
-        id="arrow-ext"
-        viewBox="0 0 10 10"
-        refX="9"
-        refY="5"
-        markerWidth="7"
-        markerHeight="7"
-        orient="auto"
-      >
-        <path class="arrow-ext-head" d="M0 0 L10 5 L0 10 Z"></path>
-      </marker>
-      <marker
-        id="arrow-out"
-        viewBox="0 0 10 10"
-        refX="9"
-        refY="5"
-        markerWidth="7"
-        markerHeight="7"
-        orient="auto"
-      >
-        <path class="arrow-out-head" d="M0 0 L10 5 L0 10 Z"></path>
-      </marker>
-      <filter id="hub-glow" x="-60%" y="-60%" width="220%" height="220%">
-        <feGaussianBlur stdDeviation="8" result="blur"></feGaussianBlur>
-        <feMerge>
-          <feMergeNode in="blur"></feMergeNode>
-          <feMergeNode in="SourceGraphic"></feMergeNode>
-        </feMerge>
-      </filter>
-      <filter id="node-depth" x="-40%" y="-40%" width="180%" height="180%">
-        <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity="0.35"
-        ></feDropShadow>
-      </filter>
-      <linearGradient id="grad-in" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0" stop-color="#bc6c25"></stop>
-        <stop offset="1" stop-color="#dda15e"></stop>
-      </linearGradient>
-      <linearGradient id="grad-out" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0" stop-color="#606c38"></stop>
-        <stop offset="1" stop-color="#dda15e"></stop>
-      </linearGradient>
-      <linearGradient id="grad-ext" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0" stop-color="#7a5c78"></stop>
-        <stop offset="1" stop-color="#bc6c25"></stop>
-      </linearGradient>
+      <radialGradient id="hub-grad" cx="35%" cy="30%" r="85%">
+        <stop offset="0%" stop-color="#a66a20"></stop>
+        <stop offset="100%" stop-color="#8a4b15"></stop>
+      </radialGradient>
+      <radialGradient id="hub-ambient-grad" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" style="stop-color:var(--accent)" stop-opacity="0.32"></stop>
+        <stop offset="100%" style="stop-color:var(--accent)" stop-opacity="0"></stop>
+      </radialGradient>
     </defs>
 
-    <rect class="net-background" x="0" y="0" width="1100" height="620" fill="url(#net-dots)"></rect>
-    <circle class="hub-ambient" cx={530} cy={310} r="150"></circle>
+    <rect
+      class="net-background"
+      x={VIEW_RECT.x}
+      y={VIEW_RECT.y}
+      width={VIEW_RECT.width}
+      height={VIEW_RECT.height}
+      fill="url(#net-dots)"
+    ></rect>
 
     <g class="links">
-      {
-        links.map(link => (
+      {LINKS.map(link => (
+        <>
           <path
-            class:list={['link', link.dir, link.sub && 'sub']}
+            class:list={['link-base', link.dir, link.dc && `dc-${link.dc}`]}
             d={link.d}
-            marker-end={markerFor(link.dir)}
             data-from={link.from}
             data-to={link.to}
+            data-hunt-type={link.huntType}
+            data-dc={link.dc}
           />
-        ))
-      }
+          <path
+            id={link.id}
+            class:list={['link', 'flow', link.dir, link.dc && `dc-${link.dc}`]}
+            d={link.d}
+            data-from={link.from}
+            data-to={link.to}
+            data-hunt-type={link.huntType}
+            data-dc={link.dc}
+          />
+        </>
+      ))}
     </g>
+
+    <g class="packets" aria-hidden="true"></g>
 
     <g class="nodes">
-      {
-        filteredNodes.map(node => (
-          <g class:list={['node', node.kind]} aria-label={node.note}>
-            {node.kind === 'hub' && (
-              <>
-                <circle class="hub-ring ring-1" cx={node.x} cy={node.y} r="105" />
-                <circle class="hub-ring ring-2" cx={node.x} cy={node.y} r="92" />
-              </>
-            )}
-            <circle
-              class={node.kind === 'hub' ? 'hub-core' : undefined}
-              cx={node.x}
-              cy={node.y}
-              r={node.r}
-              filter={node.kind === 'hub' ? 'url(#hub-glow)' : 'url(#node-depth)'}
+      {NODES.map(node => (
+        <g
+          class={nodeClass(
+            node.kind,
+            node.huntType,
+            node.dc,
+            node.kind === 'platform' ? node.id : undefined
+          )}
+          tabindex="0"
+          role="img"
+          aria-label={node.note}
+          data-node={node.id}
+          data-hunt-type={node.huntType}
+          data-dc={node.dc}
+        >
+          <title>{node.note}</title>
+          {node.kind === 'hub' && (
+            <>
+              <circle class="hub-ambient" cx={node.x} cy={node.y} r={node.r + 40} />
+              <circle class="hub-orbit-track" cx={node.x} cy={node.y} r={node.r + 22} />
+              <circle class="hub-ring pulse-a" cx={node.x} cy={node.y} r={node.r + 14} />
+              <circle class="hub-core" cx={node.x} cy={node.y} r={node.r} />
+              <circle class="hub-focus-ring" cx={node.x} cy={node.y} r={node.r + 8} />
+            </>
+          )}
+          {node.kind !== 'hub' && (
+            <rect
+              class="node-shape"
+              x={node.x - node.w / 2}
+              y={node.y - node.h / 2}
+              width={node.w}
+              height={node.h}
+              rx={node.kind === 'local' ? 18 : node.h / 2}
             />
-            {node.lines.map((line, i) => (
-              <text x={node.x} y={textY(node, i)}>
-                {line}
-              </text>
-            ))}
-          </g>
-        ))
-      }
-    </g>
-
-    <g class="net-legend mono">
-      <path class="link in" d="M40 600 L74 600"></path><text x="84" y="604">INBOUND REPORT</text>
-      <path class="link external" d="M270 600 L304 600"></path><text x="314" y="604"
-        >EXTERNAL SOURCE</text
-      >
-      <path class="link out" d="M520 600 L554 600"></path><text x="564" y="604">OUTBOUND RELAY</text
-      >
+          )}
+          {node.lines.map((line, i) => (
+            <text
+              class="node-text"
+              x={node.x}
+              y={node.lines.length === 1 ? node.y : node.y + (i === 0 ? -11 : 12)}
+            >
+              {line}
+            </text>
+          ))}
+        </g>
+      ))}
     </g>
   </svg>
 </div>
-<div class="diagram-actions">
-  <button class="btn btn-sm btn-line" id="download-diagram" type="button">Download SVG</button>
-</div>
 
-<script is:inline>
-  import { NODES, LINKS } from '../data/network';
-  import { subscribe, getHuntLayers } from '../scripts/features/hunt-layers';
-
-  const HUNT_TYPE_SOURCES = {
-    srank: ['s-rank'],
-    train: ['hunt-train'],
-    boss: ['boss-fate'],
-  };
-
-  function getLinkHuntTypes(link) {
-    const types = new Set();
-    Object.entries(HUNT_TYPE_SOURCES).forEach(([type, ids]) => {
-      if (ids.includes(link.from)) types.add(type);
-      if (ids.includes(link.to)) types.add(type);
-    });
-    if (link.dir === 'external') {
-      if (link.from === 'discord' && link.to === 'hunt-train') types.add('train');
-      if (link.from === 'faloop' && (link.to === 's-rank' || link.to === 'boss-fate')) {
-        types.add(link.to === 's-rank' ? 'srank' : 'boss');
-      }
-      if (link.from === 'discord' && link.to === 'hub') types.add('train');
-      if (link.from === 'faloop' && link.to === 'hub') {
-        types.add('srank');
-        types.add('boss');
-      }
-    }
-    if (link.dir === 'in' && !link.sub) {
-      return new Set(['srank', 'train', 'boss']);
-    }
-    if (link.dir === 'out') {
-      return new Set(['srank', 'train', 'boss']);
-    }
-    return types;
-  }
-
-  function filterNodes(nodes, activeLinks) {
-    const connectedIds = new Set();
-    activeLinks.forEach(l => {
-      connectedIds.add(l.from);
-      connectedIds.add(l.to);
-    });
-    connectedIds.add('hub');
-    nodes
-      .filter(n => n.kind === 'dc' && n.id.startsWith('dc-'))
-      .forEach(n => connectedIds.add(n.id));
-    nodes
-      .filter(n => n.kind === 'world' && n.id.startsWith('out-world-'))
-      .forEach(n => connectedIds.add(n.id));
-    nodes.filter(n => n.kind === 'leaf').forEach(n => connectedIds.add(n.id));
-    return nodes.filter(n => connectedIds.has(n.id));
-  }
-
-  function isLinkActive(link, activeLayers) {
-    const types = getLinkHuntTypes(link);
-    if (types.size === 0) return true;
-    return [...types].some(t => activeLayers[t]);
-  }
-
-  function markerFor(dir) {
-    return dir === 'in'
-      ? 'url(#arrow-in)'
-      : dir === 'external'
-        ? 'url(#arrow-ext)'
-        : 'url(#arrow-out)';
-  }
-
-  function textY(node, index) {
-    return node.lines.length === 1 ? node.y : node.y + (index === 0 ? -7 : 9);
-  }
-
-  function renderDiagram(activeLayers) {
-    const svg = document.getElementById('network-diagram');
-    if (!svg) return;
-
-    const linksGroup = svg.querySelector('.links');
-    const nodesGroup = svg.querySelector('.nodes');
-    if (!linksGroup || !nodesGroup) return;
-
-    const filteredLinks = LINKS.filter(l => isLinkActive(l, activeLayers));
-    const filteredNodes = filterNodes(NODES, filteredLinks);
-
-    // Update links
-    linksGroup.innerHTML = '';
-    filteredLinks.forEach(link => {
-      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      path.setAttribute('class', ['link', link.dir, link.sub && 'sub'].filter(Boolean).join(' '));
-      path.setAttribute('d', link.d);
-      path.setAttribute('marker-end', markerFor(link.dir));
-      path.setAttribute('data-from', link.from);
-      path.setAttribute('data-to', link.to);
-      linksGroup.appendChild(path);
-    });
-
-    // Update nodes
-    nodesGroup.innerHTML = '';
-    filteredNodes.forEach(node => {
-      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-      g.setAttribute('class', ['node', node.kind].join(' '));
-      g.setAttribute('aria-label', node.note);
-
-      if (node.kind === 'hub') {
-        const ring1 = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-        ring1.setAttribute('class', 'hub-ring ring-1');
-        ring1.setAttribute('cx', String(node.x));
-        ring1.setAttribute('cy', String(node.y));
-        ring1.setAttribute('r', '105');
-        g.appendChild(ring1);
-        const ring2 = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-        ring2.setAttribute('class', 'hub-ring ring-2');
-        ring2.setAttribute('cx', String(node.x));
-        ring2.setAttribute('cy', String(node.y));
-        ring2.setAttribute('r', '92');
-        g.appendChild(ring2);
-      }
-
-      const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-      circle.setAttribute('cx', String(node.x));
-      circle.setAttribute('cy', String(node.y));
-      circle.setAttribute('r', String(node.r));
-      if (node.kind === 'hub') circle.setAttribute('class', 'hub-core');
-      circle.setAttribute('filter', node.kind === 'hub' ? 'url(#hub-glow)' : 'url(#node-depth)');
-      g.appendChild(circle);
-
-      node.lines.forEach((line, i) => {
-        const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-        text.setAttribute('x', String(node.x));
-        text.setAttribute('y', String(textY(node, i)));
-        text.textContent = line;
-        g.appendChild(text);
-      });
-
-      nodesGroup.appendChild(g);
-    });
-  }
-
-  // Subscribe to hunt layer changes
-  subscribe(state => {
-    renderDiagram(state);
-  });
-
-  // Initial render with current state
-  renderDiagram(getHuntLayers());
-</script>
+<p class="diagram-note" id="diagram-caption" aria-live="polite">
+  A report flows left to right: spotted locally, relayed by the hub, fanned out NA-wide. Hover or
+  tab to a node to see its part.
+</p>

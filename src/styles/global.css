@@ -666,7 +666,13 @@ section[id] {
   vertical-align: 0.1em;
 }
 
-/* ---------- Network diagram ---------- */
+/* ---------- Network diagram ----------
+   One left-to-right flow, rendered once as static SVG:
+     Source -> World & DC LS -> NA Relay Network -> the 4 data centers
+   11 nodes / 10 links (src/data/network.ts, whose bounds size the canvas).
+   Dashed flow + hub pulses are pure CSS (killed by the reduced-motion block
+   below); travelling packets and the per-node 3D parallax are JS-only
+   extras added on top of this base. */
 .diagram-panel {
   margin-top: 2rem;
 }
@@ -689,7 +695,7 @@ section[id] {
   width: 100%;
   height: auto;
   display: block;
-  max-height: 620px;
+  max-height: 560px;
 }
 
 .net-dot {
@@ -699,193 +705,282 @@ section[id] {
 .net-background {
   opacity: 0.55;
 }
-.net-legend text {
-  fill: var(--muted);
-  font-size: 10px;
-}
-.net-legend .link {
-  stroke-width: 2;
-}
-.arrow-in-head {
-  fill: var(--accent);
-}
-.arrow-ext-head {
-  fill: var(--chart-4);
-}
-.arrow-out-head {
-  fill: var(--olive);
-}
-[data-theme='dark'] .arrow-out-head {
-  fill: #9aa960;
-}
-
-.link {
+/* Links: a faint solid base with a dotted flow overlay that drifts in the
+   direction of travel (no arrowheads — the flow and packets show direction).
+   Inbound is a generic muted neutral so the coloured sources and the hub
+   stay in charge; outbound takes the colour of its destination data center
+   (the site-wide --chart-* DC tokens). */
+.link-base,
+.link.flow {
   fill: none;
-  stroke: var(--line-strong);
-  stroke-width: 1.4;
+  stroke-width: 2.5;
   stroke-linecap: round;
+  transition:
+    opacity 0.35s ease,
+    stroke-width 0.25s ease;
 }
-.link.in {
-  stroke: url(#grad-in);
-  stroke-width: 1.8;
-  stroke-dasharray: 6 7;
-  animation: flowDash 12s linear infinite;
+.link-base {
+  opacity: 0.32;
 }
-.link.sub {
-  stroke-width: 1;
-  stroke-dasharray: 3 5;
-  opacity: 0.5;
-  animation-duration: 18s;
+.link.flow {
+  stroke-dasharray: 0.1 9;
+  stroke-width: 3.5;
+  animation: flowDash 1.4s linear infinite;
 }
-.link.external {
-  stroke: url(#grad-ext);
-  stroke-width: 1.8;
-  stroke-dasharray: 2 5;
-  animation: flowDash 10s linear infinite;
+.link-base.in,
+.link.flow.in {
+  stroke: color-mix(in srgb, var(--muted) 90%, var(--bg));
 }
-/* The hub links are perfectly vertical, so the horizontal gradient has no
-   paint box; a flat colour keeps those links visible. */
-.link.external:not(.sub) {
+.link-base.dc-aether,
+.link.flow.dc-aether {
+  stroke: var(--chart-2);
+}
+.link-base.dc-crystal,
+.link.flow.dc-crystal {
+  stroke: var(--chart-1);
+}
+.link-base.dc-dynamis,
+.link.flow.dc-dynamis {
+  stroke: var(--chart-3);
+}
+.link-base.dc-primal,
+.link.flow.dc-primal {
   stroke: var(--chart-4);
 }
-.link.out {
-  stroke: url(#grad-out);
-  stroke-width: 1.6;
-  stroke-dasharray: 5 6;
-  animation: flowDash 16s linear infinite;
+/* The single local -> hub bridge everything passes through carries a
+   slightly heavier stroke (still neutral muted). */
+.link-base[data-from='local-ls'] {
+  stroke-width: 3.5;
+  opacity: 0.5;
 }
-[data-theme='dark'] .link.out {
-  stroke: url(#grad-out);
+.link.flow[data-from='local-ls'] {
+  stroke-width: 4.5;
 }
 @keyframes flowDash {
   to {
-    stroke-dashoffset: -260;
+    stroke-dashoffset: -18.2;
   }
 }
 
-.node circle {
+/* Travelling packets (JS-built <animateMotion> circles along each link). */
+.packet-halo {
+  fill: var(--muted);
+  opacity: 0.15;
+}
+.packet-core {
+  fill: var(--muted);
+}
+.packet[data-dc='aether'] .packet-halo,
+.packet[data-dc='aether'] .packet-core {
+  fill: var(--chart-2);
+}
+.packet[data-dc='crystal'] .packet-halo,
+.packet[data-dc='crystal'] .packet-core {
+  fill: var(--chart-1);
+}
+.packet[data-dc='dynamis'] .packet-halo,
+.packet[data-dc='dynamis'] .packet-core {
+  fill: var(--chart-3);
+}
+.packet[data-dc='primal'] .packet-halo,
+.packet[data-dc='primal'] .packet-core {
+  fill: var(--chart-4);
+}
+.packet {
+  transition: opacity 0.35s ease;
+}
+.packet.is-off {
+  opacity: 0;
+}
+
+/* Nodes. Spotlighted nodes pop forward slightly (CSS-only, gated to
+   no-preference motion below); links end underneath the opaque pills/core,
+   so they stay attached without any JS geometry work. */
+.node {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    opacity 0.35s ease,
+    transform 0.25s ease;
+  outline: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .node.is-lit {
+    transform: scale(1.03);
+  }
+}
+.node-shape {
   fill: var(--bg);
   stroke: var(--line-strong);
   stroke-width: 1.5;
+  filter: drop-shadow(0 6px 14px rgba(55, 67, 42, 0.14));
   transition:
-    stroke 0.3s ease,
-    fill 0.3s ease,
-    filter 0.3s ease;
+    stroke 0.25s ease,
+    stroke-width 0.25s ease;
 }
-.node text {
-  fill: var(--muted);
+.node-text {
+  fill: var(--text);
   font-family: ui-monospace, Menlo, Consolas, monospace;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
   text-anchor: middle;
   dominant-baseline: middle;
+  pointer-events: none;
 }
-.node:hover circle {
-  stroke: var(--accent);
-  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--accent) 45%, transparent));
-}
-.node.source circle {
-  fill: color-mix(in srgb, var(--accent) 10%, var(--bg));
-  stroke: var(--accent);
-  stroke-width: 1.8;
-}
-.node.source text {
-  fill: var(--accent);
-  font-size: 11px;
-  font-weight: 800;
-}
-.node.dc circle {
-  fill: color-mix(in srgb, var(--olive) 9%, var(--bg));
-  stroke: var(--olive);
-  stroke-width: 1.8;
-}
-[data-theme='dark'] .node.dc circle {
-  stroke: #9aa960;
-}
-.node.dc text {
-  fill: var(--olive);
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-}
-[data-theme='dark'] .node.dc text {
-  fill: #9aa960;
-}
-.node.platform circle {
-  fill: color-mix(in srgb, var(--chart-4) 12%, var(--bg));
-  stroke: var(--chart-4);
-  stroke-width: 1.8;
-  stroke-dasharray: 4 4;
-}
-.node.platform text {
-  fill: var(--chart-4);
-  font-size: 10px;
-  font-weight: 800;
-}
-.node.leaf circle {
-  fill: color-mix(in srgb, var(--olive) 8%, var(--bg));
-  stroke: var(--olive);
-  stroke-width: 1.2;
-}
-[data-theme='dark'] .node.leaf circle {
-  stroke: #9aa960;
-}
-.node.leaf text {
-  font-size: 10px;
-  fill: var(--olive);
-}
-[data-theme='dark'] .node.leaf text {
-  fill: #9aa960;
-}
-
-.node.hub .hub-ring {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 1;
-  opacity: 0.35;
-  transform-origin: 530px 310px;
-}
-.node.hub .ring-1 {
-  animation: hubPulse 4s ease-out infinite;
-}
-.node.hub .ring-2 {
-  opacity: 0.5;
-  stroke-dasharray: 3 6;
-  animation: spinRing 26s linear infinite;
-}
-.node.hub .hub-core {
-  fill: color-mix(in srgb, var(--accent) 16%, var(--bg));
+.node.is-lit .node-shape,
+.node:hover .node-shape,
+.node:focus-visible .node-shape {
   stroke: var(--accent);
   stroke-width: 2.4;
-  filter: drop-shadow(0 10px 26px color-mix(in srgb, var(--accent) 30%, transparent));
 }
-.node.hub text {
-  fill: var(--text);
-  font-size: 14px;
-  font-weight: 800;
+.node.is-off {
+  opacity: 0.22;
 }
+.link.is-off {
+  opacity: 0.08;
+}
+.link-base.is-off {
+  opacity: 0.06;
+}
+
+/* Sources borrow the relay-format type colours (.type-s/-train/-boss). */
+.node.source .node-shape {
+  fill: color-mix(in srgb, var(--tag-color) 13%, var(--bg));
+  stroke: var(--tag-color);
+  stroke-width: 1.8;
+}
+.node.source .node-text {
+  fill: color-mix(in srgb, var(--tag-color) 78%, var(--text));
+}
+/* Platforms (Discord / Faloop): dashed pills in their own colours (violet /
+   raspberry — off both the DC and hunt-type palettes) so they read as
+   channels where a report can be spotted, not as hunt types. */
+.platform-discord {
+  --tag-color: #6236d9;
+}
+.platform-faloop {
+  --tag-color: #9d3461;
+}
+[data-theme='dark'] .platform-discord {
+  --tag-color: #a98bff;
+}
+[data-theme='dark'] .platform-faloop {
+  --tag-color: #e58bb0;
+}
+.node.platform .node-shape {
+  fill: color-mix(in srgb, var(--tag-color) 13%, var(--bg));
+  stroke: var(--tag-color);
+  stroke-width: 1.8;
+  stroke-dasharray: 6 4;
+}
+.node.platform .node-text {
+  fill: color-mix(in srgb, var(--tag-color) 80%, var(--text));
+}
+/* Local linkshell: same dashed-pill language as the platforms, but with no
+   hue at all — a faint muted tint and solid muted stroke so it reads as a
+   deliberate pivot node rather than an empty placeholder. */
+.node.local .node-shape {
+  fill: color-mix(in srgb, var(--muted) 10%, var(--bg));
+  stroke: var(--muted);
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+}
+.node.local .node-text {
+  font-size: 13px;
+}
+
+/* Data centers borrow the site-wide DC colours (.dc-aether etc.). */
+.node.dc .node-shape {
+  fill: color-mix(in srgb, var(--tag-color) 12%, var(--bg));
+  stroke: var(--tag-color);
+  stroke-width: 1.8;
+}
+/* Hub — the focal point: oversized, glowing, and the only saturated fill
+   in the diagram. Everything else is a tint, an outline, or grey. */
 .hub-ambient {
-  fill: var(--accent);
-  opacity: 0.12;
-  filter: url(#hub-glow);
+  fill: url(#hub-ambient-grad);
+  pointer-events: none;
+}
+.node.hub .hub-core {
+  fill: url(#hub-grad);
+  stroke: #8a4b15;
+  stroke-width: 2.5;
+  filter: drop-shadow(0 14px 26px rgba(138, 75, 21, 0.3));
+}
+.hub-focus-ring {
+  fill: none;
+  stroke: var(--accent-strong);
+  stroke-width: 2;
+  stroke-dasharray: 5 5;
+  opacity: 0;
+  pointer-events: none;
+}
+.node:focus-visible .hub-focus-ring {
+  opacity: 1;
+}
+.node:focus-visible .hub-core,
+.node.is-lit .hub-core {
+  stroke: var(--accent-strong);
+  stroke-width: 4;
+}
+.node.hub .node-text {
+  fill: #fefae0;
+  font-size: 17px;
+  letter-spacing: 0.08em;
+}
+.hub-orbit-track {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1;
+  stroke-dasharray: 2 6;
+  opacity: 0.5;
+}
+.hub-ring {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.2;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.hub-ring.pulse-a {
+  animation: hubPulse 3.6s ease-out infinite;
 }
 @keyframes hubPulse {
   0% {
-    transform: scale(0.9);
+    transform: scale(0.97);
     opacity: 0.55;
   }
   70%,
   100% {
-    transform: scale(1.18);
+    transform: scale(1.22);
     opacity: 0;
   }
 }
-@keyframes spinRing {
-  to {
-    transform: rotate(360deg);
-  }
+/* Hover/focus a node: spotlight its part of the path, dim the rest.
+   Packets on connected links stay lit; the rest fade with their links. */
+.network-diagram[data-active-node] .link,
+.network-diagram[data-active-node] .link-base,
+.network-diagram[data-active-node] .node,
+.network-diagram[data-active-node] .packet {
+  opacity: 0.28;
 }
+.network-diagram[data-active-node] .link.is-connected,
+.network-diagram[data-active-node] .link-base.is-connected,
+.network-diagram[data-active-node] .node.is-lit,
+.network-diagram[data-active-node] .packet.is-connected {
+  opacity: 1;
+}
+.network-diagram[data-active-node] .link-base.is-connected {
+  opacity: 0.45;
+}
+.network-diagram .link.flow.is-connected {
+  stroke-width: 4.5;
+}
+.network-diagram .link-base.is-connected {
+  stroke-width: 3.5;
+}
+
 .diagram-note {
   margin: 1rem 0 0;
   font-family: ui-monospace, Menlo, Consolas, monospace;
@@ -1009,26 +1104,28 @@ section[id] {
 .type-s {
   --tag-color: #b8543a;
 }
+/* Hunt-type colours are deliberately off the DC palette (orange / steel
+   blue / olive / plum): train emerald, Boss FATE indigo. */
 .type-train {
-  --tag-color: #bc6c25;
+  --tag-color: #1e7745;
 }
 .type-boss {
-  --tag-color: #7d8a35;
+  --tag-color: #4b4fa3;
 }
 [data-theme='dark'] .type-s {
   --tag-color: #ef8f76;
 }
 [data-theme='dark'] .type-train {
-  --tag-color: #e6b273;
+  --tag-color: #63cf8d;
 }
 [data-theme='dark'] .type-boss {
-  --tag-color: #c3d07f;
+  --tag-color: #a8acec;
 }
 .type-s.active,
+.type-train.active,
 .type-boss.active {
   color: #fffae5;
 }
-.type-train.active,
 .tag-option.dc-aether.active {
   color: #241604;
 }
@@ -1047,6 +1144,29 @@ section[id] {
 }
 [data-theme='dark'] .tag-option.active {
   color: #191d14;
+}
+/* Diagram-scoped colour overrides (the Relay Format tags keep the site
+   colours above). In the diagram these node colours sit next to each other,
+   so they are spread a little wider: S Rank is a deeper brick than Aether's
+   orange, and in dark theme the three purples (Boss/Discord/Primal) and the
+   warm cluster (S Rank/Aether/Faloop) are separated by hue. */
+.network-diagram .type-s {
+  --tag-color: #a23c24;
+}
+[data-theme='dark'] .network-diagram .type-s {
+  --tag-color: #f2785c;
+}
+[data-theme='dark'] .network-diagram .type-boss {
+  --tag-color: #93a7f2;
+}
+[data-theme='dark'] .network-diagram .dc-primal {
+  --tag-color: #d09ac8;
+}
+[data-theme='dark'] .network-diagram .platform-discord {
+  --tag-color: #bb7ff2;
+}
+[data-theme='dark'] .network-diagram .platform-faloop {
+  --tag-color: #ec7fb2;
 }
 /* Tags share the theme-aware chart tokens, so they follow any palette change. */
 .dc-aether,
@@ -1517,10 +1637,7 @@ section[id] {
     grid-template-columns: 1fr;
   }
   .network-diagram {
-    min-width: 760px;
-  }
-  .diagram-scroll {
-    mask-image: linear-gradient(to right, #000 92%, transparent);
+    min-width: 920px;
   }
   .summary-stats {
     grid-template-columns: 1fr 1fr;
@@ -2189,12 +2306,7 @@ section[id] {
   color: var(--text);
 }
 
-/* ---------- Diagram actions / directory help ---------- */
-.diagram-actions {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 0.8rem;
-}
+/* ---------- Directory help ---------- */
 .search-help {
   flex-basis: 100%;
   margin: 0;
