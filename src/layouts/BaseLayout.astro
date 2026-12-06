@@ -72,34 +72,36 @@ const socialImageUrl = new URL('/social-image.png', Astro.site ?? 'https://na-hu
     </script>
   </head>
   <body>
-    <noscript
-      ><style>
+    <noscript>
+      <style>
         .js-only {
           display: none !important;
         }
-      </style></noscript
-    >
-    <a class="skip-link" href="#main">Skip to content</a>
+      </style>
+    </noscript>
+    <a class="skip-link" href="#main">
+      Skip to content
+    </a>
 
     <header class="site-header">
       <div class="container head">
         <a class="brand" href="/" aria-label="NA Hunts Relay Network — home">
           <span class="brand-mark" aria-hidden="true"></span>
-          <span>NA Hunts <span class="brand-sub">Relay Network</span></span>
+          <span>
+            NA Hunts <span class="brand-sub">Relay Network</span>
+          </span>
         </a>
 
         <nav class="nav mono-nav" id="nav" aria-label="Main navigation">
-          {
-            NAV.map(link => (
-              <a
-                href={link.href}
-                class={active === link.href ? 'active' : ''}
-                aria-current={active === link.href ? 'page' : undefined}
-              >
-                {link.label}
-              </a>
-            ))
-          }
+          {NAV.map(link => (
+            <a
+              href={link.href}
+              class={active === link.href ? 'active' : ''}
+              aria-current={active === link.href ? 'page' : undefined}
+            >
+              {link.label}
+            </a>
+          ))}
         </nav>
 
         <div class="head-actions">
@@ -111,30 +113,35 @@ const socialImageUrl = new URL('/social-image.png', Astro.site ?? 'https://na-hu
             aria-pressed="false"
             title="Switch to dark mode"
           >
-            <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"
-              ><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"></path></svg
-            >
-            <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"
-              ><circle cx="12" cy="12" r="4"></circle><path
-                d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"
-              ></path></svg
-            >
+            <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"></path>
+            </svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"></path>
+            </svg>
           </button>
           <a
             class="btn btn-sm"
             href={DIRECTORY_URL}
             target="_blank"
             rel="noopener noreferrer"
-            title="Open the network Google Sheet in a new tab">Sheet ↗</a
+            title="Open the network Google Sheet in a new tab"
           >
+            Sheet ↗
+          </a>
           <button
             class="icon-btn menu-toggle"
             id="menu-toggle"
             type="button"
             aria-label="Toggle menu"
             aria-expanded="false"
-            aria-controls="nav"><span></span><span></span><span></span></button
+            aria-controls="nav"
           >
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
         </div>
       </div>
     </header>
@@ -145,9 +152,9 @@ const socialImageUrl = new URL('/social-image.png', Astro.site ?? 'https://na-hu
 
     <footer class="site-footer">
       <div class="container foot">
-        <span
-          >NA Hunts Relay Network · volunteer-run · not affiliated with Faloop or any hunt community</span
-        >
+        <span>
+          NA Hunts Relay Network · volunteer-run · not affiliated with Faloop or any hunt community
+        </span>
         <span>Contact: Takeru Yamato (Midgardsormr) · Discord ousunomikoto</span>
       </div>
     </footer>

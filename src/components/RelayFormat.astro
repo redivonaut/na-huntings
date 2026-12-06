@@ -13,24 +13,32 @@ const label = (w: (typeof WORLDS)[number]) => (fullNames.has(w.name) ? w.name : 
     <div class="field tag-field">
       <span>&lt;type&gt;</span>
       <div class="tag-group" data-group="type">
-        <button class="tag-option type-s active" type="button" data-hunt-layer="srank"
-          >S rank</button
-        >
-        <button class="tag-option type-train active" type="button" data-hunt-layer="train"
-          >Hunt train</button
-        >
-        <button class="tag-option type-boss active" type="button" data-hunt-layer="boss"
-          >Boss FATE</button
-        >
+        <button class="tag-option type-s active" type="button" data-hunt-layer="srank">
+          S rank
+        </button>
+        <button class="tag-option type-train active" type="button" data-hunt-layer="train">
+          Hunt train
+        </button>
+        <button class="tag-option type-boss active" type="button" data-hunt-layer="boss">
+          Boss FATE
+        </button>
       </div>
     </div>
     <div class="field tag-field">
       <span>&lt;data center&gt;</span>
       <div class="tag-group" data-group="dc">
-        <button class="tag-option dc-aether active" type="button">AETH</button>
-        <button class="tag-option dc-crystal active" type="button">CRYS</button>
-        <button class="tag-option dc-dynamis active" type="button">DYNA</button>
-        <button class="tag-option dc-primal active" type="button">PRIM</button>
+        <button class="tag-option dc-aether active" type="button">
+          AETH
+        </button>
+        <button class="tag-option dc-crystal active" type="button">
+          CRYS
+        </button>
+        <button class="tag-option dc-dynamis active" type="button">
+          DYNA
+        </button>
+        <button class="tag-option dc-primal active" type="button">
+          PRIM
+        </button>
       </div>
     </div>
     <div class="field tag-field">
@@ -38,24 +46,22 @@ const label = (w: (typeof WORLDS)[number]) => (fullNames.has(w.name) ? w.name : 
       <div class="world-marquee" data-world-marquee>
         <div class="world-track" data-world-track>
           <div class="tag-group world-run">
-            {
-              WORLDS.map(w => (
-                <button class={`tag-option world-${w.dc}`} type="button">
-                  {label(w)}
-                </button>
-              ))
-            }
+            {WORLDS.map(w => (
+              <button class={`tag-option world-${w.dc}`} type="button">
+                {label(w)}
+              </button>
+            ))}
           </div>
         </div>
       </div>
     </div>
     <div class="field">
-      <span>&lt;flag&gt;</span><b>In-game coordinate format: Zone ( X, Y )</b>
+      <span>&lt;flag&gt;</span>
+      <b>In-game coordinate format: Zone ( X, Y )</b>
     </div>
     <div class="field">
-      <span>&lt;instance&gt;</span><b
-        >Instance n — or Zone_n ( X, Y ) when relaying from the same instance</b
-      >
+      <span>&lt;instance&gt;</span>
+      <b>Instance n — or Zone_n ( X, Y ) when relaying from the same instance</b>
     </div>
   </div>
   <ChatCard title="Example relays" className="format-chat" />

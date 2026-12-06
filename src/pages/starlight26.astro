@@ -1218,7 +1218,9 @@ const pageDescription =
     </style>
   </head>
   <body>
-    <a class="skip-link" href="#schedule">Skip to the schedule</a>
+    <a class="skip-link" href="#schedule">
+      Skip to the schedule
+    </a>
 
     <header class="topbar">
       <div class="wrap topbar-inner">
@@ -1232,8 +1234,12 @@ const pageDescription =
           NA Hunts&nbsp;<span class="brand-sub">Relay Network</span>
         </span>
         <span class="topbar-actions">
-          <a class="guide-link" href="/starlight26/gposes/">GPose Gallery</a>
-          <a class="guide-link" href="/starlight26/volunteer-guide/">Volunteer Guide</a>
+          <a class="guide-link" href="/starlight26/gposes/">
+            GPose Gallery
+          </a>
+          <a class="guide-link" href="/starlight26/volunteer-guide/">
+            Volunteer Guide
+          </a>
           <button
             class="icon-btn theme-toggle"
             id="theme-toggle"
@@ -1246,9 +1252,7 @@ const pageDescription =
             </svg>
             <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="12" cy="12" r="4"></circle>
-              <path
-                d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"
-              ></path>
+              <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"></path>
             </svg>
           </button>
         </span>
@@ -1265,10 +1269,13 @@ const pageDescription =
             <circle cx="100" cy="10" r="1.4"></circle>
             <path
               class="ornament-star"
-              d="M90 1.8l2.3 6.1 6.1 2.3-6.1 2.3L90 18.6l-2.3-6.1-6.1-2.3 6.1-2.3z"></path>
+              d="M90 1.8l2.3 6.1 6.1 2.3-6.1 2.3L90 18.6l-2.3-6.1-6.1-2.3 6.1-2.3z"
+            ></path>
           </svg>
         </p>
-        <h1 id="page-title">Starlight Celebration <span class="year">2026</span></h1>
+        <h1 id="page-title">
+          Starlight Celebration <span class="year">2026</span>
+        </h1>
         <p class="lead">
           A holiday hunt train event with Midgardsormr and Siren. Morning, afternoon and evening
           trains from December 18 through Christmas Day. Come join us and receive Starlight gifts
@@ -1285,19 +1292,27 @@ const pageDescription =
           </p>
           <div class="clock" data-countdown="2026-12-18T09:00:00-04:00" aria-hidden="true">
             <span class="unit">
-              <span class="num" data-unit="days">—</span>
+              <span class="num" data-unit="days">
+                —
+              </span>
               <span class="unit-label">days</span>
             </span>
             <span class="unit">
-              <span class="num" data-unit="hours">—</span>
+              <span class="num" data-unit="hours">
+                —
+              </span>
               <span class="unit-label">hours</span>
             </span>
             <span class="unit">
-              <span class="num" data-unit="mins">—</span>
+              <span class="num" data-unit="mins">
+                —
+              </span>
               <span class="unit-label">mins</span>
             </span>
             <span class="unit">
-              <span class="num" data-unit="secs">—</span>
+              <span class="num" data-unit="secs">
+                —
+              </span>
               <span class="unit-label">secs</span>
             </span>
           </div>
@@ -1327,137 +1342,141 @@ const pageDescription =
             Departure board
           </h2>
           <div class="board-filters">
-            <button class="filter-chip active" type="button" data-board-filter="all">All</button>
-            <button class="filter-chip" type="button" data-board-filter="confirmed"
-              >Confirmed</button
-            >
-            <button class="filter-chip" type="button" data-board-filter="Midgardsormr"
-              >Midgardsormr</button
-            >
-            <button class="filter-chip" type="button" data-board-filter="Siren">Siren</button>
+            <button class="filter-chip active" type="button" data-board-filter="all">
+              All
+            </button>
+            <button class="filter-chip" type="button" data-board-filter="confirmed">
+              Confirmed
+            </button>
+            <button class="filter-chip" type="button" data-board-filter="Midgardsormr">
+              Midgardsormr
+            </button>
+            <button class="filter-chip" type="button" data-board-filter="Siren">
+              Siren
+            </button>
           </div>
-          <span class="board-tally" data-attendance-tally>Attended: 0 / 24</span>
+          <span class="board-tally" data-attendance-tally>
+            Attended: 0 / 24
+          </span>
         </div>
 
-        {
-          DAYS.map(day => (
-            <details class="day" open>
-              <summary class="date-row">
-                <span class="date-inner">
-                  <span class="date-main">
-                    <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="m9 6 6 6-6 6" />
-                    </svg>
-                    <time datetime={day.iso}>{day.label}</time>
-                  </span>
-                  {day.tag && <span class="day-tag">{day.tag}</span>}
-                  <span class="day-tag tag-today" data-tag-today hidden>
-                    TODAY
-                  </span>
-                  <span class="day-tag tag-finished" data-tag-finished hidden>
-                    FINISHED
-                  </span>
+        {DAYS.map(day => (
+          <details class="day" open>
+            <summary class="date-row">
+              <span class="date-inner">
+                <span class="date-main">
+                  <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m9 6 6 6-6 6" />
+                  </svg>
+                  <time datetime={day.iso}>{day.label}</time>
                 </span>
-              </summary>
-              <table>
-                <caption class="sr-only">{day.label} hunt train runs</caption>
-                <thead>
-                  <tr>
-                    <th scope="col" style="width: 22%;">
-                      Time
-                    </th>
-                    <th scope="col" style="width: 26%;">
-                      World
-                    </th>
-                    <th scope="col" style="width: 26%;">
-                      Conductor
-                    </th>
-                    <th scope="col" style="width: 14%;">
-                      Expansions
-                    </th>
-                    <th scope="col" style="width: 12%;">
-                      Action
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {TIMES.map(time => {
-                    const run = RUNS[day.iso]?.[time.key];
-                    const scheduledUnix = SCHEDULE_STARTS[day.iso]?.[time.key];
-                    // file Unix time when present; otherwise block fallback (9 AM / 4 PM / 11 PM AST)
-                    const fallbackStartISO = `${day.iso}T${time.hour.toString().padStart(2, '0')}:${time.minute.toString().padStart(2, '0')}:00-04:00`;
-                    const startISO =
-                      scheduledUnix !== undefined ? unixToIso(scheduledUnix) : fallbackStartISO;
-                    const whenLabel = time.label;
-                    return (
-                      <tr
-                        class="slot"
-                        data-slot={`${day.iso}-${time.key}`}
-                        data-start={startISO}
-                        data-status={run?.status || 'tba'}
-                        data-world={run?.world || ''}
-                        data-conductor={run?.conductor || ''}
-                        data-expansions={run?.expansions || ''}
-                        data-when={whenLabel}
-                      >
-                        <th class="time" scope="row">
-                          <svg viewBox="0 0 24 24" aria-hidden="true" set:html={ICONS[time.icon]} />
-                          {time.label}
-                          <span class={`status-pill ${run?.status || 'tba'}`}>
-                            {run?.status === 'confirmed'
-                              ? 'Confirmed'
-                              : run?.status === 'cancelled'
-                                ? 'Cancelled'
-                                : 'TBA'}
+                {day.tag && <span class="day-tag">{day.tag}</span>}
+                <span class="day-tag tag-today" data-tag-today hidden>
+                  TODAY
+                </span>
+                <span class="day-tag tag-finished" data-tag-finished hidden>
+                  FINISHED
+                </span>
+              </span>
+            </summary>
+            <table>
+              <caption class="sr-only">{day.label} hunt train runs</caption>
+              <thead>
+                <tr>
+                  <th scope="col" style="width: 22%;">
+                    Time
+                  </th>
+                  <th scope="col" style="width: 26%;">
+                    World
+                  </th>
+                  <th scope="col" style="width: 26%;">
+                    Conductor
+                  </th>
+                  <th scope="col" style="width: 14%;">
+                    Expansions
+                  </th>
+                  <th scope="col" style="width: 12%;">
+                    Action
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {TIMES.map(time => {
+                  const run = RUNS[day.iso]?.[time.key];
+                  const scheduledUnix = SCHEDULE_STARTS[day.iso]?.[time.key];
+                  // file Unix time when present; otherwise block fallback (9 AM / 4 PM / 11 PM AST)
+                  const fallbackStartISO = `${day.iso}T${time.hour.toString().padStart(2, '0')}:${time.minute.toString().padStart(2, '0')}:00-04:00`;
+                  const startISO =
+                    scheduledUnix !== undefined ? unixToIso(scheduledUnix) : fallbackStartISO;
+                  const whenLabel = time.label;
+                  return (
+                    <tr
+                      class="slot"
+                      data-slot={`${day.iso}-${time.key}`}
+                      data-start={startISO}
+                      data-status={run?.status || 'tba'}
+                      data-world={run?.world || ''}
+                      data-conductor={run?.conductor || ''}
+                      data-expansions={run?.expansions || ''}
+                      data-when={whenLabel}
+                    >
+                      <th class="time" scope="row">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" set:html={ICONS[time.icon]} />
+                        {time.label}
+                        <span class={`status-pill ${run?.status || 'tba'}`}>
+                          {run?.status === 'confirmed'
+                            ? 'Confirmed'
+                            : run?.status === 'cancelled'
+                              ? 'Cancelled'
+                              : 'TBA'}
+                        </span>
+                        <span class="slot-times">
+                          <span class="slot-when-ast">
+                            {time.hour.toString().padStart(2, '0')}:
+                            {time.minute.toString().padStart(2, '0')} AST
                           </span>
-                          <span class="slot-times">
-                            <span class="slot-when-ast">
-                              {time.hour.toString().padStart(2, '0')}:
-                              {time.minute.toString().padStart(2, '0')} AST
-                            </span>
-                            <span class="slot-when-local" data-local-time hidden />
-                          </span>
-                        </th>
-                        {RUN_FIELDS.map(field => {
-                          const value = run?.[field];
-                          return (
-                            <td class={value ? undefined : 'empty'}>
-                              {value ? (
-                                value
-                              ) : (
-                                <>
-                                  <span class="dash" aria-hidden="true">
-                                    —
-                                  </span>
-                                  <span class="sr-only">To be announced</span>
-                                </>
-                              )}
-                            </td>
-                          );
-                        })}
-                        <td>
-                          <div class="action-btns">
-                            <button
-                              class="action-btn attend-btn"
-                              type="button"
-                              title="Mark train as attended"
-                              data-attend-slot
-                            >
-                              <svg viewBox="0 0 24 24" aria-hidden="true">
-                                <polyline points="20 6 9 17 4 12" />
-                              </svg>
-                              <span class="sr-only">Mark as attended</span>
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </details>
-          ))
-        }
+                          <span class="slot-when-local" data-local-time hidden />
+                        </span>
+                      </th>
+                      {RUN_FIELDS.map(field => {
+                        const value = run?.[field];
+                        return (
+                          <td class={value ? undefined : 'empty'}>
+                            {value ? (
+                              value
+                            ) : (
+                              <>
+                                <span class="dash" aria-hidden="true">
+                                  —
+                                </span>
+                                <span class="sr-only">To be announced</span>
+                              </>
+                            )}
+                          </td>
+                        );
+                      })}
+                      <td>
+                        <div class="action-btns">
+                          <button
+                            class="action-btn attend-btn"
+                            type="button"
+                            title="Mark train as attended"
+                            data-attend-slot
+                          >
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                              <polyline points="20 6 9 17 4 12" />
+                            </svg>
+                            <span class="sr-only">Mark as attended</span>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </details>
+        ))}
       </section>
 
       <section class="info-section" aria-labelledby="info-title">
@@ -1468,11 +1487,13 @@ const pageDescription =
           Christmas Day.
         </p>
         <p>
-          <strong>Gifts &amp; Photos:</strong> Free Starlight gifts will be distributed by our volunteers
-          before and after each train, alongside group GPose sessions and fun giveaways. Make sure to
-          check the <a href="/starlight26/volunteer-guide/" style="color: var(--accent);"
-            >Volunteer Guide</a
-          > for full details!
+          <strong>Gifts &amp; Photos:</strong> Free Starlight gifts will be distributed by our
+          volunteers before and after each train, alongside group GPose sessions and fun giveaways.
+          Make sure to check the{' '}
+          <a href="/starlight26/volunteer-guide/" style="color: var(--accent);">
+            Volunteer Guide
+          </a>{' '}
+          for full details!
         </p>
       </section>
 
