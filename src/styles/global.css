@@ -671,8 +671,7 @@ section[id] {
      Source -> World & DC LS -> NA Relay Network -> the 4 data centers
    11 nodes / 10 links (src/data/network.ts, whose bounds size the canvas).
    Dashed flow + hub pulses are pure CSS (killed by the reduced-motion block
-   below); travelling packets and the per-node 3D parallax are JS-only
-   extras added on top of this base. */
+   below); travelling packets are a JS-only extra added on top of this base. */
 .diagram-panel {
   margin-top: 2rem;
 }
@@ -979,6 +978,20 @@ section[id] {
 }
 .network-diagram .link-base.is-connected {
   stroke-width: 3.5;
+}
+/* Toggled-off elements stay off even while another node is spotlighted
+   (the blanket dim rules above would otherwise resurrect them). */
+.network-diagram[data-active-node] .node.is-off {
+  opacity: 0.22;
+}
+.network-diagram[data-active-node] .link.is-off {
+  opacity: 0.08;
+}
+.network-diagram[data-active-node] .link-base.is-off {
+  opacity: 0.06;
+}
+.network-diagram[data-active-node] .packet.is-off {
+  opacity: 0;
 }
 
 .diagram-note {

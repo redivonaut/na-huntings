@@ -81,7 +81,12 @@ export function initNetworkDiagram(): void {
   );
   inView.observe(svg);
   syncPackets();
-  reducedMotion.addEventListener?.('change', syncPackets);
+  if (typeof reducedMotion.addEventListener === 'function') {
+    reducedMotion.addEventListener('change', syncPackets);
+  } else {
+    // Pre-14 Safari only has the deprecated listener API.
+    reducedMotion.addListener?.(syncPackets);
+  }
 
   /* ---- Hover / focus highlighting + caption ------------------------------ */
   const links = svg.querySelectorAll<SVGPathElement>('.link, .link-base');

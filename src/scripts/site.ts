@@ -29,6 +29,10 @@ document.querySelectorAll<HTMLElement>('.tag-group').forEach(group => {
   const tags = group.querySelectorAll<HTMLButtonElement>('.tag-option');
   tags.forEach(tag => {
     tag.addEventListener('click', () => {
+      // Hunt-layer buttons are multi-toggle and synced by
+      // initHuntLayerToggles(); the single-select behaviour below would
+      // otherwise fight it and leave the buttons visually inverted.
+      if (tag.hasAttribute('data-hunt-layer')) return;
       tags.forEach(t => t.classList.toggle('active', t === tag));
     });
   });

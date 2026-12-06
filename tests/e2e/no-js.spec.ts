@@ -18,6 +18,9 @@ test('no-JS keeps content visible and reveals JS-only fallbacks', async ({ page 
   await expect(page.locator('#leader-list li')).toHaveCount(5);
   await expect(page.locator('#dc-cards .dc-card')).toHaveCount(4);
   await expect(page.locator('#statistics')).not.toContainText('<li');
+  // The diagram is fully server-rendered; packets are a JS-only extra.
+  await expect(page.locator('#network-diagram .node')).toHaveCount(11);
+  await expect(page.locator('#network-diagram .packet')).toHaveCount(0);
 
   await page.goto('/relayers/');
   await expect(page.getByRole('heading', { name: 'Relayer directory', level: 1 })).toBeVisible();
