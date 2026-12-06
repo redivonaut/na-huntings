@@ -11,6 +11,9 @@ import CoverageSankey from './CoverageSankey.astro';
 
 const stats = FALLBACK_STATS;
 
+// The render-* helpers return HTML strings (with all sheet data escaped);
+// they must be inserted with set:html, or Astro prints the tags literally.
+
 // One ordering for the donut, its legend and the cards.
 const byDc = sortByDc(stats.byDc);
 
@@ -23,33 +26,35 @@ const cards = byDc.map(d => ({
 
 <div class="summary-stats reveal">
   <div class="summary">
-    <strong id="stat-total">{stats.totalRelayers}</strong><span class="mono">Total relayers</span>
+    <strong id="stat-total">{stats.totalRelayers}</strong>
+    <span class="mono">Total relayers</span>
   </div>
   <div class="summary">
-    <strong id="stat-worlds">{stats.coveredWorlds}</strong><span class="mono">Covered worlds</span>
+    <strong id="stat-worlds">{stats.coveredWorlds}</strong>
+    <span class="mono">Covered worlds</span>
   </div>
   <div class="summary">
-    <strong id="stat-dcs">{stats.activeDataCenters}</strong><span class="mono"
-      >Active data centers</span
-    >
+    <strong id="stat-dcs">{stats.activeDataCenters}</strong>
+    <span class="mono">Active data centers</span>
   </div>
 </div>
 
 <div class="notice js-only" id="stats-status" role="status" aria-live="polite" aria-atomic="true">
-  <span id="stats-status-message"
-    >Figures from the relayer directory. Checking for live sheet data…</span
-  >
-  <span id="stats-synced" aria-live="off">synced unknown</span>
+  <span id="stats-status-message">
+    Figures from the relayer directory. Checking for live sheet data…
+  </span>
+  <span id="stats-synced" aria-live="off">
+    synced unknown
+  </span>
 </div>
-<noscript
-  ><p class="notice">
-    Live sheet data needs JavaScript; the fallback figures shown are saved static data. <a
-      href={sheetHtmlUrl(SHEET_GIDS.statistics)}
-      target="_blank"
-      rel="noopener noreferrer">Open the source sheet ↗</a
-    >
-  </p></noscript
->
+<noscript>
+  <p class="notice">
+    Live sheet data needs JavaScript; the fallback figures shown are saved static data.{' '}
+    <a href={sheetHtmlUrl(SHEET_GIDS.statistics)} target="_blank" rel="noopener noreferrer">
+      Open the source sheet ↗
+    </a>
+  </p>
+</noscript>
 
 <div class="distribution reveal">
   <h3>Relayer distribution by data center</h3>
@@ -62,26 +67,26 @@ const cards = byDc.map(d => ({
       style={`background:${renderDonutStyle(stats.byDc)}`}
     >
       <div class="donut-center">
-        <strong id="donut-total">{stats.totalRelayers}</strong><span>relayers</span>
+        <strong id="donut-total">{stats.totalRelayers}</strong>
+        <span>relayers</span>
       </div>
     </div>
-    <ul class="legend" id="donut-legend" aria-label="Relayer distribution by data center">
-      {renderDonutLegend(stats.byDc)}
-    </ul>
+    <ul
+      class="legend"
+      id="donut-legend"
+      aria-label="Relayer distribution by data center"
+      set:html={renderDonutLegend(stats.byDc)}
+    />
     <div class="leaderboard">
       <h4>Leaderboard</h4>
-      <ol class="leader-list" id="leader-list">
-        {renderLeaderboard(stats.worlds)}
-      </ol>
+      <ol class="leader-list" id="leader-list" set:html={renderLeaderboard(stats.worlds)} />
     </div>
   </div>
 </div>
 
 <div class="breakdown reveal">
   <h3>Per-world breakdown</h3>
-  <div class="dc-cards" id="dc-cards">
-    {renderDcCards(stats.byDc, stats.worlds)}
-  </div>
+  <div class="dc-cards" id="dc-cards" set:html={renderDcCards(stats.byDc, stats.worlds)} />
 </div>
 
 <CoverageSankey />

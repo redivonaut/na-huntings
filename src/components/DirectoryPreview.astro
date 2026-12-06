@@ -17,23 +17,25 @@ const rows = [
   </div>
   <table class="sheet-table">
     <caption class="sr-only">Anonymized relayer directory preview</caption>
-    <thead
-      ><tr><th scope="col">Name</th><th scope="col">DC</th><th scope="col">World</th></tr></thead
-    >
+    <thead>
+      <tr>
+        <th scope="col">Name</th>
+        <th scope="col">DC</th>
+        <th scope="col">World</th>
+      </tr>
+    </thead>
     <tbody>
-      {
-        rows.map(r => (
-          <tr>
-            <td>{r.name}</td>
-            <td>
-              <span class={`sheet-tag dc-${dcKey(r.dc)}`}>{r.dc}</span>
-            </td>
-            <td>
-              <span class={`sheet-tag world-${dcKey(r.dc)}`}>{r.world}</span>
-            </td>
-          </tr>
-        ))
-      }
+      {rows.map(r => (
+        <tr>
+          <td>{r.name}</td>
+          <td>
+            <span class={`sheet-tag dc-${dcKey(r.dc)}`}>{r.dc}</span>
+          </td>
+          <td>
+            <span class={`sheet-tag world-${dcKey(r.dc)}`}>{r.world}</span>
+          </td>
+        </tr>
+      ))}
     </tbody>
   </table>
 </div>

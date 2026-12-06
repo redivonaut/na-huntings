@@ -22,15 +22,14 @@ import { DIRECTORY_URL, DC_NAMES } from '../data/site';
       <div class="notice js-only" id="relayer-status" role="status" aria-live="polite">
         <span>Loading the live directory…</span>
       </div>
-      <noscript
-        ><p class="notice">
-          The live directory needs JavaScript. <a
-            href={DIRECTORY_URL}
-            target="_blank"
-            rel="noopener noreferrer">Open the full network Google Sheet ↗</a
-          >
-        </p></noscript
-      >
+      <noscript>
+        <p class="notice">
+          The live directory needs JavaScript.{' '}
+          <a href={DIRECTORY_URL} target="_blank" rel="noopener noreferrer">
+            Open the full network Google Sheet ↗
+          </a>
+        </p>
+      </noscript>
       <div class="relayer-tools reveal js-only">
         <input
           class="search-input"
@@ -42,19 +41,25 @@ import { DIRECTORY_URL, DC_NAMES } from '../data/site';
         />
         <select class="filter-select" id="relayer-dc" aria-label="Filter by data center">
           <option value="">All data centers</option>
-          {Object.values(DC_NAMES).map(name => <option value={name}>{name}</option>)}
+          {Object.values(DC_NAMES).map(name => (
+            <option value={name}>{name}</option>
+          ))}
         </select>
         <select class="filter-select" id="relayer-world" aria-label="Filter by world">
           <option value="">All worlds</option>
         </select>
-        <button class="btn btn-sm btn-line" id="relayer-clear" type="button">Reset</button>
+        <button class="btn btn-sm btn-line" id="relayer-clear" type="button">
+          Reset
+        </button>
         <span
           class="relayer-count"
           id="relayer-count"
           role="status"
           aria-live="polite"
-          aria-atomic="true">Loading…</span
+          aria-atomic="true"
         >
+          Loading…
+        </span>
       </div>
       <p class="search-help" id="relayer-search-help">
         Matches names, worlds and data centers. Wrap a pattern in slashes for a regular expression,
@@ -63,14 +68,19 @@ import { DIRECTORY_URL, DC_NAMES } from '../data/site';
       <div class="relayer-table-wrap reveal js-only">
         <table class="relayer-table">
           <caption class="sr-only">Relayer directory</caption>
-          <thead
-            ><tr
-              ><th scope="col">Name</th><th scope="col">Data center</th><th scope="col">World</th
-              ></tr
-            ></thead
-          >
+          <thead>
+            <tr>
+              <th scope="col">Name</th>
+              <th scope="col">Data center</th>
+              <th scope="col">World</th>
+            </tr>
+          </thead>
           <tbody id="relayer-tbody">
-            <tr><td colspan="3" class="empty-state">Loading relayers…</td></tr>
+            <tr>
+              <td colspan="3" class="empty-state">
+                Loading relayers…
+              </td>
+            </tr>
           </tbody>
         </table>
       </div>
@@ -80,20 +90,30 @@ import { DIRECTORY_URL, DC_NAMES } from '../data/site';
         role="navigation"
         aria-label="Relayer directory pagination"
       >
-        <button class="btn btn-sm btn-line" id="relayer-prev" type="button" disabled>← Prev</button>
-        <span class="relayer-count" id="relayer-page">Page 1</span>
-        <button class="btn btn-sm btn-line" id="relayer-next" type="button">Next →</button>
+        <button class="btn btn-sm btn-line" id="relayer-prev" type="button" disabled>
+          ← Prev
+        </button>
+        <span class="relayer-count" id="relayer-page">
+          Page 1
+        </span>
+        <button class="btn btn-sm btn-line" id="relayer-next" type="button">
+          Next →
+        </button>
       </div>
       <div class="notice reveal">
-        <span
-          >The source of truth is the <a
+        <span>
+          The source of truth is the{' '}
+          <a
             href={DIRECTORY_URL}
             target="_blank"
             rel="noopener noreferrer"
             title="Open the network Google Sheet in a new tab"
-            style="color:var(--accent);text-decoration:underline">network Google Sheet ↗</a
-          >. This view refreshes automatically from it.</span
-        >
+            style="color:var(--accent);text-decoration:underline"
+          >
+            network Google Sheet ↗
+          </a>
+          . This view refreshes automatically from it.
+        </span>
       </div>
     </section>
   </div>

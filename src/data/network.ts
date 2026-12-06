@@ -1,270 +1,277 @@
-// Data for the directed network diagram. Positions are in the SVG viewBox
-// (1100 x 620). The left half stays layered (source -> world -> data center),
-// while the right half fans out radially around a large central hub.
+// Data for the network diagram: how a hunt report moves, left to right.
+//
+//   Source (S rank / Hunt train / Boss FATE, plus Discord and Faloop)
+//     -> World & DC LS        (spotted and relayed locally first)
+//     -> NA Relay Network     (the central hub — deliberately oversized)
+//     -> Aether / Crystal / Dynamis / Primal
+//
+// That is the whole story: 11 nodes, 10 links. Everything is expressed as
+// plain centres/sizes plus generated edge paths, so the same model could
+// drive a canvas/WebGL/3D rendering later without changing the data.
+// Positions are SVG user units; (x, y) is the node centre. The viewBox is
+// derived from the node bounds (VIEW_RECT below), not fixed.
 
-export type NodeKind = 'source' | 'platform' | 'world' | 'dc' | 'hub' | 'leaf';
+import type { DcKey } from './site';
+
+export type NodeKind = 'source' | 'platform' | 'local' | 'hub' | 'dc';
+export type HuntType = 'srank' | 'train' | 'boss';
 
 export interface GraphNode {
   id: string;
   kind: NodeKind;
   x: number;
   y: number;
+  /** Pill/card size. The hub is a circle and uses `r` instead. */
+  w: number;
+  h: number;
   r: number;
   lines: string[];
   note: string;
-  parent?: string;
+  huntType?: HuntType;
+  dc?: DcKey;
 }
 
 export interface GraphLink {
+  id: string;
   from: string;
   to: string;
   d: string;
-  dir: 'in' | 'out' | 'external';
-  sub?: boolean; // thinner secondary link
+  /** `in` = up to the hub, `out` = hub to a data center. */
+  dir: 'in' | 'out';
+  huntType?: HuntType;
+  dc?: DcKey;
 }
 
-const HUB = { x: 530, y: 310, r: 78 };
-const point = (radius: number, deg: number) => {
-  const a = (deg * Math.PI) / 180;
-  return {
-    x: Math.round(HUB.x + radius * Math.cos(a)),
-    y: Math.round(HUB.y + radius * Math.sin(a)),
-  };
-};
+// The hub sits at the centre of the node field (see VIEW_RECT below).
+export const HUB = { x: 590, y: 250, r: 78 };
 
-// Straight spoke between two nodes, trimmed to their edges with a slight bend.
-function spoke(a: GraphNode, b: GraphNode, bend = 0.08): string {
-  const dx = b.x - a.x;
-  const dy = b.y - a.y;
-  const len = Math.hypot(dx, dy) || 1;
-  const ux = dx / len;
-  const uy = dy / len;
-  const x1 = a.x + ux * a.r;
-  const y1 = a.y + uy * a.r;
-  const x2 = b.x - ux * b.r;
-  const y2 = b.y - uy * b.r;
-  const mx = (x1 + x2) / 2 - bend * dy;
-  const my = (y1 + y2) / 2 + bend * dx;
-  return `M${x1} ${y1} Q${mx} ${my} ${x2} ${y2}`;
-}
-
-const DC_ANGLES = [-45, -15, 15, 45];
-const DC_NAMES = ['AETHER', 'CRYSTAL', 'DYNAMIS', 'PRIMAL'];
-
-export const NODES: GraphNode[] = [
-  // Sources (layered, left)
+const SOURCES: Array<{ id: string; huntType: HuntType; label: string; y: number; note: string }> = [
   {
     id: 's-rank',
-    kind: 'source',
-    x: 70,
-    y: 150,
-    r: 38,
-    lines: ['S RANK'],
-    note: 'A hunt report starts here: an S rank, a hunt train or a Boss FATE.',
+    huntType: 'srank',
+    label: 'S RANK',
+    y: 82,
+    note: 'An S rank is spotted on a world. Its World & DC linkshell picks it up first.',
   },
   {
     id: 'hunt-train',
-    kind: 'source',
-    x: 70,
-    y: 310,
-    r: 38,
-    lines: ['HUNT', 'TRAIN'],
-    note: 'A hunt report starts here: an S rank, a hunt train or a Boss FATE.',
+    huntType: 'train',
+    label: 'HUNT TRAIN',
+    y: 166,
+    note: 'A hunt train is announced. Its World & DC linkshell picks it up first.',
   },
   {
     id: 'boss-fate',
-    kind: 'source',
-    x: 70,
-    y: 470,
-    r: 38,
-    lines: ['BOSS', 'FATE'],
-    note: 'A hunt report starts here: an S rank, a hunt train or a Boss FATE.',
+    huntType: 'boss',
+    label: 'BOSS FATE',
+    y: 250,
+    note: 'A Boss FATE spawns. Its World & DC linkshell picks it up first.',
   },
+];
 
-  // Eight worlds reporting in
-  ...[70, 138, 206, 274, 342, 410, 478, 546].map((y, i) => ({
-    id: `world-${i + 1}`,
-    kind: 'world' as const,
-    x: 215,
-    y,
-    r: 24,
-    lines: ['WORLD'],
-    note: 'The report is tied to the world where the hunt appeared.',
-  })),
-
-  // Inbound data center
-  {
-    id: 'dc-in',
-    kind: 'dc',
-    x: 385,
-    y: 310,
-    r: 43,
-    lines: ['DATA', 'CENTER'],
-    note: 'The world’s data center is identified before the report reaches the hub.',
-  },
-
-  // External sources above and below the hub
+// Places a report may be spotted before the local linkshell relays it.
+// Rendered as neutral dashed pills so they read as channels, not hunt types.
+const PLATFORMS: Array<{ id: string; label: string; y: number; note: string }> = [
   {
     id: 'discord',
-    kind: 'platform',
-    x: HUB.x,
-    y: 105,
-    r: 32,
-    lines: ['DISCORD'],
-    note: 'Discord can announce hunt trains, which then enter the relay network.',
+    label: 'DISCORD',
+    y: 334,
+    note: 'A report spotted on Discord enters the same way: through the World & DC linkshell.',
   },
   {
     id: 'faloop',
-    kind: 'platform',
-    x: HUB.x,
-    y: 515,
-    r: 32,
-    lines: ['FALOOP'],
-    note: 'Faloop can announce S ranks and Boss FATEs, which then enter the relay network.',
+    label: 'FALOOP',
+    y: 418,
+    note: 'A report spotted on Faloop enters the same way: through the World & DC linkshell.',
   },
+];
 
-  // Hub
+const DATA_CENTERS: Array<{ dc: DcKey; name: string; y: number }> = [
+  { dc: 'aether', name: 'AETHER', y: 100 },
+  { dc: 'crystal', name: 'CRYSTAL', y: 190 },
+  { dc: 'dynamis', name: 'DYNAMIS', y: 310 },
+  { dc: 'primal', name: 'PRIMAL', y: 400 },
+];
+
+export const NODES: GraphNode[] = [
+  ...SOURCES.map(s => ({
+    id: s.id,
+    kind: 'source' as const,
+    x: 118,
+    y: s.y,
+    w: 172,
+    h: 54,
+    r: 0,
+    lines: [s.label],
+    note: s.note,
+    huntType: s.huntType,
+  })),
+  ...PLATFORMS.map(p => ({
+    id: p.id,
+    kind: 'platform' as const,
+    x: 118,
+    y: p.y,
+    w: 172,
+    h: 54,
+    r: 0,
+    lines: [p.label],
+    note: p.note,
+  })),
+  {
+    id: 'local-ls',
+    kind: 'local',
+    x: 350,
+    y: 250,
+    w: 162,
+    h: 68,
+    r: 0,
+    lines: ['WORLD & DC LS'],
+    note: "Relayers in that world's and data center's linkshells send the report onward.",
+  },
   {
     id: 'hub',
     kind: 'hub',
-    ...HUB,
+    x: HUB.x,
+    y: HUB.y,
+    w: 0,
+    h: 0,
+    r: HUB.r,
     lines: ['NA RELAY', 'NETWORK'],
-    note: 'The NA Relay Network receives the report and fans it out across North America.',
+    note: 'The NA Relay Network receives the local report and sends it NA-wide.',
   },
-
-  // Output data centers, worlds and channels placed on a radial fan
-  ...DC_ANGLES.flatMap((angle, i) => {
-    const dc = point(190, angle);
-    const world = point(300, angle);
-    const leaves =
-      i < 3
-        ? ([
-            ['ls', -6],
-            ['ls', 3],
-            ['nn', 12],
-          ] as const)
-        : ([
-            ['ls', -6],
-            ['ls', 3],
-          ] as const);
-    return [
-      {
-        id: `dc-${i + 1}`,
-        kind: 'dc' as const,
-        x: dc.x,
-        y: dc.y,
-        r: 38,
-        lines: [DC_NAMES[i]],
-        note: `The hub sends the relay out through ${DC_NAMES[i].charAt(0) + DC_NAMES[i].slice(1).toLowerCase()}.`,
-      },
-      {
-        id: `out-world-${i + 1}`,
-        kind: 'world' as const,
-        x: world.x,
-        y: world.y,
-        r: 27,
-        lines: ['WORLD'],
-        note: 'Relayers on each world receive the relay for their local community.',
-      },
-      ...leaves.map(([kind, off], j) => {
-        const p = point(350, angle + off);
-        return {
-          id: `${kind === 'nn' ? 'nn' : 'ls'}-${i + 1}${j}`,
-          kind: 'leaf' as const,
-          x: p.x,
-          y: p.y,
-          r: 14,
-          lines: [kind === 'nn' ? 'NN' : 'LS'],
-          note:
-            kind === 'nn'
-              ? 'The Novice Network — at most one per world — is an optional local channel.'
-              : 'Local linkshells — multiple per world — carry the relay to players.',
-          parent: `out-world-${i + 1}`,
-        };
-      }),
-    ];
-  }),
+  ...DATA_CENTERS.map(d => ({
+    id: `dc-${d.dc}`,
+    kind: 'dc' as const,
+    x: 1010,
+    y: d.y,
+    w: 180,
+    h: 52,
+    r: 0,
+    lines: [d.name],
+    note: `The relay fans out to ${d.name.charAt(0) + d.name.slice(1).toLowerCase()}, where local relayers pick it up.`,
+    dc: d.dc,
+  })),
 ];
+
+/**
+ * Canvas bounds, derived from the nodes rather than fixed.
+ * The SVG needs a viewBox to scale responsively, but it no longer puts a
+ * ceiling on the layout: add a node and the canvas grows to fit it (plus
+ * padding). Set PAD larger for more breathing room / future elements.
+ */
+const VIEW_PAD = 44;
+export const VIEW_RECT = (() => {
+  let minX = Infinity,
+    minY = Infinity,
+    maxX = -Infinity,
+    maxY = -Infinity;
+  for (const n of NODES) {
+    // The hub's glow/orbit rings extend well past its core circle.
+    const halfW = n.kind === 'hub' ? n.r + 48 : n.w / 2;
+    const halfH = n.kind === 'hub' ? n.r + 48 : n.h / 2;
+    minX = Math.min(minX, n.x - halfW);
+    maxX = Math.max(maxX, n.x + halfW);
+    minY = Math.min(minY, n.y - halfH);
+    maxY = Math.max(maxY, n.y + halfH);
+  }
+  return {
+    x: Math.round(minX - VIEW_PAD),
+    y: Math.round(minY - VIEW_PAD),
+    width: Math.round(maxX - minX + VIEW_PAD * 2),
+    height: Math.round(maxY - minY + VIEW_PAD * 2),
+  };
+})();
+export const VIEW_BOX = `${VIEW_RECT.x} ${VIEW_RECT.y} ${VIEW_RECT.width} ${VIEW_RECT.height}`;
 
 const byId = (id: string) => NODES.find(n => n.id === id)!;
 
-const SOURCE_IDS = ['s-rank', 'hunt-train', 'boss-fate'];
-const WORLD_IDS = [1, 2, 3, 4, 5, 6, 7, 8].map(i => `world-${i}`);
+const rectRight = (n: GraphNode) => ({ x: n.x + n.w / 2, y: n.y });
+const rectLeft = (n: GraphNode) => ({ x: n.x - n.w / 2, y: n.y });
 
-export const LINKS: GraphLink[] = [
-  // Every hunt type can be reported from every world.
-  ...SOURCE_IDS.flatMap(from => {
-    const source = byId(from);
-    return WORLD_IDS.map(to => ({
-      from,
-      to,
-      d: `M${source.x + source.r} ${source.y} C${source.x + source.r + 34} ${source.y} ${191 - 34} ${byId(to).y} 191 ${byId(to).y}`,
-      dir: 'in' as const,
-      sub: true,
-    }));
-  }),
+/** Trimmed start point on the hub circle, aimed at (tx, ty). */
+function hubEdge(tx: number, ty: number, hub: GraphNode) {
+  const dx = tx - hub.x;
+  const dy = ty - hub.y;
+  const len = Math.hypot(dx, dy) || 1;
+  return { x: hub.x + (dx / len) * hub.r, y: hub.y + (dy / len) * hub.r };
+}
 
-  // Eight worlds converge on the inbound data center, then the hub.
-  ...WORLD_IDS.map(from => {
-    const world = byId(from);
-    return {
-      from,
-      to: 'dc-in',
-      d: `M${world.x + world.r} ${world.y} C280 ${world.y} 315 310 342 310`,
-      dir: 'in' as const,
+/**
+ * Path for a link between two nodes, by node kind (so new source, platform,
+ * or DC nodes need no new branches). Used for the server render.
+ */
+// Where each inbound link lands on the local pill's left edge, spread out
+// so the five curves don't merge into one dot-cluster at a single point.
+// (Boss FATE is nudged off-centre so it doesn't form one straight axis
+// through local -> hub.) Unknown future senders land at 0.
+const LOCAL_IN_OFFSETS: Record<string, number> = {
+  's-rank': -24,
+  'hunt-train': -12,
+  'boss-fate': 8,
+  discord: 18,
+  faloop: 28,
+};
+
+export function buildLinkD(link: Omit<GraphLink, 'd'>, getNode: (id: string) => GraphNode): string {
+  const fromNode = getNode(link.from);
+  const toNode = getNode(link.to);
+
+  // Into the local linkshell (any source/platform kind): a smooth S-curve.
+  // The endpoint is tucked 6 units inside the pill's opaque fill.
+  if (toNode.kind === 'local') {
+    const from = rectRight(fromNode);
+    const to = {
+      x: toNode.x - toNode.w / 2 + 6,
+      y: toNode.y + (LOCAL_IN_OFFSETS[link.from] ?? 0),
     };
-  }),
-  { from: 'dc-in', to: 'hub', d: 'M428 310 C436 310 444 310 452 310', dir: 'in' },
+    const midX = (from.x + to.x) / 2;
+    return `M${from.x} ${from.y} C${midX} ${from.y} ${midX} ${to.y} ${to.x} ${to.y}`;
+  }
 
-  // External platforms can announce specific hunt types, and feed the hub directly.
-  {
-    from: 'discord',
-    to: 'hub',
-    d: `M${HUB.x} 137 C${HUB.x} 162 ${HUB.x} 192 ${HUB.x} ${HUB.y - HUB.r}`,
-    dir: 'external',
-  },
-  {
-    from: 'faloop',
-    to: 'hub',
-    d: `M${HUB.x} 483 C${HUB.x} 458 ${HUB.x} 428 ${HUB.x} ${HUB.y + HUB.r}`,
-    dir: 'external',
-  },
-  {
-    from: 'discord',
-    to: 'hunt-train',
-    d: 'M498 105 C350 65 200 130 108 292',
-    dir: 'external',
-    sub: true,
-  },
-  {
-    from: 'faloop',
-    to: 'boss-fate',
-    d: 'M498 515 C350 560 200 525 112 480',
-    dir: 'external',
-    sub: true,
-  },
-  {
-    from: 'faloop',
-    to: 's-rank',
-    d: 'M498 515 C300 605 40 520 45 185',
-    dir: 'external',
-    sub: true,
-  },
+  // Local linkshell -> hub (any circular node): straight into its left edge.
+  if (fromNode.kind === 'local') {
+    const from = rectRight(fromNode);
+    return `M${from.x} ${from.y} L${toNode.x - toNode.r} ${toNode.y}`;
+  }
 
-  // Radial fan out: hub -> DC -> world -> channels
-  ...DC_ANGLES.flatMap((_, i) => {
-    const dc = byId(`dc-${i + 1}`);
-    const world = byId(`out-world-${i + 1}`);
-    const leaves = NODES.filter(n => n.parent === world.id);
-    return [
-      { from: 'hub', to: dc.id, d: spoke(byId('hub'), dc), dir: 'out' as const },
-      { from: dc.id, to: world.id, d: spoke(dc, world), dir: 'out' as const },
-      ...leaves.map(leaf => ({
-        from: world.id,
-        to: leaf.id,
-        d: spoke(world, leaf, 0.02),
-        dir: 'out' as const,
-      })),
-    ];
-  }),
+  // Hub -> out: trimmed spoke with a gentle fan bend.
+  const to = rectLeft(toNode);
+  const from = hubEdge(to.x, to.y, fromNode);
+  return `M${from.x.toFixed(1)} ${from.y.toFixed(1)} C${from.x + 52} ${from.y.toFixed(1)} ${to.x - 52} ${to.y} ${to.x} ${to.y}`;
+}
+
+const LINK_DEFS: Array<Omit<GraphLink, 'd'>> = [
+  // Sources converge on the local linkshell.
+  ...SOURCES.map(s => ({
+    id: `link-${s.id}-local`,
+    from: s.id,
+    to: 'local-ls',
+    dir: 'in' as const,
+    huntType: s.huntType,
+  })),
+
+  // Platforms converge on the local linkshell the same way.
+  ...PLATFORMS.map(p => ({
+    id: `link-${p.id}-local`,
+    from: p.id,
+    to: 'local-ls',
+    dir: 'in' as const,
+  })),
+
+  // Local linkshell -> hub.
+  { id: 'link-local-hub', from: 'local-ls', to: 'hub', dir: 'in' as const },
+
+  // Hub -> each data center.
+  ...DATA_CENTERS.map(d => ({
+    id: `link-hub-${d.dc}`,
+    from: 'hub',
+    to: `dc-${d.dc}`,
+    dir: 'out' as const,
+    dc: d.dc,
+  })),
 ];
+
+export const LINKS: GraphLink[] = LINK_DEFS.map(def => ({
+  ...def,
+  d: buildLinkD(def, byId),
+}));

@@ -42,7 +42,7 @@ src/
   lib/            api.ts (typed fetchers), schemas.ts (Zod), render-stats.ts (shared), logger.ts
   pages/          index.astro, relayers.astro, join.astro, starlight26.astro, 404.astro
   scripts/
-    features/     theme.ts, chat.ts, stats.ts, directory.ts, form.ts, marquee.ts, reveals.ts, download-diagram.ts, sw-register.ts, hunt-layers.ts
+    features/     theme.ts, chat.ts, stats.ts, directory.ts, form.ts, marquee.ts, reveals.ts, sw-register.ts, hunt-layers.ts, network-diagram.ts
     utils/        fetch.ts, storage.ts
     site.ts       Main entry — imports & initializes all features
     sankey.ts     Coverage Sankey diagram (D3-like, no deps)

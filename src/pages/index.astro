@@ -13,7 +13,11 @@ import { DIRECTORY_URL } from '../data/site';
   <div class="container" id="top">
     <section class="hero">
       <div class="hero-copy reveal">
-        <h1>NA Hunts<br />Relay Network</h1>
+        <h1>
+          NA Hunts
+          <br />
+          Relay Network
+        </h1>
         <p class="lead">
           Cross-world relay coordination for hunts on North American data centers. The network
           shares information about S ranks, hunt trains and Boss FATEs so relayers can spread it
@@ -114,17 +118,21 @@ import { DIRECTORY_URL } from '../data/site';
         <div class="directory-copy reveal">
           <p>
             The preview below is anonymized. The full directory lists every volunteer and the world
-            they cover — <a href="/relayers/" style="color:var(--accent);text-decoration:underline"
-              >browse it here</a
-            > or open the source sheet.
+            they cover —{' '}
+            <a href="/relayers/" style="color:var(--accent);text-decoration:underline">
+              browse it here
+            </a>{' '}
+            or open the source sheet.
           </p>
           <a
             class="btn"
             href={DIRECTORY_URL}
             target="_blank"
             rel="noopener noreferrer"
-            title="Open the network Google Sheet in a new tab">Open sheet ↗</a
+            title="Open the network Google Sheet in a new tab"
           >
+            Open sheet ↗
+          </a>
         </div>
         <DirectoryPreview />
       </div>

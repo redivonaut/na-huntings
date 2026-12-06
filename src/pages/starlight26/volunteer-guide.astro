@@ -1030,7 +1030,9 @@ const MACROS: RoleMacros[] = [
     </style>
   </head>
   <body>
-    <a class="skip-link" href="#top">Skip to contents</a>
+    <a class="skip-link" href="#top">
+      Skip to contents
+    </a>
 
     <header class="topbar">
       <div class="wrap topbar-inner">
@@ -1055,9 +1057,7 @@ const MACROS: RoleMacros[] = [
           </svg>
           <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="12" cy="12" r="4"></circle>
-            <path
-              d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"
-            ></path>
+            <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"></path>
           </svg>
         </button>
       </div>
@@ -1073,24 +1073,39 @@ const MACROS: RoleMacros[] = [
             <circle cx="100" cy="10" r="1.4"></circle>
             <path
               class="ornament-star"
-              d="M90 1.8l2.3 6.1 6.1 2.3-6.1 2.3L90 18.6l-2.3-6.1-6.1-2.3 6.1-2.3z"></path>
+              d="M90 1.8l2.3 6.1 6.1 2.3-6.1 2.3L90 18.6l-2.3-6.1-6.1-2.3 6.1-2.3z"
+            ></path>
           </svg>
         </p>
-        <h1 id="page-title">Starlight Celebration <span class="year">2026</span></h1>
+        <h1 id="page-title">
+          Starlight Celebration <span class="year">2026</span>
+        </h1>
         <p class="lead">
           Volunteer prep for the Starlight hunt trains. Work down the prep list so you're ready when
           the first train leaves on December 18.
         </p>
         <div class="hero-actions">
-          <a href="/starlight26/" class="btn">Return to Schedule</a>
-          <button class="btn btn-secondary" type="button" id="scroll-prep">Prep Countdown</button>
-          <button class="btn btn-secondary" type="button" id="scroll-in-progress"
-            >Train in Progress</button
-          >
-          <button class="btn btn-secondary" type="button" id="scroll-after">After Train</button>
-          <button class="btn btn-secondary" type="button" id="scroll-roles">Role Checklists</button>
-          <button class="btn btn-secondary" type="button" id="scroll-macros">Macros</button>
-          <button class="btn btn-secondary" type="button" id="scroll-faq">FAQ</button>
+          <a href="/starlight26/" class="btn">
+            Return to Schedule
+          </a>
+          <button class="btn btn-secondary" type="button" id="scroll-prep">
+            Prep Countdown
+          </button>
+          <button class="btn btn-secondary" type="button" id="scroll-in-progress">
+            Train in Progress
+          </button>
+          <button class="btn btn-secondary" type="button" id="scroll-after">
+            After Train
+          </button>
+          <button class="btn btn-secondary" type="button" id="scroll-roles">
+            Role Checklists
+          </button>
+          <button class="btn btn-secondary" type="button" id="scroll-macros">
+            Macros
+          </button>
+          <button class="btn btn-secondary" type="button" id="scroll-faq">
+            FAQ
+          </button>
         </div>
       </section>
 
@@ -1106,15 +1121,13 @@ const MACROS: RoleMacros[] = [
             </tr>
           </thead>
           <tbody>
-            {
-              PREP_COUNTDOWN.map(row => (
-                <tr>
-                  <td class="time-cell">{row.time}</td>
-                  <td>{row.task}</td>
-                  <td>{row.note}</td>
-                </tr>
-              ))
-            }
+            {PREP_COUNTDOWN.map(row => (
+              <tr>
+                <td class="time-cell">{row.time}</td>
+                <td>{row.task}</td>
+                <td>{row.note}</td>
+              </tr>
+            ))}
           </tbody>
         </table>
       </section>
@@ -1131,15 +1144,13 @@ const MACROS: RoleMacros[] = [
             </tr>
           </thead>
           <tbody>
-            {
-              TRAIN_IN_PROGRESS.map(row => (
-                <tr>
-                  <td class="time-cell">{row.time}</td>
-                  <td>{row.task}</td>
-                  <td>{row.note}</td>
-                </tr>
-              ))
-            }
+            {TRAIN_IN_PROGRESS.map(row => (
+              <tr>
+                <td class="time-cell">{row.time}</td>
+                <td>{row.task}</td>
+                <td>{row.note}</td>
+              </tr>
+            ))}
           </tbody>
         </table>
       </section>
@@ -1156,15 +1167,13 @@ const MACROS: RoleMacros[] = [
             </tr>
           </thead>
           <tbody>
-            {
-              AFTER_TRAIN.map(row => (
-                <tr>
-                  <td class="time-cell">{row.time}</td>
-                  <td>{row.task}</td>
-                  <td>{row.note}</td>
-                </tr>
-              ))
-            }
+            {AFTER_TRAIN.map(row => (
+              <tr>
+                <td class="time-cell">{row.time}</td>
+                <td>{row.task}</td>
+                <td>{row.note}</td>
+              </tr>
+            ))}
           </tbody>
         </table>
       </section>
@@ -1178,63 +1187,69 @@ const MACROS: RoleMacros[] = [
             type="button"
             role="tab"
             aria-selected="true"
-            aria-controls="scouts">Scouts</button
+            aria-controls="scouts"
           >
+            Scouts
+          </button>
           <button
             class="tab-btn"
             type="button"
             role="tab"
             aria-selected="false"
-            aria-controls="volunteers">Volunteers</button
+            aria-controls="volunteers"
           >
+            Volunteers
+          </button>
           <button
             class="tab-btn"
             type="button"
             role="tab"
             aria-selected="false"
-            aria-controls="conductor">Conductor</button
+            aria-controls="conductor"
           >
+            Conductor
+          </button>
           <button
             class="tab-btn"
             type="button"
             role="tab"
             aria-selected="false"
-            aria-controls="gposer">Gposer</button
+            aria-controls="gposer"
           >
+            Gposer
+          </button>
         </div>
         <div class="tab-panels">
-          {
-            ROLE_CHECKLISTS.map(checklist => (
-              <div
-                class="tab-panel"
-                id={checklist.role.toLowerCase().replace(' ', '-')}
-                hidden={checklist.role !== 'Scouts'}
-              >
-                <ul>
-                  {checklist.items.map((item, i) => {
-                    const prevPhase = checklist.items[i - 1]?.phase;
-                    return (
-                      <>
-                        {item.phase !== prevPhase && (
-                          <li class="phase-sep">{PHASE_LABELS[item.phase]}</li>
-                        )}
-                        <li>
-                          <label class="checklist-label">
-                            <input
-                              type="checkbox"
-                              class="checklist-input"
-                              data-checklist-id={`${checklist.role}-${i}`}
-                            />
-                            <span class="checklist-text">{item.text}</span>
-                          </label>
-                        </li>
-                      </>
-                    );
-                  })}
-                </ul>
-              </div>
-            ))
-          }
+          {ROLE_CHECKLISTS.map(checklist => (
+            <div
+              class="tab-panel"
+              id={checklist.role.toLowerCase().replace(' ', '-')}
+              hidden={checklist.role !== 'Scouts'}
+            >
+              <ul>
+                {checklist.items.map((item, i) => {
+                  const prevPhase = checklist.items[i - 1]?.phase;
+                  return (
+                    <>
+                      {item.phase !== prevPhase && (
+                        <li class="phase-sep">{PHASE_LABELS[item.phase]}</li>
+                      )}
+                      <li>
+                        <label class="checklist-label">
+                          <input
+                            type="checkbox"
+                            class="checklist-input"
+                            data-checklist-id={`${checklist.role}-${i}`}
+                          />
+                          <span class="checklist-text">{item.text}</span>
+                        </label>
+                      </li>
+                    </>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
         </div>
       </section>
 
@@ -1247,59 +1262,63 @@ const MACROS: RoleMacros[] = [
             type="button"
             role="tab"
             aria-selected="true"
-            aria-controls="macro-volunteer">Volunteer</button
+            aria-controls="macro-volunteer"
           >
+            Volunteer
+          </button>
           <button
             class="tab-btn"
             type="button"
             role="tab"
             aria-selected="false"
-            aria-controls="macro-conductor">Conductor</button
+            aria-controls="macro-conductor"
           >
+            Conductor
+          </button>
           <button
             class="tab-btn"
             type="button"
             role="tab"
             aria-selected="false"
-            aria-controls="macro-gposer">Gposer</button
+            aria-controls="macro-gposer"
           >
+            Gposer
+          </button>
         </div>
         <div class="tab-panels">
-          {
-            MACROS.map(macroGroup => (
-              <div
-                class="tab-panel"
-                id={`macro-${macroGroup.role.toLowerCase()}`}
-                hidden={macroGroup.role !== 'Volunteer'}
-              >
-                <table>
-                  <thead>
+          {MACROS.map(macroGroup => (
+            <div
+              class="tab-panel"
+              id={`macro-${macroGroup.role.toLowerCase()}`}
+              hidden={macroGroup.role !== 'Volunteer'}
+            >
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Macro</th>
+                    <th scope="col">Timing</th>
+                    <th scope="col">Text</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {macroGroup.macros.map(macro => (
                     <tr>
-                      <th scope="col">Macro</th>
-                      <th scope="col">Timing</th>
-                      <th scope="col">Text</th>
+                      <td>{macro.name}</td>
+                      <td class="time-cell">{macro.timing}</td>
+                      <td>
+                        <div class="macro-code" tabindex="0">
+                          <code>{macro.text}</code>
+                          <button class="copy-btn" type="button" aria-label="Copy macro">
+                            Copy
+                          </button>
+                        </div>
+                      </td>
                     </tr>
-                  </thead>
-                  <tbody>
-                    {macroGroup.macros.map(macro => (
-                      <tr>
-                        <td>{macro.name}</td>
-                        <td class="time-cell">{macro.timing}</td>
-                        <td>
-                          <div class="macro-code" tabindex="0">
-                            <code>{macro.text}</code>
-                            <button class="copy-btn" type="button" aria-label="Copy macro">
-                              Copy
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            ))
-          }
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ))}
         </div>
       </section>
 

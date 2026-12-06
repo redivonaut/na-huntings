@@ -75,41 +75,37 @@ const rules = [
 <div class="panel reveal">
   <h3 class="mono">General</h3>
   <ul class="steps">
-    {
-      general.map(g => (
-        <li>
-          <>
-            <b>{g.n}</b>
-            <div>
-              <>
-                <strong>{g.title}</strong>
-                <small>{g.text}</small>
-              </>
-            </div>
-          </>
-        </li>
-      ))
-    }
+    {general.map(g => (
+      <li>
+        <>
+          <b>{g.n}</b>
+          <div>
+            <>
+              <strong>{g.title}</strong>
+              <small>{g.text}</small>
+            </>
+          </div>
+        </>
+      </li>
+    ))}
   </ul>
 </div>
 <div class="panel reveal">
   <h3 class="mono">Relay rules</h3>
   <ul class="steps">
-    {
-      rules.map(r => (
-        <li>
-          <>
-            <b>{r.n}</b>
-            <div>
-              <strong>
-                {r.title}
-                {r.bad && <em class="not-allowed">Not allowed</em>}
-              </strong>
-              <small>{r.text}</small>
-            </div>
-          </>
-        </li>
-      ))
-    }
+    {rules.map(r => (
+      <li>
+        <>
+          <b>{r.n}</b>
+          <div>
+            <strong>
+              {r.title}
+              {r.bad && <em class="not-allowed">Not allowed</em>}
+            </strong>
+            <small>{r.text}</small>
+          </div>
+        </>
+      </li>
+    ))}
   </ul>
 </div>

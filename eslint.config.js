@@ -26,6 +26,9 @@ export default [
   },
   {
     plugins: { prettier: prettierPlugin, 'jsx-a11y': jsxA11yPlugin },
+    // In .astro templates the HTML `for` attribute is the label association
+    // (there is no JSX htmlFor), so teach jsx-a11y to accept it via settings.
+    settings: { 'jsx-a11y': { attributes: { for: ['for', 'htmlFor'] } } },
     rules: {
       'prettier/prettier': 'error',
       'astro/no-unused-define-vars-in-style': 'warn',
