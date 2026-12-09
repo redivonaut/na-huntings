@@ -1,3 +1,11 @@
+## <small>1.0.1 (2026-12-09)</small>
+
+- Merge pull request #39 from redivonaut/fix/starlight26-subpages ([80ccbb1](https://github.com/redivonaut/na-huntings/commit/80ccbb1)), closes [#39](https://github.com/redivonaut/na-huntings/issues/39)
+- test(e2e): make gallery comment-status mocks per-test and cover unconfigured notice ([84b07c3](https://github.com/redivonaut/na-huntings/commit/84b07c3))
+- style: unify starlight26 headers, fonts, and cross-page nav ([18b0350](https://github.com/redivonaut/na-huntings/commit/18b0350))
+- fix(starlight26): address PR review — noscript cascade, focus-trap visibility, image error path ([2610958](https://github.com/redivonaut/na-huntings/commit/2610958))
+- fix(starlight26): repair gposes gallery markup, keyboard handling, and graceful degradation ([e9b6c51](https://github.com/redivonaut/na-huntings/commit/e9b6c51))
+
 ## 1.0.0 (2026-12-06)
 
 - Add 3D depth treatments and gradient flows to network diagram ([fc8d761](https://github.com/redivonaut/na-huntings/commit/fc8d761))
