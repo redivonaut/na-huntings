@@ -50,12 +50,13 @@ const pageDescription =
     <script id="gposes-data" type="application/json" set:html={JSON.stringify(GPOSSES)} />
     <noscript>
       <style>
-        /* Without JS the fade-in observer never runs — show images directly */
+        /* Without JS the fade-in observer never runs — show images directly.
+           !important beats the main scoped styles regardless of source order. */
         .grid-item img {
-          opacity: 1;
+          opacity: 1 !important;
         }
         .comment-form {
-          display: none;
+          display: none !important;
         }
       </style>
     </noscript>
@@ -2458,10 +2459,18 @@ const pageDescription =
         }
 
         function trapFocus(e) {
-          if (!focusableEls || focusableEls.length === 0) return;
-          var idx = Array.prototype.indexOf.call(focusableEls, document.activeElement);
-          var next = (idx + (e.shiftKey ? -1 : 1) + focusableEls.length) % focusableEls.length;
-          focusableEls[next].focus();
+          /* Skip hidden elements (e.g. the comment form when comments are
+             unavailable) — .focus() on display:none is a silent no-op and
+             would stall Tab navigation. */
+          var els = focusableEls
+            ? Array.prototype.filter.call(focusableEls, function (el) {
+                return el.getClientRects().length > 0;
+              })
+            : [];
+          if (els.length === 0) return;
+          var idx = Array.prototype.indexOf.call(els, document.activeElement);
+          var next = (idx + (e.shiftKey ? -1 : 1) + els.length) % els.length;
+          els[next].focus();
         }
 
         items.forEach(function (item, i) {
@@ -2683,6 +2692,10 @@ const pageDescription =
                   markLoaded(img);
                 } else {
                   img.addEventListener('load', function () {
+                    markLoaded(img);
+                  });
+                  /* Don't leave a broken image invisible forever */
+                  img.addEventListener('error', function () {
                     markLoaded(img);
                   });
                 }
