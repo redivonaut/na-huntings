@@ -1,6 +1,13 @@
 ---
 import { GPOSSES, type GPose } from '../../data/gposes';
 import { CATEGORIES } from '../../data/gposes';
+// Self-hosted fonts — same set as the Starlight overview and Volunteer Guide pages
+import '@fontsource/cormorant-garamond/500.css';
+import '@fontsource/cormorant-garamond/500-italic.css';
+import '@fontsource/cormorant-garamond/600.css';
+import '@fontsource/lora/400.css';
+import '@fontsource/lora/500.css';
+import '@fontsource/lora/600.css';
 
 const pageTitle = 'GPose Gallery';
 const pageDescription =
@@ -35,12 +42,6 @@ const pageDescription =
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23e0bb66' d='M12 .8 13.8 3.4 12 6 10.2 3.4Z'/%3E%3Cpath fill='%2343855a' d='M12 5.4 9.3 10.4h5.4Z'/%3E%3Cpath fill='%2343855a' d='M12 9 7.5 14.8h9Z'/%3E%3Cpath fill='%2343855a' d='M12 12.8 5.6 20h12.8Z'/%3E%3Crect fill='%237a5230' x='10.9' y='20' width='2.2' height='2.6' rx='.5'/%3E%3C/svg%3E"
-    />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Lora:wght@400;500;600&display=swap"
-      rel="stylesheet"
     />
     <title>{pageTitle}</title>
     <meta name="description" content={pageDescription} />
@@ -335,6 +336,32 @@ const pageDescription =
       }
       .icon-btn:hover svg {
         transform: rotate(12deg);
+      }
+      .topbar-actions {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+      }
+      .guide-link {
+        display: inline-flex;
+        align-items: center;
+        height: 36px;
+        padding: 0 0.85rem;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: transparent;
+        color: var(--text);
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+        transition:
+          border-color 0.2s ease,
+          color 0.2s ease;
+      }
+      .guide-link:hover {
+        border-color: var(--accent);
+        color: var(--accent);
       }
       .icon-sun {
         display: none;
@@ -1354,6 +1381,14 @@ const pageDescription =
         .brand-sub {
           display: none;
         }
+        .topbar-actions {
+          gap: 0.4rem;
+        }
+        .guide-link {
+          height: 32px;
+          padding: 0 0.6rem;
+          font-size: 0.78rem;
+        }
         .grid {
           grid-template-columns: repeat(2, 1fr);
           gap: 0.5rem;
@@ -1491,21 +1526,29 @@ const pageDescription =
           </svg>
           NA Hunts&nbsp;<span class="brand-sub">Relay Network</span>
         </span>
-        <button
-          class="icon-btn theme-toggle"
-          id="theme-toggle"
-          type="button"
-          aria-label="Toggle color theme"
-          title="Toggle theme"
-        >
-          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"></path>
-          </svg>
-          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="12" cy="12" r="4"></circle>
-            <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"></path>
-          </svg>
-        </button>
+        <span class="topbar-actions">
+          <a class="guide-link" href="/starlight26/">
+            Overview
+          </a>
+          <a class="guide-link" href="/starlight26/volunteer-guide/">
+            Volunteer Guide
+          </a>
+          <button
+            class="icon-btn theme-toggle"
+            id="theme-toggle"
+            type="button"
+            aria-label="Toggle color theme"
+            title="Toggle theme"
+          >
+            <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"></path>
+            </svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"></path>
+            </svg>
+          </button>
+        </span>
       </div>
     </header>
 

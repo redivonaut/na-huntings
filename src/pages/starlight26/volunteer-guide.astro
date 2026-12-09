@@ -592,6 +592,32 @@ const MACROS: RoleMacros[] = [
       .icon-btn:hover svg {
         transform: rotate(12deg);
       }
+      .topbar-actions {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+      }
+      .guide-link {
+        display: inline-flex;
+        align-items: center;
+        height: 36px;
+        padding: 0 0.85rem;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: transparent;
+        color: var(--text);
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+        transition:
+          border-color 0.2s ease,
+          color 0.2s ease;
+      }
+      .guide-link:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
       .icon-sun {
         display: none;
       }
@@ -955,6 +981,14 @@ const MACROS: RoleMacros[] = [
         .brand-sub {
           display: none;
         }
+        .topbar-actions {
+          gap: 0.4rem;
+        }
+        .guide-link {
+          height: 32px;
+          padding: 0 0.6rem;
+          font-size: 0.78rem;
+        }
         .guide-section {
           padding: 1.5rem 1rem;
         }
@@ -1045,21 +1079,29 @@ const MACROS: RoleMacros[] = [
           </svg>
           NA Hunts&nbsp;<span class="brand-sub">Relay Network</span>
         </span>
-        <button
-          class="icon-btn theme-toggle"
-          id="theme-toggle"
-          type="button"
-          aria-label="Toggle color theme"
-          title="Toggle theme"
-        >
-          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"></path>
-          </svg>
-          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="12" cy="12" r="4"></circle>
-            <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"></path>
-          </svg>
-        </button>
+        <span class="topbar-actions">
+          <a class="guide-link" href="/starlight26/">
+            Overview
+          </a>
+          <a class="guide-link" href="/starlight26/gposes/">
+            GPose Gallery
+          </a>
+          <button
+            class="icon-btn theme-toggle"
+            id="theme-toggle"
+            type="button"
+            aria-label="Toggle color theme"
+            title="Toggle theme"
+          >
+            <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"></path>
+            </svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"></path>
+            </svg>
+          </button>
+        </span>
       </div>
     </header>
 
