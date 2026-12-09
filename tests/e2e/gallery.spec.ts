@@ -192,6 +192,14 @@ test.describe('Starlight 2026 GPose gallery lightbox', () => {
   test('keyboard shortcuts: z zoom in, Z/- zoom out, 0 reset, d download, c comment focus, f fullscreen', async ({
     page,
   }) => {
+    // The preview/CI server has no comment backend, so the page hides the
+    // comment form and 'c' cannot focus the textarea. Mock "configured"
+    // (scoped to this test so image-preload timing is untouched elsewhere).
+    await page.route('**/api/comments/status', route =>
+      route.fulfill({ json: { configured: true } })
+    );
+    await page.reload();
+
     await openPhoto(page, 0);
 
     const img = page.locator('#modal-img');
@@ -257,6 +265,23 @@ test.describe('Starlight 2026 GPose gallery lightbox', () => {
     const allBtn = page.locator('.filter-btn[data-filter="all"]');
     await allBtn.click();
     await expect(page.locator('.grid-item:visible')).toHaveCount(5);
+  });
+
+  /* ---------- Comments unavailable ---------- */
+  test('hides comment form and shows notice when comments backend is unconfigured', async ({
+    page,
+  }) => {
+    await page.route('**/api/comments/status', route =>
+      route.fulfill({ json: { configured: false } })
+    );
+    await page.reload();
+
+    // The notice lives inside the lightbox, so open a photo first.
+    await openPhoto(page, 0);
+
+    await expect(page.locator('#comment-form')).toBeHidden();
+    await expect(page.locator('#no-comments')).toBeVisible();
+    await expect(page.locator('#no-comments')).toHaveText('Comments are unavailable right now.');
   });
 
   /* ---------- Focus trap ---------- */
