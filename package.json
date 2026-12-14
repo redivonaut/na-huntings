@@ -33,7 +33,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.0",
-    "@cloudflare/workers-types": "^5.20261127.1",
+    "@cloudflare/workers-types": "^5.20261209.1",
     "@lhci/cli": "^0.16.1",
     "@lhci/server": "^0.16.1",
     "@playwright/test": "^1.65.2",
@@ -59,7 +59,7 @@
     "typescript": "^6.0.0",
     "typescript-eslint": "^8.0.0",
     "vitest": "^5.1.2",
-    "wrangler": "^4.169.1"
+    "wrangler": "^4.173.1"
   },
   "overrides": {
     "ws": "8.23.1"
